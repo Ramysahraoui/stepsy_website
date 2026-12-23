@@ -1,0 +1,10 @@
+---
+# Used by cPanel > Git Version Control > Deploy HEAD Commit.
+# If the shop's domain uses another folder than public_html, change DEPLOYPATH.
+# Your .env, uploaded photos and logs on the server are never touched.
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html
+    # Add our rules to .htaccess once, and keep what cPanel wrote there (PHP version, HTTPS).
+    - /bin/grep -q "Everything is routed into /public" $DEPLOYPATH/.htaccess || (echo; /bin/cat .htaccess) >> $DEPLOYPATH/.htaccess
+    - /bin/cp -R app bin database public storage composer.json composer.lock $DEPLOYPATH/
