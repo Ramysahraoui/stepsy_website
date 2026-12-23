@@ -25,7 +25,7 @@ final class OrderService
             $subtotal = 0.0;
             foreach ($cart as $id => $quantity) {
                 if (($variants[$id]['stock'] ?? 0) < $quantity) {
-                    throw new StockException('Something in your cart just sold out or has fewer left. We updated it: check it before ordering.');
+                    throw new StockException('Your order was not placed: something in your cart just sold out or has fewer left. We updated your cart.');
                 }
                 $subtotal += (float) $variants[$id]['price'] * $quantity;
             }

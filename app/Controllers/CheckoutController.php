@@ -18,11 +18,17 @@ use App\Services\StockException;
 
 final class CheckoutController extends Controller
 {
+    private const SOLD_OUT = 'Everything in your cart just sold out, so your order was not placed.';
+
     public function index(): void
     {
         $cart = Cart::contents();
         if (!$cart['lines']) {
-            Session::flash('info', 'Your cart is empty. Add something before checking out.');
+            // Keep the reason if the last item sold out while ordering.
+            $reason = Session::flashed('error') ?? ($cart['changed'] ? self::SOLD_OUT : null);
+            $reason
+                ? Session::flash('error', $reason)
+                : Session::flash('info', 'Your cart is empty. Add something before checking out.');
             self::redirect('/cart');
         }
         $this->view('checkout/index', [
@@ -36,6 +42,10 @@ final class CheckoutController extends Controller
     public function store(): void
     {
         $cart = Cart::contents();
+        if (!$cart['lines'] && $cart['changed']) {
+            Session::flash('error', self::SOLD_OUT);
+            self::redirect('/cart');
+        }
         if (!$cart['lines']) {
             // Double tap on "Place order": the first one already went through.
             $last = Session::get('last_order');

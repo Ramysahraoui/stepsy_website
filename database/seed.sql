@@ -18,10 +18,10 @@ INSERT INTO settings (name, value) VALUES
 ('instagram_url', ''),
 ('facebook_url', ''),
 ('free_delivery_from', '0'),
-('story_title', 'Made for the hours nobody sees'),
-('story_text', 'Stepsy is a pyjama shop. We care about the things you notice at eleven at night: a waistband that does not dig in, a collar that lies flat, a print that makes you smile while the kettle boils.
+('story_title', 'About Stepsy'),
+('story_text', 'Stepsy sells pyjamas, nightdresses, robes and lounge sets for women, men and kids.
 
-Choose your size, tell us where you live, and pay when the parcel is in your hands.');
+After you order, we call you to confirm it, and you pay in cash when the parcel arrives. If you hesitate between two sizes, send us your measurements and we will help you choose.');
 
 INSERT INTO wilayas (code, name, delivery_fee) VALUES
 (1, 'Adrar', 600.00),
@@ -96,24 +96,24 @@ INSERT INTO wilayas (code, name, delivery_fee) VALUES
 
 INSERT INTO categories (id, name, slug, description, image, sort_order) VALUES
 (1, 'Women', 'women', 'Button-fronts, nightdresses and robes', 'assets/products/candy-stripe-rose-1.svg', 1),
-(2, 'Men', 'men', 'Easy shapes with room to stretch out', 'assets/products/pinstripe-navy-1.svg', 2),
-(3, 'Kids', 'kids', 'Soft prints for small sleepers', 'assets/products/starry-kids-butter-1.svg', 3),
+(2, 'Men', 'men', 'Long-sleeved sets, tee sets and hoodies', 'assets/products/pinstripe-navy-1.svg', 2),
+(3, 'Kids', 'kids', 'Sets from 4 to 10 years, onesies from 6 months', 'assets/products/starry-kids-butter-1.svg', 3),
 (4, 'Sets', 'sets', 'Matching tops and bottoms', 'assets/products/gingham-short-sky-3.svg', 4),
-(5, 'Winter', 'winter', 'Extra layers for cold nights', 'assets/products/hooded-lounge-oat-1.svg', 5);
+(5, 'Winter', 'winter', 'Flannel, fleece and brushed cotton', 'assets/products/hooded-lounge-oat-1.svg', 5);
 
 INSERT INTO products (id, name, slug, description, fabric, care, price, compare_at_price, low_stock_threshold, is_published, is_featured, created_at) VALUES
 (1, 'Candy stripe pyjama', 'candy-stripe', 'The classic button-front, cut loose and edged with contrast piping. Wide stripes, a chest pocket and straight trousers with an elastic waist.', 'Cotton poplin', 'Machine wash at 30°C, dry in the shade', 4900, NULL, 3, 1, 1, NOW() - INTERVAL 5 DAY),
 (2, 'Moonlight pyjama', 'moonlight', 'Small moons and stars scattered over a long-sleeved set. A notched collar on top, relaxed trousers below.', 'Cotton sateen', 'Machine wash at 30°C, dry in the shade', 5400, NULL, 3, 1, 1, NOW() - INTERVAL 10 DAY),
 (3, 'Meadow nightdress', 'meadow-nightdress', 'A loose button-through nightdress that falls below the knee, with short sleeves and a flower print.', 'Cotton voile', 'Machine wash at 30°C, dry in the shade', 3900, 4500, 3, 1, 1, NOW() - INTERVAL 2 DAY),
-(4, 'Gingham short set', 'gingham-short', 'Short sleeves, easy shorts and a big check. Made for warm nights and slow breakfasts.', 'Cotton seersucker', 'Machine wash at 30°C, dry in the shade', 4200, NULL, 3, 1, 1, NOW() - INTERVAL 7 DAY),
-(5, 'Cloud robe', 'cloud-robe', 'A wrap robe with a shawl collar, two patch pockets and a tie belt. Goes over everything.', 'Brushed fleece', 'Machine wash at 30°C, dry in the shade', 6800, NULL, 3, 1, 1, NOW() - INTERVAL 12 DAY),
+(4, 'Gingham short set', 'gingham-short', 'A short-sleeved top and shorts in a big check, for warm nights.', 'Cotton seersucker', 'Machine wash at 30°C, dry in the shade', 4200, NULL, 3, 1, 1, NOW() - INTERVAL 7 DAY),
+(5, 'Cloud robe', 'cloud-robe', 'A wrap robe with a shawl collar, two patch pockets and a tie belt. Wear it over your pyjama.', 'Brushed fleece', 'Machine wash at 30°C, dry in the shade', 6800, NULL, 3, 1, 1, NOW() - INTERVAL 12 DAY),
 (6, 'Pinstripe pyjama', 'pinstripe', 'A fine stripe on a roomy long-sleeved set, with a buttoned front and a chest pocket.', 'Cotton poplin', 'Machine wash at 30°C, dry in the shade', 5600, NULL, 3, 1, 0, NOW() - INTERVAL 4 DAY),
 (7, 'Weekend tee set', 'weekend-tee', 'A crew-neck tee with full-length trousers. Contrast trim at the neck, sleeves and hems.', 'Cotton jersey', 'Machine wash at 30°C, dry in the shade', 4400, NULL, 3, 1, 0, NOW() - INTERVAL 9 DAY),
-(8, 'Hooded lounge set', 'hooded-lounge', 'A hoodie with a front pocket and cuffed joggers. Warm enough for the balcony in January.', 'Brushed cotton fleece', 'Machine wash at 30°C, dry in the shade', 7200, 7900, 3, 1, 0, NOW() - INTERVAL 1 DAY),
-(9, 'Starry night kids pyjama', 'starry-kids', 'The grown-up button-front in small sizes, covered in stars. Elastic waist, no scratchy labels.', 'Cotton jersey', 'Machine wash at 30°C, dry in the shade', 3200, NULL, 3, 1, 1, NOW() - INTERVAL 6 DAY),
-(10, 'Dotty kids short set', 'dotty-kids', 'Polka dots, short sleeves and shorts that stay put through a whole night of kicking.', 'Cotton jersey', 'Machine wash at 30°C, dry in the shade', 2800, NULL, 3, 1, 0, NOW() - INTERVAL 11 DAY),
-(11, 'Sleepy onesie', 'sleepy-onesie', 'One piece, covered feet, buttons all the way down. For the smallest sleepers.', 'Brushed cotton', 'Machine wash at 30°C, dry in the shade', 3400, NULL, 3, 1, 0, NOW() - INTERVAL 3 DAY),
-(12, 'Winter check pyjama', 'winter-check', 'A thick brushed check for the coldest weeks. Same cut for everyone, so the whole house can match.', 'Brushed flannel', 'Machine wash at 30°C, dry in the shade', 5900, NULL, 3, 1, 1, NOW() - INTERVAL 8 DAY);
+(8, 'Hooded lounge set', 'hooded-lounge', 'A hoodie with a front pocket and cuffed joggers, in thick fleece for winter.', 'Brushed cotton fleece', 'Machine wash at 30°C, dry in the shade', 7200, 7900, 3, 1, 0, NOW() - INTERVAL 1 DAY),
+(9, 'Starry night kids pyjama', 'starry-kids', 'The grown-up button-front in small sizes, covered in stars. The trousers have an elastic waist.', 'Cotton jersey', 'Machine wash at 30°C, dry in the shade', 3200, NULL, 3, 1, 1, NOW() - INTERVAL 6 DAY),
+(10, 'Dotty kids short set', 'dotty-kids', 'A short-sleeved top and matching shorts with polka dots.', 'Cotton jersey', 'Machine wash at 30°C, dry in the shade', 2800, NULL, 3, 1, 0, NOW() - INTERVAL 11 DAY),
+(11, 'Sleepy onesie', 'sleepy-onesie', 'A one-piece with covered feet that buttons down the front, in sizes from 6 to 24 months.', 'Brushed cotton', 'Machine wash at 30°C, dry in the shade', 3400, NULL, 3, 1, 0, NOW() - INTERVAL 3 DAY),
+(12, 'Winter check pyjama', 'winter-check', 'A thick brushed check for the coldest weeks, in the same cut for women and men.', 'Brushed flannel', 'Machine wash at 30°C, dry in the shade', 5900, NULL, 3, 1, 1, NOW() - INTERVAL 8 DAY);
 
 INSERT INTO category_product (category_id, product_id) VALUES
 (1, 1),
@@ -308,17 +308,17 @@ INSERT INTO product_variants (product_id, size, color, color_hex, stock) VALUES
 
 INSERT INTO banners (title, subtitle, button_label, button_link, sort_order) VALUES
 ('Fresh off the line, ready for bed', 'Pyjamas for women, men and kids. Order online and pay when they arrive.', 'Shop pyjamas', '/shop', 1),
-('Match the whole house', 'The winter check comes in one cut, for everyone.', 'See the winter check', '/product/winter-check', 2);
+('Matching winter checks', 'Brushed flannel in red or forest green, sizes S to XL, for women and men.', 'See the winter check', '/product/winter-check', 2);
 
 INSERT INTO posts (type, title, slug, excerpt, body, image, is_published, published_at) VALUES
 ('announcement', 'Cash on delivery: pay when your parcel arrives', 'cash-on-delivery', '', '', NULL, 1, NOW()),
-('article', 'How to choose your pyjama size', 'choose-your-pyjama-size', 'Between two sizes? Take the larger one. Here is how to measure.', 'Pyjamas should sit away from the body. If you are between two sizes, take the larger one: extra room helps you sleep cooler and move freely.
+('article', 'How to choose your pyjama size', 'choose-your-pyjama-size', 'Where to measure, and what to do if you are between two sizes.', 'Pyjamas should sit away from the body. If you are between two sizes, take the larger one so you can move freely.
 
 Measure around the fullest part of your chest and hips with a soft tape, over light clothing. Compare with a pyjama you already like by laying it flat.
 
 Still unsure? Send us your measurements through the contact page and we will help you choose.', 'assets/products/candy-stripe-sky-3.svg', 1, NOW() - INTERVAL 2 DAY),
-('article', 'Keeping prints bright, wash after wash', 'keep-prints-bright', 'Four small habits that make cotton pyjamas last.', 'Wash prints inside out at 30°C with similar colours. Skip the softener on brushed fabrics, as it flattens the pile that keeps you warm.
+('article', 'Washing printed cotton pyjamas', 'washing-printed-pyjamas', 'Temperature, drying and ironing.', 'Wash prints inside out at 30°C with similar colours. Skip the softener on brushed fabrics, as it flattens the pile that keeps you warm.
 
-Dry in the shade. Strong sun fades pinks and blues first.
+Dry in the shade, because strong sun fades colours.
 
 Iron cotton while it is slightly damp, and go around the piping rather than over it.', 'assets/products/moonlight-lilac-3.svg', 1, NOW() - INTERVAL 9 DAY);

@@ -34,7 +34,7 @@ $line = [ // garment, offset under the line, width
 
 <?php if ($categories): ?>
 <section class="wrap pt-14 sm:pt-20" aria-labelledby="collections">
-    <h2 id="collections" class="title">Who is it for?</h2>
+    <h2 id="collections" class="title">Shop by category</h2>
     <ul class="no-bar -mx-4 mt-6 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0 md:grid md:auto-cols-fr md:grid-flow-col">
         <?php foreach ($categories as $category): ?>
             <li class="group relative w-40 shrink-0 snap-start md:w-auto">
@@ -80,7 +80,7 @@ $line = [ // garment, offset under the line, width
     <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
         <?php foreach ($newest as $product) { echo View::partial('shop/_card', compact('product')); } ?>
     </div>
-    <?php else: ?><p class="mt-6 text-soft">The first pyjamas are on their way. Come back soon.</p><?php endif; ?>
+    <?php else: ?><p class="mt-6 text-soft">No pyjamas for sale yet.</p><?php endif; ?>
 </section>
 
 <?php if ($story = Setting::get('story_text')): ?>
@@ -89,7 +89,7 @@ $line = [ // garment, offset under the line, width
         <h2 class="font-display text-4xl leading-tight font-medium sm:text-5xl"><?= e(Setting::get('story_title')) ?></h2>
         <div class="max-w-prose space-y-4 text-lg leading-relaxed">
             <?php foreach (preg_split('/\R{2,}/', $story) as $paragraph): ?><p><?= nl2br(e($paragraph)) ?></p><?php endforeach; ?>
-            <p><a class="link" href="<?= e(url('contact')) ?>">Ask us anything</a></p>
+            <p><a class="link" href="<?= e(url('contact')) ?>">Contact us</a></p>
         </div>
     </div>
 </section>
