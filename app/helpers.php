@@ -148,21 +148,6 @@ function wilaya_name(string $name): string
     return $arabic[$name] ?? $name;
 }
 
-/** 4Y reads "4 ans" and 6M "6 mois"; S, M, L stay as they are. */
-function size_label(string $size): string
-{
-    if (!preg_match('/^(\d+)\s*(Y|ans?|M|mois)$/i', trim($size), $match)) {
-        return $size;
-    }
-    $n = (int) $match[1];
-    $years = in_array(strtolower($match[2][0]), ['y', 'a'], true);
-    if (Lang::locale() === 'ar') {
-        $few = $n >= 3 && $n <= 10;
-        return $n . ' ' . ($years ? ($few ? 'سنوات' : 'سنة') : ($few ? 'أشهر' : 'شهرًا'));
-    }
-    return t($years ? ($n === 1 ? ':n year' : ':n years') : ':n months', ['n' => $n]);
-}
-
 function time_ago(string $date): string
 {
     $s = max(0, time() - strtotime($date));
@@ -175,16 +160,13 @@ function time_ago(string $date): string
     };
 }
 
-/** Sort key so sizes read 2Y, 4Y … XS, S, M, L, XL. */
+/** Sort key so sizes read 36, 38 … XS, S, M, L, XL. */
 function size_rank(string $size): int
 {
     $order = ['XXS' => 100, 'XS' => 101, 'S' => 102, 'M' => 103, 'L' => 104, 'XL' => 105, 'XXL' => 106, '2XL' => 106, '3XL' => 107, '4XL' => 108];
     $key = strtoupper(trim($size));
     if (isset($order[$key])) {
         return $order[$key];
-    }
-    if (preg_match('/^(\d+)\s*M(OIS)?$/', $key, $m)) {
-        return min(9, intdiv((int) $m[1], 3));      // babies, in months
     }
     return preg_match('/^\d+/', $key, $m) ? 10 + min(80, (int) $m[0]) : 200;
 }

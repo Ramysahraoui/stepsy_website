@@ -3,7 +3,7 @@
     <section class="panel self-start"><h2 class="panel-title"><?= e(t('Items')) ?></h2>
         <ul class="divide-y divide-line"><?php foreach ($items as $item): ?>
             <li class="flex items-center gap-4 py-3"><img src="<?= e(image_url($item['image'], true)) ?>" alt="" class="aspect-4/5 w-14 rounded-lg bg-blush object-cover">
-            <div class="flex-1"><p class="font-semibold"><?php if ($item['product_id']): ?><a class="hover:text-link" href="<?= e(url('/admin/products/' . $item['product_id'])) ?>"><?= e($item['product_name']) ?></a><?php else: ?><?= e($item['product_name']) ?><?php endif; ?></p><p class="text-soft"><?= e($item['color'] . ', ' . t('size :size', ['size' => size_label($item['size'])])) ?></p></div>
+            <div class="flex-1"><p class="font-semibold"><?php if ($item['product_id']): ?><a class="hover:text-link" href="<?= e(url('/admin/products/' . $item['product_id'])) ?>"><?= e($item['product_name']) ?></a><?php else: ?><?= e($item['product_name']) ?><?php endif; ?></p><p class="text-soft"><?= e($item['color'] . ', ' . t('size :size', ['size' => $item['size']])) ?></p></div>
             <p class="text-right"><?= (int) $item['quantity'] ?> × <?= e(money($item['unit_price'])) ?></p></li>
         <?php endforeach; ?></ul>
         <dl class="space-y-1 border-t border-line pt-4"><div class="flex justify-between"><dt><?= e(t('Subtotal')) ?></dt><dd><?= e(money($order['subtotal'])) ?></dd></div><div class="flex justify-between"><dt><?= e(t('Delivery')) ?></dt><dd><?= e(money($order['delivery_fee'])) ?></dd></div><div class="flex justify-between text-lg font-bold"><dt><?= e(t('To collect in cash')) ?></dt><dd><?= e(money($order['total'])) ?></dd></div></dl>

@@ -24,7 +24,7 @@ final class Notification extends Model
     public static function lowStock(int $productId, string $productName, string $size, string $color, int $stock): void
     {
         $title = mb_substr(t($stock === 0 ? 'Sold out: :name' : 'Low stock: :name', ['name' => $productName]), 0, 150);
-        $detail = "$color, " . t('size :size', ['size' => size_label($size)]);
+        $detail = "$color, " . t('size :size', ['size' => $size]);
         $body = $stock === 0 ? $detail : t(':detail: :stock left', ['detail' => $detail, 'stock' => $stock]);
         Database::run(
             "DELETE FROM notifications WHERE type = 'low_stock' AND is_read = 0 AND link = ? AND (body = ? OR body LIKE ?)",

@@ -43,7 +43,7 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
             <form method="post" action="<?= e(url('cart/add')) ?>" class="mt-6 space-y-5" data-add-form>
                 <?= csrf_field() ?>
                 <noscript><label class="field"><span class="label"><?= e(t('Colour and size')) ?></span><select class="input" name="variant_id" required>
-                    <?php foreach ($variants as $variant): if ($variant['stock'] > 0): ?><option value="<?= (int) $variant['id'] ?>"><?= e(color_name($variant['color']) . ', ' . size_label($variant['size'])) ?></option><?php endif; endforeach; ?>
+                    <?php foreach ($variants as $variant): if ($variant['stock'] > 0): ?><option value="<?= (int) $variant['id'] ?>"><?= e(color_name($variant['color']) . ', ' . $variant['size']) ?></option><?php endif; endforeach; ?>
                 </select></label></noscript>
                 <input type="hidden" name="variant_id" value="" disabled data-variant-id>
                 <fieldset data-js-only hidden><legend class="mb-2"><span class="label"><?= e(t('Colour:')) ?></span> <span data-color-name><?= e(color_name((string) $first)) ?></span></legend>
@@ -56,7 +56,7 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
                 <fieldset data-js-only hidden><legend class="label mb-2"><?= e(t('Size')) ?></legend>
                     <div class="flex flex-wrap gap-2">
                         <?php foreach ($sizes as $size): ?>
-                            <label><input class="sr-only" type="radio" name="size" value="<?= e($size) ?>"><span class="chip min-w-14"><?= e(size_label((string) $size)) ?></span></label>
+                            <label><input class="sr-only" type="radio" name="size" value="<?= e($size) ?>"><span class="chip min-w-14"><?= e($size) ?></span></label>
                         <?php endforeach; ?>
                     </div>
                 </fieldset>

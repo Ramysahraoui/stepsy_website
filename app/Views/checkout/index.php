@@ -23,7 +23,7 @@
         <aside class="self-start rounded-sm bg-blush p-6">
             <h2 class="text-lg font-bold"><?= e(t('Your order')) ?></h2>
             <ul class="mt-3 space-y-2">
-                <?php foreach ($cart['lines'] as $line): ?><li class="flex justify-between gap-4"><span><?= $line['quantity'] ?> × <?= e($line['name']) ?><span class="block text-sm"><?= e(color_name($line['color']) . t(',') . ' ' . size_label($line['size'])) ?></span></span><span class="whitespace-nowrap"><?= e(money($line['line_total'])) ?></span></li><?php endforeach; ?>
+                <?php foreach ($cart['lines'] as $line): ?><li class="flex justify-between gap-4"><span><?= $line['quantity'] ?> × <?= e($line['name']) ?><span class="block text-sm"><?= e(color_name($line['color']) . t(',') . ' ' . $line['size']) ?></span></span><span class="whitespace-nowrap"><?= e(money($line['line_total'])) ?></span></li><?php endforeach; ?>
             </ul>
             <dl class="mt-4 space-y-1.5 border-t border-line pt-4">
                 <div class="flex justify-between"><dt><?= e(t('Subtotal')) ?></dt><dd><?= e(money($cart['subtotal'])) ?></dd></div>

@@ -58,7 +58,7 @@
           a.append(img, el('span', 'flex-1 font-semibold', p.name), el('span', 'whitespace-nowrap', p.price));
           return a;
         });
-        if (!total) nodes.push(el('p', 'p-3', t('Nothing for “:q”. Try a colour, a print or “kids”.', { q })));
+        if (!total) nodes.push(el('p', 'p-3', t('Nothing for “:q”. Try a colour or a print.', { q })));
         if (total > items.length) {
           const all = el('a', 'link block p-3', t('See all :n results', { n: total }));
           all.href = `${base}/shop?q=${encodeURIComponent(q)}`;

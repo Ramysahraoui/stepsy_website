@@ -86,7 +86,7 @@ final class OrderService
                          FROM product_variants v JOIN products p ON p.id = v.product_id WHERE v.id = ? FOR UPDATE', [$item['variant_id']]
                     );
                     if ($variant['stock'] < $item['quantity']) {
-                        throw new StockException(t('Cannot reopen: only :n left of :item.', ['n' => $variant['stock'], 'item' => "{$item['product_name']} ({$item['color']}, " . size_label($item['size']) . ')']));
+                        throw new StockException(t('Cannot reopen: only :n left of :item.', ['n' => $variant['stock'], 'item' => "{$item['product_name']} ({$item['color']}, " . $item['size'] . ')']));
                     }
                     self::take($variant, (int) $item['quantity']);
                 }

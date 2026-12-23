@@ -178,7 +178,7 @@ return [
     'House favourite on the homepage' => 'Coup de cœur sur la page d’accueil',
     'Alert me when a size has this many left' => 'M’alerter quand il reste ce nombre dans une taille',
     'Colours, sizes and stock' => 'Couleurs, tailles et stock',
-    'Colours picked from the suggestions are translated for you. For children, write sizes as 4Y (years) or 6M (months).' => 'Les couleurs choisies dans les suggestions sont traduites automatiquement. Pour les enfants, écrivez 4Y (4 ans) ou 6M (6 mois).',
+    'Colours picked from the suggestions are translated for you.' => 'Les couleurs choisies dans les suggestions sont traduites automatiquement.',
     'Colour' => 'Couleur',
     'In stock' => 'En stock',
     'New colour' => 'Nouvelle couleur',

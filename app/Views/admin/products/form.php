@@ -22,7 +22,7 @@ $plain = static fn ($n) => $n === null ? '' : (fmod((float) $n, 1.0) == 0.0 ? (s
     </section>
 </div>
 <datalist id="colors"><?php foreach (array_keys((require BASE_PATH . '/app/Lang/names.php')['colors']) as $name): ?><option value="<?= e($name) ?>"><?php endforeach; ?></datalist>
-<section class="panel"><h2 class="panel-title"><?= e(t('Colours, sizes and stock')) ?></h2><p class="hint mt-1"><?= e(t('Colours picked from the suggestions are translated for you. For children, write sizes as 4Y (years) or 6M (months).')) ?></p><?= field_error('variants') ?>
+<section class="panel"><h2 class="panel-title"><?= e(t('Colours, sizes and stock')) ?></h2><p class="hint mt-1"><?= e(t('Colours picked from the suggestions are translated for you.')) ?></p><?= field_error('variants') ?>
     <div class="mt-3 relative overflow-x-auto"><table class="table"><thead><tr><th><?= e(t('Colour')) ?></th><th><?= e(t('Size')) ?></th><th><?= e(t('In stock')) ?></th><th><span class="sr-only"><?= e(t('Remove')) ?></span></th></tr></thead><tbody data-variants><?php foreach ($variants ?: [[]] as $i => $row) { echo View::partial('admin/products/_variant', compact('i', 'row')); } ?></tbody></table></div>
     <template data-variant-template><?= View::partial('admin/products/_variant', ['i' => '__i__', 'row' => []]) ?></template>
     <div class="mt-4 flex flex-wrap items-end gap-3 rounded-xl bg-blush p-4" data-variant-builder>

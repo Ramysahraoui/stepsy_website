@@ -1,6 +1,6 @@
 # Stepsy Pyjama
 
-Online shop in French, Arabic and English, with cash on delivery and an admin dashboard. Plain PHP 8.1+ (small custom MVC, no framework), MySQL through PDO, Tailwind CSS and vanilla JavaScript.
+Online women's pyjama shop in French, Arabic and English, with cash on delivery and an admin dashboard. Plain PHP 8.1+ (small custom MVC, no framework), MySQL through PDO, Tailwind CSS and vanilla JavaScript.
 
 ## Requirements
 
@@ -53,7 +53,7 @@ Online shop in French, Arabic and English, with cash on delivery and an admin da
 | --- | --- |
 | `admin@stepsy.local` | `ChangeMe!2026` |
 
-The dashboard asks for a new password at the first sign-in and stays locked until you set one. Change the email there too. If you lose the password:
+**Sign in as soon as the shop is online:** until you change it, anyone who knows this password can take over the dashboard. It asks for a new one at the first sign-in and stays locked until you set one. Change the email there too. If you lose the password:
 
 ```bash
 php bin/setup.php --password
@@ -76,7 +76,6 @@ Each language has its own addresses: `/fr/shop`, `/ar/shop`, `/en/shop`. An addr
 
 - **Products, categories, banners, articles and the homepage story:** write the main fields in French in the dashboard, and the Arabic and English ones below them. An empty translation shows the French text.
 - **Colours:** names picked from the suggestions are translated automatically. The list is in `app/Lang/names.php`, with the Arabic wilaya names.
-- **Sizes for children:** write `4Y` for years and `6M` for months; the shop shows "4 ans", "6 mois" and so on.
 - **Buttons, messages and other fixed texts:** `app/Lang/fr.php` and `app/Lang/ar.php`. The English text is the key.
 
 The dashboard, its alerts and the owner's emails are in French; their texts are in `app/Lang/admin.php`. Orders keep French product, colour and wilaya names whatever language the customer used.

@@ -7,13 +7,13 @@ use App\Models\Setting;
 use App\Services\Cart;
 
 $shop = App\Core\Env::get('APP_NAME', 'Stepsy Pyjama');
-$pageTitle = $title ? "$title | $shop" : t(':shop: pyjamas for women, men and kids', ['shop' => $shop]);
+$pageTitle = $title ? "$title | $shop" : t(':shop: pyjamas for women', ['shop' => $shop]);
 $metaDescription = ($description ?? '') ?: t('Pyjamas, nightdresses, robes and lounge sets. Cash on delivery across Algeria.');
 $announcement = Post::announcement();
 $cartCount = Cart::count();
 $nav = Category::active();
 $scriptTexts = [];
-foreach (['Nothing for “:q”. Try a colour, a print or “kids”.', 'See all :n results', 'Search is not answering. Press Enter to try the full page.', 'Choose a size.', 'Only :n left.', 'In stock.', 'Choose a size first.', 'View cart', 'Not added: check your connection and try again.', 'Free', 'Cart, :n items', 'DA'] as $text) {
+foreach (['Nothing for “:q”. Try a colour or a print.', 'See all :n results', 'Search is not answering. Press Enter to try the full page.', 'Choose a size.', 'Only :n left.', 'In stock.', 'Choose a size first.', 'View cart', 'Not added: check your connection and try again.', 'Free', 'Cart, :n items', 'DA'] as $text) {
     $scriptTexts[$text] = t($text);
 }
 ?>
@@ -99,7 +99,7 @@ $socials = array_filter([
 
 <dialog id="search" class="mx-auto mt-0 w-full max-w-2xl bg-panel p-4 text-ink sm:mt-6 sm:rounded-sm sm:p-6" aria-label="<?= e(t('Search')) ?>">
     <form action="<?= e(url('shop')) ?>" method="get" class="flex gap-2" role="search">
-        <input class="input" type="search" name="q" maxlength="80" placeholder="<?= e(t('Robe, stripes, kids…')) ?>" aria-label="<?= e(t('Search pyjamas')) ?>" autocomplete="off" data-live-search autofocus>
+        <input class="input" type="search" name="q" maxlength="80" placeholder="<?= e(t('Robe, stripes, winter…')) ?>" aria-label="<?= e(t('Search pyjamas')) ?>" autocomplete="off" data-live-search autofocus>
         <button type="button" class="grid size-12 shrink-0 place-items-center" data-close aria-label="<?= e(t('Close search')) ?>"><?= icon('close') ?></button>
     </form>
     <div data-search-results class="mt-3" aria-live="polite"></div>
@@ -112,7 +112,7 @@ $socials = array_filter([
     <div class="wrap grid max-w-7xl gap-x-8 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.4fr] lg:py-20">
         <div class="sm:col-span-2 lg:col-span-1">
             <img src="<?= e(asset('brand/logo.svg')) ?>" alt="Stepsy" width="134" height="101" loading="lazy" class="h-32 w-auto lg:h-40">
-            <p class="mt-5 max-w-xs leading-relaxed text-soft"><?= e(t('Pyjamas for women, men and kids. Order online and pay in cash when your parcel arrives.')) ?></p>
+            <p class="mt-5 max-w-xs leading-relaxed text-soft"><?= e(t('Pyjamas for women. Order online and pay in cash when your parcel arrives.')) ?></p>
         </div>
         <nav aria-labelledby="footer-shop"><h2 id="footer-shop" class="mb-3 font-display text-xl"><?= e(t('Shop')) ?></h2>
             <ul><?php foreach ([['slug' => '', 'name' => t('Shop all')], ...$nav] as $item): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul>
