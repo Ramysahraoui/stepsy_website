@@ -80,7 +80,7 @@ final class Router
     {
         if (!$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0
             && str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data')) {
-            throw new HttpException(413, 'Those files are too large together. Upload fewer images at once.');
+            throw new HttpException(413, t('Those files are too large together. Upload fewer images at once.'));
         }
     }
 }

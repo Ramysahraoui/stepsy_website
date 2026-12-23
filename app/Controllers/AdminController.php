@@ -23,7 +23,7 @@ final class AdminController extends Controller
             self::redirect('/admin');
         }
         $this->layout = 'admin-guest';
-        $this->view('admin/login', ['title' => 'Sign in']);
+        $this->view('admin/login', ['title' => t('Sign in')]);
     }
 
     public function login(): void
@@ -36,7 +36,7 @@ final class AdminController extends Controller
         $v = new Validator($_POST);
 
         if (RateLimiter::tooMany('login', $pair, 5, 15) || RateLimiter::tooMany('login', $ip, 20, 15)) {
-            $v->fail('email', 'Too many attempts. Wait 15 minutes and try again.');
+            $v->fail('email', t('Too many attempts. Wait 15 minutes and try again.'));
             $this->backWithErrors('/admin/login', $v);
         }
         $user = User::findByEmail($email);
@@ -45,7 +45,7 @@ final class AdminController extends Controller
         if (!$user || !$valid) {
             RateLimiter::hit('login', $pair);
             RateLimiter::hit('login', $ip);
-            $v->fail('email', 'Email or password is wrong.');
+            $v->fail('email', t('Email or password is wrong.'));
             $this->backWithErrors('/admin/login', $v);
         }
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
@@ -63,14 +63,14 @@ final class AdminController extends Controller
     public function logout(): void
     {
         Auth::logout();
-        Session::flash('info', 'You are signed out.');
+        Session::flash('info', t('You are signed out.'));
         self::redirect('/admin/login');
     }
 
     public function dashboard(): void
     {
         $this->view('admin/dashboard', [
-            'title' => 'Dashboard',
+            'title' => t('Dashboard'),
             'summary' => Order::summary(),
             'counts' => Order::countsByStatus(),
             'orders' => Order::adminList('', '', 1, 6)['items'],
@@ -81,7 +81,7 @@ final class AdminController extends Controller
 
     public function account(): void
     {
-        $this->view('admin/account', ['title' => 'Account', 'user' => Auth::user()]);
+        $this->view('admin/account', ['title' => t('Account'), 'user' => Auth::user()]);
     }
 
     public function updateAccount(): void
@@ -89,34 +89,34 @@ final class AdminController extends Controller
         $user = Auth::user();
         $id = (int) $user['id'];
         $v = new Validator($_POST);
-        $name = $v->text('name', 'your name', 100);
+        $name = $v->text('name', t('your name'), 100);
         $email = $v->email('email', true);
         $current = is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '';
         $new = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
         if (RateLimiter::tooMany('password', (string) $id, 5, 15)) {
-            $v->fail('current_password', 'Too many attempts. Wait 15 minutes and try again.');
+            $v->fail('current_password', t('Too many attempts. Wait 15 minutes and try again.'));
         } elseif (!password_verify($current, $user['password_hash'])) {
             RateLimiter::hit('password', (string) $id);
-            $v->fail('current_password', 'That is not your current password.');
+            $v->fail('current_password', t('That is not your current password.'));
         }
         $owner = User::findByEmail($email);
         if ($owner && (int) $owner['id'] !== $id) {
-            $v->fail('email', 'Another account uses this email.');
+            $v->fail('email', t('Another account uses this email.'));
         }
         if ($new === '' && $user['must_change_password']) {
-            $v->fail('password', 'Choose a new password.');
+            $v->fail('password', t('Choose a new password.'));
         }
         if ($new !== '') {
             if (mb_strlen($new) < 10) {
-                $v->fail('password', 'Use at least 10 characters.');
+                $v->fail('password', t('Use at least 10 characters.'));
             } elseif (strlen($new) > 72) {
-                $v->fail('password', 'Use a shorter password (72 characters at most).');
+                $v->fail('password', t('Use a shorter password (72 characters at most).'));
             } elseif (password_verify($new, $user['password_hash'])) {
-                $v->fail('password', 'Choose a password you are not using now.');
+                $v->fail('password', t('Choose a password you are not using now.'));
             }
             if ($new !== ($_POST['password_confirmation'] ?? '')) {
-                $v->fail('password_confirmation', 'The two passwords do not match.');
+                $v->fail('password_confirmation', t('The two passwords do not match.'));
             }
         }
         if (!$v->passes()) {
@@ -127,7 +127,7 @@ final class AdminController extends Controller
             User::setPassword($id, $new);
         }
         Auth::login(User::find($id));
-        Session::flash('success', 'Account saved.');
+        Session::flash('success', t('Account saved.'));
         self::redirect($user['must_change_password'] ? '/admin' : '/admin/account');
     }
 }

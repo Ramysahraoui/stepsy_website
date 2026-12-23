@@ -46,7 +46,7 @@ abstract class Controller
         $all = [];
         foreach (['ar' => 'Arabic', 'en' => 'English'] as $locale => $language) {
             foreach ($columns as $column => [$label, $max]) {
-                $text = $v->text("{$column}_$locale", "the $language text", $max, false);
+                $text = $v->text("{$column}_$locale", t("the $language text"), $max, false);
                 if ($text !== '') {
                     $all[$locale][$column] = $text;
                 }

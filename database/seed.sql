@@ -9,7 +9,7 @@
 SET NAMES utf8mb4;
 
 INSERT INTO users (name, email, password_hash, role, must_change_password) VALUES
-('Shop owner', 'admin@stepsy.local', '$2y$10$q3nWag1fL5R713Gz4yUggOBo5.RuZMCAaU4EJyRpdomjfAKD0J5em', 'admin', 1);
+('Boutique', 'admin@stepsy.local', '$2y$10$q3nWag1fL5R713Gz4yUggOBo5.RuZMCAaU4EJyRpdomjfAKD0J5em', 'admin', 1);
 
 INSERT INTO settings (name, value) VALUES
 ('shop_phone', ''),

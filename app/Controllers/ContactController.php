@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Database;
+use App\Core\Lang;
 use App\Core\RateLimiter;
 use App\Core\Session;
 use App\Core\Validator;
@@ -49,7 +50,7 @@ final class ContactController extends Controller
         if ($this->input('website') === '') {
             Database::transaction(static function () use ($message): void {
                 $id = ContactMessage::create($message);
-                Notification::push('message', "New message from {$message['name']}", $message['subject'], "/admin/messages/$id");
+                Lang::forOwner(static fn () => Notification::push('message', t('New message from :name', ['name' => $message['name']]), t($message['subject']), "/admin/messages/$id"));
             });
             RateLimiter::hit('contact', RateLimiter::ip());
             Mailer::newMessage($message);

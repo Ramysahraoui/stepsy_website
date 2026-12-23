@@ -20,9 +20,9 @@ final class CategoryController extends ContentController
     protected function validated(Validator $v, ?array $row): array
     {
         $data = [
-            'name' => $v->text('name', 'a name', 80),
-            'description' => $v->text('description', 'the description', 255, false),
-            'sort_order' => (int) $v->number('sort_order', 'the position', 0, 999),
+            'name' => $v->text('name', t('a name'), 80),
+            'description' => $v->text('description', t('the description'), 255, false),
+            'sort_order' => (int) $v->number('sort_order', t('the position'), 0, 999),
             'is_active' => (int) isset($_POST['is_active']),
         ];
         return $row ? $data : $data + ['slug' => Category::uniqueSlug($data['name'])];

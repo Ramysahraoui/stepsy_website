@@ -14,7 +14,7 @@ final class MessageController extends Controller
 
     public function index(): void
     {
-        $this->view('admin/messages/index', ['title' => 'Messages', 'results' => ContactMessage::adminList($this->page())]);
+        $this->view('admin/messages/index', ['title' => t('Messages'), 'results' => ContactMessage::adminList($this->page())]);
     }
 
     public function show(int $id): void
@@ -22,7 +22,7 @@ final class MessageController extends Controller
         $message = $this->findOr404(ContactMessage::find($id));
         ContactMessage::update($id, ['is_read' => 1]);
         Notification::markLinkRead("/admin/messages/$id");
-        $this->view('admin/messages/show', ['title' => 'Message from ' . $message['name'], 'message' => $message]);
+        $this->view('admin/messages/show', ['title' => t('Message from :name', ['name' => $message['name']]), 'message' => $message]);
     }
 
     public function destroy(int $id): void
@@ -30,7 +30,7 @@ final class MessageController extends Controller
         $this->findOr404(ContactMessage::find($id));
         ContactMessage::delete($id);
         Notification::markLinkRead("/admin/messages/$id");
-        Session::flash('success', 'Message deleted.');
+        Session::flash('success', t('Message deleted.'));
         self::redirect('/admin/messages');
     }
 }

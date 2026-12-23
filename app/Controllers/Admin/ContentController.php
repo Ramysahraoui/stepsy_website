@@ -27,18 +27,18 @@ abstract class ContentController extends Controller
 
     public function index(): void
     {
-        $this->view("admin/{$this->path}/index", ['title' => ucfirst($this->path), 'rows' => $this->rows()]);
+        $this->view("admin/{$this->path}/index", ['title' => t(ucfirst($this->path)), 'rows' => $this->rows()]);
     }
 
     public function create(): void
     {
-        $this->view("admin/{$this->path}/form", ['title' => "New {$this->singular}", 'row' => null]);
+        $this->view("admin/{$this->path}/form", ['title' => t("New {$this->singular}"), 'row' => null]);
     }
 
     public function edit(int $id): void
     {
         $row = $this->findOr404($this->model::find($id));
-        $this->view("admin/{$this->path}/form", ['title' => "Edit {$this->singular}", 'row' => $row]);
+        $this->view("admin/{$this->path}/form", ['title' => t("Edit {$this->singular}"), 'row' => $row]);
     }
 
     public function store(): void
@@ -56,7 +56,7 @@ abstract class ContentController extends Controller
         $row = $this->findOr404($this->model::find($id));
         $this->model::delete($id);
         ImageUploader::delete($row['image']);
-        Session::flash('success', ucfirst($this->singular) . ' deleted.');
+        Session::flash('success', t(ucfirst($this->singular) . ' deleted.'));
         self::redirect("/admin/{$this->path}");
     }
 
@@ -90,15 +90,15 @@ abstract class ContentController extends Controller
         if ($row && array_key_exists('image', $data)) {
             ImageUploader::delete($row['image']);
         }
-        Session::flash('success', ucfirst($this->singular) . ' saved.');
+        Session::flash('success', t(ucfirst($this->singular) . ' saved.'));
         self::redirect("/admin/{$this->path}");
     }
 
     protected function link(Validator $v, string $key): string
     {
-        $link = $v->text($key, 'the link', 255, false);
+        $link = $v->text($key, t('the link'), 255, false);
         if ($link !== '' && !preg_match('#^(https?://|/(?!/))#i', $link)) {
-            $v->fail($key, 'Start with / for a page of this shop (like /shop) or https:// for another site.');
+            $v->fail($key, t('Start with / for a page of this shop (like /shop) or https:// for another site.'));
         }
         return $link;
     }

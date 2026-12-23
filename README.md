@@ -79,7 +79,7 @@ Each language has its own addresses: `/fr/shop`, `/ar/shop`, `/en/shop`. An addr
 - **Sizes for children:** write `4Y` for years and `6M` for months; the shop shows "4 ans", "6 mois" and so on.
 - **Buttons, messages and other fixed texts:** `app/Lang/fr.php` and `app/Lang/ar.php`. The English text is the key.
 
-The dashboard and the owner's emails are in English. Orders keep French product, colour and wilaya names whatever language the customer used.
+The dashboard, its alerts and the owner's emails are in French; their texts are in `app/Lang/admin.php`. Orders keep French product, colour and wilaya names whatever language the customer used.
 
 If you installed the shop before it had languages, back up the database, then import `database/upgrade-languages.sql` once. It keeps your current texts as the English version.
 
@@ -137,7 +137,7 @@ The logo is `public/assets/brand/logo.svg` (redrawn as a vector from the shop's 
 ```
 public/            index.php (front controller), assets/, uploads/
 app/routes.php     every URL in one place
-app/Lang/          fr.php, ar.php, names.php (colours, wilayas)
+app/Lang/          fr.php, ar.php, admin.php (dashboard), names.php (colours, wilayas)
 app/Core/          Router, Controller, Database, Session, CSRF, Auth, Validator, …
 app/Models/        one class per table
 app/Services/      Cart, OrderService (stock and orders), ImageUploader, Mailer

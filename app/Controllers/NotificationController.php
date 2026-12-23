@@ -17,7 +17,7 @@ final class NotificationController extends Controller
         $page = $this->page();
         $items = Notification::latest(31, ($page - 1) * 30);
         $this->view('admin/notifications', [
-            'title' => 'Notifications',
+            'title' => t('Notifications'),
             'items' => array_slice($items, 0, 30),
             'page' => $page,
             'hasMore' => count($items) > 30,

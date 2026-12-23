@@ -4,6 +4,7 @@
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const base = $('meta[name="base-path"]').content;
   let token = $('meta[name="csrf-token"]').content;
+  const texts = JSON.parse($('meta[name="texts"]').content);
   const el = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 
   $$('[data-open]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.open).showModal()));
@@ -53,7 +54,7 @@
       token = state.token;
       count.textContent = state.unread;
       count.hidden = !state.unread;
-      button.setAttribute('aria-label', `Notifications, ${state.unread} unread`);
+      button.setAttribute('aria-label', texts['Notifications, :n unread'].replace(':n', state.unread));
       document.title = state.unread ? `(${state.unread}) ${title}` : title;
       const top = state.items[0]?.id ?? 0;
       if (newest !== null && top > newest) toast(state.items[0]);
@@ -70,14 +71,14 @@
         });
         li.append(a);
         if (!item.read) {
-          const read = el('button', 'link min-h-11 shrink-0 text-sm', 'Mark as read');
+          const read = el('button', 'link min-h-11 shrink-0 text-sm', texts['Mark as read']);
           read.type = 'button';
           read.addEventListener('click', (e) => { e.stopPropagation(); act(`${item.id}/read`); });
           li.append(read);
         }
         return li;
       }));
-      if (!state.items.length) list.replaceChildren(el('li', 'p-4 text-soft', 'New orders, low stock and messages will show up here.'));
+      if (!state.items.length) list.replaceChildren(el('li', 'p-4 text-soft', texts['New orders, low stock and messages will show up here.']));
     };
     const poll = () => call('poll').then(show).catch(() => {}); // offline: try again next time
     const act = (path) => call(path, 'POST').then(show).catch(poll);
