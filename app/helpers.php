@@ -142,6 +142,9 @@ function icon(string $name, string $class = 'size-6'): string
         'filter' => '<path d="M4 7h16M7 12h10M10 17h4"/>',
         'check' => '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
         'trash' => '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+        'instagram' => '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/>',
+        'facebook' => '<path d="M14 21v-7.5h2.8l.5-3.5H14V8c0-1.100.6-1.800 1.900-1.800h1.600V3.200C17 3.100 16.100 3 15.200 3 12.600 3 11 4.600 11 7.400V10H8v3.500h3V21Z" fill="currentColor" stroke="none"/>',
+        'tiktok' => '<path d="M16.200 3h-3.100v12.300a2.500 2.500 0 1 1-1.800-2.400V9.700a5.700 5.700 0 1 0 4.900 5.600V9.100A7 7 0 0 0 20 10.200V7.100a3.900 3.900 0 0 1-3.800-4.100Z" fill="currentColor" stroke="none"/>',
         'plus' => '<path d="M12 5v14M5 12h14"/>',
     ];
     return '<svg class="' . e($class) . ' shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';

@@ -23,7 +23,7 @@ $nav = Category::active();
     <meta property="og:description" content="<?= e($metaDescription) ?>">
     <meta property="og:type" content="website">
     <?php if (!empty($ogImage)): ?><meta property="og:image" content="<?= e(full_url($ogImage)) ?>"><?php endif; ?>
-    <meta name="theme-color" content="#ffe9a8">
+    <meta name="theme-color" content="#000000">
     <meta name="csrf-token" content="<?= e(App\Core\CSRF::token()) ?>">
     <meta name="base-path" content="<?= e(base_path()) ?>">
     <link rel="icon" href="<?= e(asset('brand/favicon.svg')) ?>" type="image/svg+xml">
@@ -31,24 +31,27 @@ $nav = Category::active();
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
     <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </head>
-<body class="flex min-h-dvh flex-col">
-<a href="#main" class="sr-only z-50 rounded-full bg-white px-4 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2">Skip to content</a>
+<body class="night flex min-h-dvh flex-col">
+<a href="#main" class="sr-only z-50 rounded-full bg-panel px-4 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2">Skip to content</a>
 <?php if ($announcement): ?>
-    <p class="bg-ink px-4 py-2 text-center text-sm font-medium text-white"><?= e($announcement['title']) ?></p>
+    <p class="bg-berry px-4 py-2 text-center text-sm font-semibold text-white"><?= e($announcement['title']) ?></p>
 <?php endif; ?>
-<header class="sticky top-0 z-30 border-b border-line bg-sheet">
-    <div class="wrap flex h-16 items-center gap-1 lg:h-20">
-        <button type="button" class="-ml-2 grid size-11 place-items-center lg:hidden" data-open="menu" aria-label="Open menu"><?= icon('menu') ?></button>
-        <a href="<?= e(url('/')) ?>" class="font-display text-2xl font-semibold text-berry lg:text-3xl" aria-label="<?= e($shop) ?>, home">Stepsy</a>
-        <nav class="ml-10 hidden items-center gap-7 font-medium lg:flex" aria-label="Main">
-            <a class="hover:text-berry" href="<?= e(url('shop')) ?>">Shop all</a>
-            <?php foreach ($nav as $item): ?>
-                <a class="hover:text-berry" href="<?= e(url('shop', ['category' => $item['slug']])) ?>"><?= e($item['name']) ?></a>
-            <?php endforeach; ?>
-        </nav>
-        <div class="ml-auto flex items-center gap-1">
-            <a class="grid size-11 place-items-center" href="<?= e(url('shop')) ?>#q" data-open="search" aria-label="Search"><?= icon('search') ?></a>
-            <a class="relative -mr-2 grid size-11 place-items-center" href="<?= e(url('cart')) ?>" data-cart-link aria-label="Cart, <?= $cartCount ?> items">
+<header class="sticky top-0 z-30 border-b border-line bg-black">
+    <div class="wrap grid h-20 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 lg:h-24">
+        <div class="flex items-center">
+            <button type="button" class="-ml-2.5 grid size-11 place-items-center lg:hidden" data-open="menu" aria-label="Open menu"><?= icon('menu') ?></button>
+            <nav class="hidden items-center gap-5 lg:flex xl:gap-7" aria-label="Main">
+                <?php foreach ([['slug' => '', 'name' => 'Shop all'], ...array_slice($nav, 0, 5)] as $item):
+                    $on = isset($filters) && $filters['category'] === $item['slug']; ?>
+                    <a class="border-b-2 py-2 font-medium whitespace-nowrap <?= $on ? 'border-berry' : 'border-transparent hover:border-berry' ?>" <?= $on ? 'aria-current="page"' : '' ?> href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a>
+                <?php endforeach; ?>
+            </nav>
+        </div>
+        <a href="<?= e(url('/')) ?>" aria-label="<?= e($shop) ?>, home"><img src="<?= e(asset('brand/logo.svg')) ?>" alt="" width="134" height="101" class="h-14 w-auto lg:h-[4.5rem]"></a>
+        <div class="flex items-center justify-end gap-1">
+            <a class="mr-3 hidden border-b-2 border-transparent py-2 font-medium hover:border-berry lg:block" href="<?= e(url('contact')) ?>">Contact</a>
+            <a class="grid size-11 place-items-center hover:text-link" href="<?= e(url('shop')) ?>#q" data-open="search" aria-label="Search"><?= icon('search') ?></a>
+            <a class="relative -mr-2.5 grid size-11 place-items-center hover:text-link" href="<?= e(url('cart')) ?>" data-cart-link aria-label="Cart, <?= $cartCount ?> items">
                 <?= icon('bag') ?>
                 <span data-cart-count class="absolute top-0.5 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white" <?= $cartCount ? '' : 'hidden' ?>><?= $cartCount ?></span>
             </a>
@@ -56,12 +59,19 @@ $nav = Category::active();
     </div>
 </header>
 
-<dialog id="menu" class="m-0 h-dvh max-h-none w-80 max-w-[85vw] bg-sheet p-5" aria-label="Menu">
-    <div class="mb-4 flex items-center justify-between">
-        <span class="font-display text-2xl font-semibold text-berry">Stepsy</span>
-        <button type="button" class="grid size-11 place-items-center" data-close aria-label="Close menu"><?= icon('close') ?></button>
+<?php
+$socials = array_filter([
+    'instagram' => ['Instagram', Setting::get('instagram_url')],
+    'facebook' => ['Facebook', Setting::get('facebook_url')],
+    'tiktok' => ['TikTok', Setting::get('tiktok_url')],
+], static fn ($social) => $social[1] !== '');
+?>
+<dialog id="menu" class="m-0 h-dvh max-h-none w-80 max-w-[85vw] bg-sheet p-5 text-ink" aria-label="Menu">
+    <div class="mb-5 flex items-center justify-between">
+        <img src="<?= e(asset('brand/logo.svg')) ?>" alt="Stepsy" width="134" height="101" class="h-14 w-auto">
+        <button type="button" class="-mr-2 grid size-11 place-items-center" data-close aria-label="Close menu"><?= icon('close') ?></button>
     </div>
-    <nav class="flex flex-col text-lg font-medium" aria-label="Menu">
+    <nav class="flex flex-col font-display text-2xl" aria-label="Menu">
         <a class="border-b border-line py-3.5" href="<?= e(url('shop')) ?>">Shop all</a>
         <?php foreach ($nav as $item): ?>
             <a class="border-b border-line py-3.5" href="<?= e(url('shop', ['category' => $item['slug']])) ?>"><?= e($item['name']) ?></a>
@@ -69,9 +79,12 @@ $nav = Category::active();
         <a class="border-b border-line py-3.5" href="<?= e(url('journal')) ?>">Journal</a>
         <a class="py-3.5" href="<?= e(url('contact')) ?>">Contact</a>
     </nav>
+    <?php if ($socials): ?><div class="mt-6 flex gap-3"><?php foreach ($socials as $name => [$label, $link]): ?>
+        <a class="grid size-12 place-items-center rounded-full border border-line hover:border-link hover:text-link" href="<?= e(safe_link($link)) ?>" target="_blank" rel="noopener" aria-label="<?= $label ?>"><?= icon($name) ?></a>
+    <?php endforeach; ?></div><?php endif; ?>
 </dialog>
 
-<dialog id="search" class="mx-auto mt-0 w-full max-w-2xl rounded-b-3xl bg-sheet p-4 sm:mt-6 sm:rounded-3xl sm:p-6" aria-label="Search">
+<dialog id="search" class="mx-auto mt-0 w-full max-w-2xl bg-panel p-4 text-ink sm:mt-6 sm:rounded-sm sm:p-6" aria-label="Search">
     <form action="<?= e(url('shop')) ?>" method="get" class="flex gap-2" role="search">
         <input class="input" type="search" name="q" maxlength="80" placeholder="Robe, stripes, kids…" aria-label="Search pyjamas" autocomplete="off" data-live-search autofocus>
         <button type="button" class="grid size-12 shrink-0 place-items-center" data-close aria-label="Close search"><?= icon('close') ?></button>
@@ -82,26 +95,33 @@ $nav = Category::active();
 <main id="main" class="flex-1"><?= $content ?></main>
 
 <?php $phone = Setting::get('shop_phone'); $email = Setting::get('shop_email'); $address = Setting::get('shop_address'); ?>
-<footer class="mt-20 bg-ink text-white">
-    <div class="wrap grid gap-10 py-12 sm:grid-cols-3">
-        <div>
-            <p class="font-display text-3xl font-semibold text-butter">Stepsy</p>
-            <p class="mt-2 max-w-xs text-white/80">Pyjamas for women, men and kids. Pay in cash when your parcel arrives.</p>
+<footer class="mt-20 border-t border-line bg-black sm:mt-28">
+    <div class="wrap grid max-w-7xl gap-x-8 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.4fr] lg:py-20">
+        <div class="sm:col-span-2 lg:col-span-1">
+            <img src="<?= e(asset('brand/logo.svg')) ?>" alt="Stepsy" width="134" height="101" loading="lazy" class="h-32 w-auto lg:h-40">
+            <p class="mt-5 max-w-xs leading-relaxed text-soft">Pyjamas for women, men and kids. Order online and pay in cash when your parcel arrives.</p>
         </div>
-        <nav class="flex flex-col items-start gap-1" aria-label="Footer">
-            <a class="py-1.5 hover:underline" href="<?= e(url('shop')) ?>">Shop all</a>
-            <a class="py-1.5 hover:underline" href="<?= e(url('journal')) ?>">Journal</a>
-            <a class="py-1.5 hover:underline" href="<?= e(url('contact')) ?>">Contact</a>
+        <nav aria-labelledby="footer-shop"><h2 id="footer-shop" class="mb-3 font-display text-xl">Shop</h2>
+            <ul><?php foreach ([['slug' => '', 'name' => 'Shop all'], ...$nav] as $item): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul>
         </nav>
-        <div class="flex flex-col items-start gap-1">
-            <?php if ($phone): ?><a class="py-1.5 hover:underline" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a><?php endif; ?>
-            <?php if ($email): ?><a class="py-1.5 hover:underline" href="mailto:<?= e($email) ?>"><?= e($email) ?></a><?php endif; ?>
-            <?php if ($address): ?><p class="py-1.5"><?= e($address) ?></p><?php endif; ?>
-            <?php foreach (['instagram_url' => 'Instagram', 'facebook_url' => 'Facebook'] as $key => $label): if ($link = Setting::get($key)): ?>
-                <a class="py-1.5 hover:underline" href="<?= e(safe_link($link)) ?>" rel="noopener" target="_blank"><?= $label ?></a>
-            <?php endif; endforeach; ?>
+        <nav aria-labelledby="footer-help"><h2 id="footer-help" class="mb-3 font-display text-xl">Help</h2>
+            <ul><?php foreach (['contact' => 'Contact', 'journal' => 'Journal', 'cart' => 'Your cart'] as $path => $label): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url($path)) ?>"><?= $label ?></a></li><?php endforeach; ?></ul>
+        </nav>
+        <div class="sm:col-span-2 lg:col-span-1">
+            <?php if ($socials): ?>
+                <h2 class="mb-4 font-display text-xl">Follow us</h2>
+                <ul class="flex flex-wrap gap-3"><?php foreach ($socials as $name => [$label, $link]): ?>
+                    <li><a class="grid size-13 place-items-center rounded-full border border-soft/50 transition-colors hover:border-berry hover:bg-berry hover:text-white" href="<?= e(safe_link($link)) ?>" target="_blank" rel="noopener" aria-label="Stepsy on <?= $label ?>"><?= icon($name) ?></a></li>
+                <?php endforeach; ?></ul>
+            <?php endif; ?>
+            <address class="mt-6 flex flex-col items-start text-soft not-italic">
+                <?php if ($phone): ?><a class="py-1.5 hover:text-ink" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a><?php endif; ?>
+                <?php if ($email): ?><a class="py-1.5 hover:text-ink" href="mailto:<?= e($email) ?>"><?= e($email) ?></a><?php endif; ?>
+                <?php if ($address): ?><p class="py-1.5"><?= e($address) ?></p><?php endif; ?>
+            </address>
         </div>
     </div>
+    <div class="border-t border-line"><p class="wrap max-w-7xl py-5 text-sm text-soft">© <?= date('Y') ?> <?= e($shop) ?></p></div>
 </footer>
 <div data-toast class="pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md" role="status" aria-live="polite"></div>
 </body>

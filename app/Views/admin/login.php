@@ -1,5 +1,5 @@
-<main class="w-full max-w-md rounded-3xl bg-white p-8 sm:p-10">
-    <p class="font-display text-3xl font-semibold text-berry">Stepsy</p>
+<main class="w-full max-w-md rounded-sm border border-line bg-panel p-8 sm:p-10">
+    <img src="<?= e(asset('brand/logo.svg')) ?>" alt="Stepsy" width="134" height="101" class="mb-4 h-24 w-auto">
     <h1 class="mt-1 mb-6 text-xl font-bold">Sign in to the dashboard</h1>
     <?php if ($info = App\Core\Session::flashed('info')): ?><p class="notice notice-info mb-5" role="status"><?= e($info) ?></p><?php endif; ?>
     <form method="post" action="<?= e(url('/admin/login')) ?>" class="space-y-5"><?= csrf_field() ?>

@@ -17,11 +17,12 @@ INSERT INTO settings (name, value) VALUES
 ('shop_address', ''),
 ('instagram_url', ''),
 ('facebook_url', ''),
+('tiktok_url', ''),
 ('free_delivery_from', '0'),
 ('story_title', 'About Stepsy'),
 ('story_text', 'Stepsy sells pyjamas, nightdresses, robes and lounge sets for women, men and kids.
 
-After you order, we call you to confirm it, and you pay in cash when the parcel arrives. If you hesitate between two sizes, send us your measurements and we will help you choose.');
+If you hesitate between two sizes, send us your measurements and we will help you choose.');
 
 INSERT INTO wilayas (code, name, delivery_fee) VALUES
 (1, 'Adrar', 600.00),
@@ -311,7 +312,7 @@ INSERT INTO banners (title, subtitle, button_label, button_link, sort_order) VAL
 ('Matching winter checks', 'Brushed flannel in red or forest green, sizes S to XL, for women and men.', 'See the winter check', '/product/winter-check', 2);
 
 INSERT INTO posts (type, title, slug, excerpt, body, image, is_published, published_at) VALUES
-('announcement', 'Cash on delivery: pay when your parcel arrives', 'cash-on-delivery', '', '', NULL, 1, NOW()),
+('announcement', 'Cash on delivery across Algeria', 'cash-on-delivery', '', '', NULL, 1, NOW()),
 ('article', 'How to choose your pyjama size', 'choose-your-pyjama-size', 'Where to measure, and what to do if you are between two sizes.', 'Pyjamas should sit away from the body. If you are between two sizes, take the larger one so you can move freely.
 
 Measure around the fullest part of your chest and hips with a soft tape, over light clothing. Compare with a pyjama you already like by laying it flat.

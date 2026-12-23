@@ -60,7 +60,7 @@
       newest = Math.max(newest ?? 0, top);
       list.replaceChildren(...state.items.map((item) => {
         const li = el('li', `flex items-start gap-2 p-3 ${item.read ? '' : 'bg-blush'}`);
-        const a = el('a', 'min-w-0 flex-1 hover:text-berry');
+        const a = el('a', 'min-w-0 flex-1 hover:text-link');
         a.href = item.url;
         a.append(el('span', `block ${item.read ? '' : 'font-bold'}`, item.title), el('span', 'block text-sm text-soft', `${item.body} (${item.when})`));
         a.addEventListener('click', async (e) => {

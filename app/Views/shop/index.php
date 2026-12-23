@@ -2,8 +2,8 @@
 /** @var array $filters @var array $categories @var ?array $current @var array $sizes @var array $results */
 $active = count(array_filter([$filters['size'], $filters['min'], $filters['max']], static fn ($v) => $v !== '' && $v !== null));
 ?>
-<div class="wrap pt-8 sm:pt-12">
-    <h1 class="font-display text-4xl font-medium sm:text-5xl"><?= e($current['name'] ?? 'All pyjamas') ?></h1>
+<div class="wrap max-w-7xl pt-10 sm:pt-16">
+    <h1 class="font-display text-4xl  sm:text-5xl"><?= e($current['name'] ?? 'All pyjamas') ?></h1>
     <?php if (!empty($current['description'])): ?><p class="mt-2 text-lg text-soft"><?= e($current['description']) ?></p><?php endif; ?>
 
     <form action="<?= e(url('shop')) ?>" method="get" class="mt-6" data-shop-form>
@@ -24,7 +24,7 @@ $active = count(array_filter([$filters['size'], $filters['min'], $filters['max']
             </div>
             <details class="group relative basis-full lg:basis-auto" <?= $active ? 'open' : '' ?>>
                 <summary class="btn-quiet w-full list-none lg:w-auto [&::-webkit-details-marker]:hidden"><?= icon('filter', 'size-5') ?> Size and price</summary>
-                <div class="mt-3 rounded-2xl border border-line bg-white p-4 lg:absolute lg:right-0 lg:z-20 lg:w-96 lg:shadow-xl">
+                <div class="mt-3 rounded-sm border border-line bg-panel p-4 lg:absolute lg:right-0 lg:z-20 lg:w-96 lg:shadow-xl">
                     <fieldset><legend class="label mb-2">Size in stock</legend>
                         <div class="flex flex-wrap gap-2">
                             <?php foreach (['', ...$sizes] as $size): ?>

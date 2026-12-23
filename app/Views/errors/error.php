@@ -15,12 +15,12 @@
     <link rel="icon" href="<?= e(asset('brand/favicon.svg')) ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
 </head>
-<body class="grid min-h-dvh place-items-center bg-butter p-6">
+<body class="night grid min-h-dvh place-items-center p-6">
     <main class="max-w-lg">
-        <a class="font-display text-2xl font-semibold text-berry" href="<?= e(url('/')) ?>">Stepsy</a>
-        <h1 class="mt-6 font-display text-4xl leading-tight font-medium sm:text-5xl"><?= e($heading) ?></h1>
+        <a href="<?= e(url('/')) ?>"><img src="<?= e(asset('brand/logo.svg')) ?>" alt="Stepsy" width="134" height="101" class="h-24 w-auto"></a>
+        <h1 class="mt-6 font-display text-4xl leading-tight  sm:text-5xl"><?= e($heading) ?></h1>
         <p class="mt-4 text-lg"><?= e($text) ?></p>
-        <?php if ($status >= 500 && $detail): ?><pre class="mt-4 overflow-auto rounded-xl bg-white p-4 text-sm"><?= e($detail) ?></pre><?php endif; ?>
+        <?php if ($status >= 500 && $detail): ?><pre class="mt-4 overflow-auto rounded-xl bg-panel p-4 text-sm"><?= e($detail) ?></pre><?php endif; ?>
         <a class="btn mt-6" href="<?= e(url('shop')) ?>">Shop pyjamas</a>
     </main>
 </body>
