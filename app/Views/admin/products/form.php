@@ -1,0 +1,44 @@
+<?php
+use App\Core\Session; use App\Core\View;
+$checked = static fn (string $key, int $default) => (Session::hasOld() ? old($key) : ($product[$key] ?? $default)) ? 'checked' : '';
+$number = static fn ($n) => $n === null ? '' : rtrim(rtrim((string) $n, '0'), '.');
+$plain = static fn ($n) => $n === null ? '' : (fmod((float) $n, 1.0) == 0.0 ? (string) (int) $n : $number($n));
+?>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold"><?= e($title) ?></h1><?php if ($product && $product['is_published']): ?><a class="link" target="_blank" href="<?= e(url('product/' . $product['slug'])) ?>">See it in the shop</a><?php endif; ?></div>
+<form method="post" enctype="multipart/form-data" action="<?= e(url('/admin/products' . ($product ? '/' . $product['id'] : ''))) ?>" class="space-y-6" data-submit-once><?= csrf_field() ?>
+<div class="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <section class="panel space-y-5"><h2 class="panel-title">Details</h2>
+        <?= field('name', 'Name', $product['name'] ?? '', ['required' => true, 'maxlength' => 150]) ?>
+        <?= field('description', 'Description', $product['description'] ?? '', ['type' => 'textarea', 'required' => true, 'maxlength' => 5000, 'rows' => 5]) ?>
+        <div class="grid gap-5 sm:grid-cols-2"><?= field('fabric', 'Fabric', $product['fabric'] ?? '', ['maxlength' => 255]) ?><?= field('care', 'Care', $product['care'] ?? '', ['maxlength' => 255]) ?></div>
+        <div class="grid gap-5 sm:grid-cols-2"><?= field('price', 'Price in DA', $plain($product['price'] ?? null), ['required' => true, 'inputmode' => 'decimal']) ?><?= field('compare_at_price', 'Old price in DA', $plain($product['compare_at_price'] ?? null), ['inputmode' => 'decimal'], 'Shown crossed out.') ?></div>
+    </section>
+    <section class="panel space-y-4 self-start"><h2 class="panel-title">Where it shows</h2>
+        <div><label class="check"><input type="checkbox" name="is_published" value="1" <?= $checked('is_published', 1) ?>> Published in the shop</label>
+        <label class="check"><input type="checkbox" name="is_featured" value="1" <?= $checked('is_featured', 0) ?>> House favourite on the homepage</label></div>
+        <fieldset><legend class="label">Categories</legend><?php foreach ($categories as $category): ?><label class="check"><input type="checkbox" name="categories[]" value="<?= (int) $category['id'] ?>" <?= in_array((int) $category['id'], $selected, true) ? 'checked' : '' ?>> <?= e($category['name']) ?></label><?php endforeach; ?></fieldset>
+        <?= field('low_stock_threshold', 'Alert me when a size has this many left', $product['low_stock_threshold'] ?? 3, ['type' => 'number', 'min' => 0, 'max' => 1000, 'required' => true]) ?>
+    </section>
+</div>
+<section class="panel"><h2 class="panel-title">Colours, sizes and stock</h2><?= field_error('variants') ?>
+    <div class="mt-3 relative overflow-x-auto"><table class="table"><thead><tr><th>Colour</th><th>Size</th><th>In stock</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody data-variants><?php foreach ($variants ?: [[]] as $i => $row) { echo View::partial('admin/products/_variant', compact('i', 'row')); } ?></tbody></table></div>
+    <template data-variant-template><?= View::partial('admin/products/_variant', ['i' => '__i__', 'row' => []]) ?></template>
+    <div class="mt-4 flex flex-wrap items-end gap-3 rounded-xl bg-blush p-4" data-variant-builder>
+        <div class="field"><label for="b-color">New colour</label><div class="flex gap-2"><input type="color" class="h-12 w-12 shrink-0 rounded-lg border-2 border-line bg-white p-1" value="#f7c9d4" data-b="hex" aria-label="Swatch"><input class="input w-36" id="b-color" data-b="color" maxlength="40" placeholder="Rose"></div></div>
+        <div class="field"><label for="b-sizes">Sizes</label><input class="input w-44" id="b-sizes" data-b="sizes" value="S, M, L, XL"></div>
+        <div class="field"><label for="b-stock">Stock of each</label><input class="input w-28" id="b-stock" type="number" min="0" data-b="stock" value="5"></div>
+        <button type="button" class="btn-sm min-h-12" data-build>Add these sizes</button><button type="button" class="btn-sm min-h-12" data-add-row>Add one empty row</button>
+    </div>
+</section>
+<section class="panel"><h2 class="panel-title">Images</h2>
+    <?php if ($images): ?><p class="hint mt-1">The lowest position comes first and is the cover. Name a colour to show that image when it is picked.</p>
+    <ul class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6"><?php foreach ($images as $image): $n = "image[{$image['id']}]"; ?><li class="space-y-2">
+        <img src="<?= e(image_url($image['path'], true)) ?>" alt="" class="aspect-4/5 w-full rounded-lg bg-blush object-cover">
+        <label class="flex items-center gap-2 text-sm">Position <input class="input min-h-10 px-2 py-1" type="number" min="0" name="<?= $n ?>[sort_order]" value="<?= (int) $image['sort_order'] ?>"></label>
+        <input class="input min-h-10 px-2 py-1" name="<?= $n ?>[color]" value="<?= e($image['color']) ?>" maxlength="40" placeholder="Colour" aria-label="Colour of this image">
+        <label class="check"><input type="checkbox" name="<?= $n ?>[delete]" value="1"> Delete</label></li><?php endforeach; ?></ul><?php endif; ?>
+    <div class="mt-5 grid gap-5 sm:grid-cols-2"><div class="field"><label for="images">Add images</label><input class="input" id="images" type="file" name="images[]" multiple accept="image/jpeg,image/png,image/webp" data-preview<?= invalid('images') ?>><p class="hint">JPG, PNG or WebP, up to 8 MB each and 12 at a time. Tall 4:5 photos look best.</p><?= field_error('images') ?></div>
+    <?= field('images_color', 'Colour of the new images', '', ['maxlength' => 40]) ?></div><div class="mt-3 flex flex-wrap gap-2" data-preview-list></div>
+</section>
+<div class="sticky bottom-0 -mx-4 flex gap-3 border-t border-line bg-sheet px-4 py-3 sm:mx-0 sm:px-0"><button class="btn-main">Save product</button><a class="btn-sm min-h-11" href="<?= e(url('/admin/products')) ?>">Back to products</a></div>
+</form>

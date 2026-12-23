@@ -1,0 +1,9 @@
+# Safety net for shared hosts where the document root cannot point at /public.
+# Everything is routed into /public, so .env, app/ and database/ stay unreachable.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

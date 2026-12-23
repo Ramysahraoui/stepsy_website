@@ -1,0 +1,79 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+final class Router
+{
+    /** @var list<array{string,string,array{class-string,string},?string}> */
+    private array $routes = [];
+    private ?string $guard = null;
+
+    /** @param array{class-string,string} $handler */
+    public function get(string $pattern, array $handler): void
+    {
+        $this->add('GET', $pattern, $handler);
+    }
+
+    /** @param array{class-string,string} $handler */
+    public function post(string $pattern, array $handler): void
+    {
+        $this->add('POST', $pattern, $handler);
+    }
+
+    /** Routes registered inside $define need a signed-in admin. */
+    public function admin(callable $define): void
+    {
+        $this->guard = 'admin';
+        $define($this);
+        $this->guard = null;
+    }
+
+    private function add(string $method, string $pattern, array $handler): void
+    {
+        $regex = '#^' . preg_replace(['/\{(\w+):int\}/', '/\{(\w+)\}/'], ['(?P<$1>[1-9]\d{0,9})', '(?P<$1>[A-Za-z0-9-]+)'], $pattern) . '$#D';
+        $this->routes[] = [$method, $regex, $handler, $this->guard];
+    }
+
+    public function dispatch(string $method, string $path): void
+    {
+        $method = $method === 'HEAD' ? 'GET' : $method;
+        $path = '/' . trim($path, '/');
+        $pathExists = false;
+
+        foreach ($this->routes as [$routeMethod, $regex, [$class, $action], $guard]) {
+            if (!preg_match($regex, $path, $match)) {
+                continue;
+            }
+            $pathExists = true;
+            if ($routeMethod !== $method) {
+                continue;
+            }
+            // Authenticate before anything else so a signed-out form post goes to the login page.
+            if ($guard === 'admin') {
+                Auth::requireAdmin($path);
+            }
+            if ($method === 'POST') {
+                $this->rejectOversizedPost();
+                CSRF::verify();
+            }
+            $args = [];
+            foreach ((new \ReflectionMethod($class, $action))->getParameters() as $parameter) {
+                $value = $match[$parameter->getName()];
+                $args[] = (string) $parameter->getType() === 'int' ? (int) $value : $value;
+            }
+            (new $class())->$action(...$args);
+            return;
+        }
+        throw new HttpException($pathExists ? 405 : 404);
+    }
+
+    /** PHP silently empties $_POST when the body is over post_max_size. */
+    private function rejectOversizedPost(): void
+    {
+        if (!$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0
+            && str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data')) {
+            throw new HttpException(413, 'Those files are too large together. Upload fewer images at once.');
+        }
+    }
+}

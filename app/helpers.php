@@ -1,0 +1,171 @@
+<?php
+declare(strict_types=1);
+
+use App\Core\CSRF;
+use App\Core\Env;
+use App\Core\Session;
+
+/** Escape for HTML text and quoted attributes. */
+function e(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/** Path prefix when the shop is installed in a sub-folder ('' at the domain root). */
+function base_path(): string
+{
+    static $base = null;
+    return $base ??= rtrim((string) parse_url((string) Env::get('APP_URL', ''), PHP_URL_PATH), '/');
+}
+
+/** @param array<string,mixed> $query */
+function url(string $path = '/', array $query = []): string
+{
+    $url = base_path() . '/' . ltrim($path, '/');
+    return $query ? $url . '?' . http_build_query($query) : $url;
+}
+
+/** Absolute URL, for emails and social tags. */
+function full_url(string $path = '/'): string
+{
+    return rtrim((string) Env::get('APP_URL', ''), '/') . '/' . ltrim($path, '/');
+}
+
+/** Asset URL with a version so browsers can cache for a long time. */
+function asset(string $path): string
+{
+    $file = BASE_PATH . '/public/assets/' . $path;
+    return url('assets/' . $path) . (is_file($file) ? '?v=' . filemtime($file) : '');
+}
+
+/** URL of a stored image. Uploads have a smaller "-thumb" twin; bundled SVGs do not. */
+function image_url(?string $path, bool $thumb = false): string
+{
+    if (!$path) {
+        return asset('brand/placeholder.svg');
+    }
+    if ($thumb && str_starts_with($path, 'uploads/')) {
+        $path = preg_replace('/\.webp$/', '-thumb.webp', $path);
+    }
+    return url($path);
+}
+
+/** Only allow links to this shop or to http(s) sites (blocks javascript: and friends). */
+function safe_link(?string $link): string
+{
+    $link = trim((string) $link);
+    if (preg_match('#^https?://#i', $link)) {
+        return $link;
+    }
+    return str_starts_with($link, '/') && !str_starts_with($link, '//') ? url($link) : url('/');
+}
+
+function money(float|int|string|null $amount): string
+{
+    $amount = (float) $amount;
+    return number_format($amount, fmod($amount, 1.0) == 0.0 ? 0 : 2, ',', "\u{202F}") . "\u{00A0}DA";
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_token" value="' . e(CSRF::token()) . '">';
+}
+
+/** Previously submitted value after a failed validation. */
+function old(string $key, mixed $default = ''): mixed
+{
+    return Session::old($key, $default);
+}
+
+function field_error(string $key): string
+{
+    $message = Session::error($key);
+    return $message ? '<p class="field-error" id="' . e($key) . '-error">' . e($message) . '</p>' : '';
+}
+
+/** ARIA attributes for a field that failed validation. */
+function invalid(string $key): string
+{
+    return Session::error($key) ? ' aria-invalid="true" aria-describedby="' . e($key) . '-error"' : '';
+}
+
+function slugify(string $text): string
+{
+    $ascii = function_exists('transliterator_transliterate')
+        ? transliterator_transliterate('Any-Latin; Latin-ASCII', $text)
+        : iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text);
+    $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) $ascii)), '-');
+    return substr($slug, 0, 150) ?: 'item-' . bin2hex(random_bytes(3));
+}
+
+function format_date(?string $date, string $format = 'j M Y'): string
+{
+    return $date ? date($format, strtotime($date)) : '';
+}
+
+function time_ago(string $date): string
+{
+    $s = max(0, time() - strtotime($date));
+    return match (true) {
+        $s < 60 => 'just now',
+        $s < 3600 => intdiv($s, 60) . ' min ago',
+        $s < 86400 => intdiv($s, 3600) . ' h ago',
+        $s < 604800 => intdiv($s, 86400) . ' d ago',
+        default => format_date($date),
+    };
+}
+
+/** Sort key so sizes read 2Y, 4Y … XS, S, M, L, XL. */
+function size_rank(string $size): int
+{
+    $order = ['XXS' => 100, 'XS' => 101, 'S' => 102, 'M' => 103, 'L' => 104, 'XL' => 105, 'XXL' => 106, '2XL' => 106, '3XL' => 107, '4XL' => 108];
+    $key = strtoupper(trim($size));
+    if (isset($order[$key])) {
+        return $order[$key];
+    }
+    if (preg_match('/^(\d+)\s*M$/', $key, $m)) {
+        return min(9, intdiv((int) $m[1], 3));      // babies, in months
+    }
+    return preg_match('/^\d+/', $key, $m) ? 10 + min(80, (int) $m[0]) : 200;
+}
+
+/** Inline SVG icon (24px grid, inherits text colour). */
+function icon(string $name, string $class = 'size-6'): string
+{
+    static $paths = [
+        'bag' => '<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
+        'search' => '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+        'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+        'close' => '<path d="m6 6 12 12M18 6 6 18"/>',
+        'bell' => '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 21h4"/>',
+        'chevron' => '<path d="m9 6 6 6-6 6"/>',
+        'filter' => '<path d="M4 7h16M7 12h10M10 17h4"/>',
+        'check' => '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+        'trash' => '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+        'plus' => '<path d="M12 5v14M5 12h14"/>',
+    ];
+    return '<svg class="' . e($class) . ' shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';
+}
+
+/**
+ * Label + input + hint + error, wired together for screen readers.
+ * @param array<string,scalar> $attrs extra input attributes; type "textarea" renders a textarea
+ */
+function field(string $name, string $label, mixed $value = '', array $attrs = [], string $hint = ''): string
+{
+    $type = (string) ($attrs['type'] ?? 'text');
+    unset($attrs['type']);
+    $html = '';
+    foreach ($attrs as $key => $attr) {
+        $html .= $attr === false ? '' : ($attr === true ? " $key" : " $key=\"" . e($attr) . '"');
+    }
+    $value = $type === 'password' ? '' : old($name, $value);
+    $value = is_scalar($value) ? $value : '';
+    $describe = invalid($name) ?: ($hint ? ' aria-describedby="' . e($name) . '-hint"' : '');
+    $common = 'id="' . e($name) . '" name="' . e($name) . '" class="input"' . $html . $describe;
+    $optional = empty($attrs['required']) && empty($attrs['data-required']) ? ' <span class="optional">(optional)</span>' : '';
+    return '<div class="field"><label for="' . e($name) . '">' . e($label) . $optional . '</label>'
+        . ($type === 'textarea' ? "<textarea $common>" . e($value) . '</textarea>' : '<input type="' . e($type) . "\" $common value=\"" . e($value) . '">')
+        . ($hint ? '<p class="hint" id="' . e($name) . '-hint">' . e($hint) . '</p>' : '')
+        . field_error($name) . '</div>';
+}

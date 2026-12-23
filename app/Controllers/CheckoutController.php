@@ -1,0 +1,101 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Controller;
+use App\Core\RateLimiter;
+use App\Core\Session;
+use App\Core\Validator;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Setting;
+use App\Models\Wilaya;
+use App\Services\Cart;
+use App\Services\Mailer;
+use App\Services\OrderService;
+use App\Services\StockException;
+
+final class CheckoutController extends Controller
+{
+    public function index(): void
+    {
+        $cart = Cart::contents();
+        if (!$cart['lines']) {
+            Session::flash('info', 'Your cart is empty. Add something before checking out.');
+            self::redirect('/cart');
+        }
+        $this->view('checkout/index', [
+            'title' => 'Checkout',
+            'cart' => $cart,
+            'wilayas' => Wilaya::active(),
+            'freeFrom' => (float) Setting::get('free_delivery_from', '0'),
+        ]);
+    }
+
+    public function store(): void
+    {
+        $cart = Cart::contents();
+        if (!$cart['lines']) {
+            // Double tap on "Place order": the first one already went through.
+            $last = Session::get('last_order');
+            self::redirect($last ? "/order/$last" : '/cart');
+        }
+
+        $v = new Validator($_POST);
+        $customer = [
+            'customer_name' => $v->text('customer_name', 'your full name', 120, true, 3),
+            'phone' => $v->phone('phone'),
+            'city' => $v->text('city', 'your city or commune', 80),
+            'address' => $v->text('address', 'your address', 255, true, 5),
+            'notes' => $v->text('notes', 'delivery notes', 500, false),
+        ];
+        $wilaya = Wilaya::findActive((int) $this->input('wilaya'));
+        if (!$wilaya) {
+            $v->fail('wilaya', 'Choose your wilaya.');
+        }
+        if (!$v->passes()) {
+            $this->backWithErrors('/checkout', $v);
+        }
+        if ($cart['changed']) {
+            Session::flash('error', 'Something in your cart sold out or has fewer left. We updated it: check it before ordering.');
+            $this->keepInput();
+        }
+        // Generous limit: many customers share one mobile network address.
+        if ($this->input('website') !== '' || RateLimiter::tooMany('order', RateLimiter::ip(), 30, 60)) {
+            Session::flash('error', 'Too many orders from this connection. Wait a few minutes, or contact us.');
+            $this->keepInput();
+        }
+
+        try {
+            $order = OrderService::place(Cart::raw(), $customer, $wilaya, (float) $this->input('subtotal'));
+        } catch (StockException $e) {
+            Session::flash('error', $e->getMessage());
+            $this->keepInput();
+        }
+        Cart::clear();
+        Session::set('last_order', $order['public_token']);
+        RateLimiter::hit('order', RateLimiter::ip());
+        Mailer::newOrder($order);
+        self::redirect('/order/' . $order['public_token']);
+    }
+
+    /** The long random token in the link is what keeps this page private. */
+    public function confirmation(string $token): void
+    {
+        $order = $this->findOr404(Order::findByToken($token));
+        header('X-Robots-Tag: noindex');
+        header('Cache-Control: no-store');
+        $this->view('checkout/confirmation', [
+            'title' => 'Order ' . $order['order_number'],
+            'order' => $order,
+            'items' => OrderItem::forOrder((int) $order['id']),
+        ]);
+    }
+
+    private function keepInput(): never
+    {
+        Session::flash('old', array_diff_key($_POST, ['_token' => 1]));
+        self::redirect('/checkout');
+    }
+}

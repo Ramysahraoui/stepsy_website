@@ -1,0 +1,3 @@
+<div class="field"><label for="image">Image <span class="optional">(optional)</span></label>
+<?php if (!empty($row['image'])): ?><img src="<?= e(image_url($row['image'], true)) ?>" alt="Current image" class="max-h-48 w-fit rounded-lg bg-blush"><label class="check"><input type="checkbox" name="remove_image" value="1"> Remove this image</label><?php endif; ?>
+<input class="input" id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp" data-preview<?= invalid('image') ?>><p class="hint"><?= e($hint ?? 'JPG, PNG or WebP, up to 8 MB.') ?></p><?= field_error('image') ?><div class="flex gap-2" data-preview-list></div></div>

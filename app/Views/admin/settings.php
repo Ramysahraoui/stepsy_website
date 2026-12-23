@@ -1,0 +1,15 @@
+<?php use App\Core\Env; use App\Models\Setting; $s = static fn (string $k) => Setting::get($k); $driver = Env::get('MAIL_DRIVER', 'none'); $to = Env::get('MAIL_TO'); ?>
+<h1 class="mb-6 text-2xl font-bold">Settings</h1>
+<p class="notice <?= in_array($driver, ['mail', 'smtp'], true) && $to ? 'notice-success' : 'notice-info' ?> mb-6"><?= in_array($driver, ['mail', 'smtp'], true) && $to ? 'Order alerts are emailed to ' . e($to) . '.' : 'Email alerts are off. Set MAIL_DRIVER and MAIL_TO in the .env file to receive new orders by email.' ?></p>
+<form method="post" action="<?= e(url('/admin/settings')) ?>" class="panel space-y-5"><?= csrf_field() ?><h2 class="panel-title">Shop details</h2>
+    <p class="hint">Empty fields stay hidden in the shop.</p>
+    <div class="grid gap-5 sm:grid-cols-2"><?= field('shop_phone', 'Phone', $s('shop_phone'), ['maxlength' => 30]) ?><?= field('shop_email', 'Email', $s('shop_email'), ['type' => 'email']) ?><?= field('instagram_url', 'Instagram link', $s('instagram_url'), ['type' => 'url', 'placeholder' => 'https://www.instagram.com/…']) ?><?= field('facebook_url', 'Facebook link', $s('facebook_url'), ['type' => 'url', 'placeholder' => 'https://www.facebook.com/…']) ?></div>
+    <?= field('shop_address', 'Address', $s('shop_address'), ['maxlength' => 200]) ?>
+    <?= field('story_title', 'Story title on the homepage', $s('story_title'), ['maxlength' => 120]) ?>
+    <?= field('story_text', 'Story text', $s('story_text'), ['type' => 'textarea', 'rows' => 6, 'maxlength' => 2000]) ?>
+    <?= field('free_delivery_from', 'Free delivery from, in DA', $s('free_delivery_from'), ['inputmode' => 'decimal'], 'Use 0 to always charge delivery.') ?>
+    <button class="btn-main">Save details</button></form>
+<form method="post" action="<?= e(url('/admin/settings/delivery')) ?>" class="panel mt-6"><?= csrf_field() ?><h2 class="panel-title">Delivery by wilaya</h2><p class="hint mt-1">Fee in DA. Untick a wilaya to stop taking orders there.</p>
+    <div class="mt-4 flex items-end gap-2" data-fee-all hidden><div class="field"><label for="fee-all">Same fee everywhere</label><input class="input w-40" id="fee-all" type="number" min="0"></div><button type="button" class="btn-sm min-h-12">Fill in</button></div>
+    <ul class="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3"><?php foreach ($wilayas as $w): $n = "wilaya[{$w['code']}]"; ?><li class="flex items-center justify-between gap-3"><label class="check min-w-0"><input type="checkbox" name="<?= $n ?>[active]" value="1" <?= $w['is_active'] ? 'checked' : '' ?>><span class="truncate"><?= sprintf('%02d', $w['code']) ?> <?= e($w['name']) ?></span></label><input class="input min-h-10 w-24 px-2 py-1 text-right" name="<?= $n ?>[fee]" data-fee inputmode="decimal" value="<?= e(fmod((float) $w['delivery_fee'], 1.0) == 0.0 ? (int) $w['delivery_fee'] : $w['delivery_fee']) ?>" aria-label="Fee for <?= e($w['name']) ?>"></li><?php endforeach; ?></ul>
+    <button class="btn-main mt-5">Save delivery fees</button></form>

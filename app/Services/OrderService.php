@@ -1,0 +1,108 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\Database;
+use App\Models\Notification;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+
+final class OrderService
+{
+    /**
+     * Turn a cart into an order: lock stock, copy prices, take stock, alert the owner.
+     * All or nothing, so two shoppers can never buy the same last piece.
+     * @param array<int,int> $cart
+     * @param array{customer_name:string,phone:string,city:string,address:string,notes:string} $customer
+     * @param array<string,mixed> $wilaya
+     */
+    public static function place(array $cart, array $customer, array $wilaya, float $expectedSubtotal): array
+    {
+        return Database::transaction(static function () use ($cart, $customer, $wilaya, $expectedSubtotal): array {
+            $variants = Product::purchasable(array_keys($cart), true);
+            $subtotal = 0.0;
+            foreach ($cart as $id => $quantity) {
+                if (($variants[$id]['stock'] ?? 0) < $quantity) {
+                    throw new StockException('Something in your cart just sold out or has fewer left. We updated it: check it before ordering.');
+                }
+                $subtotal += (float) $variants[$id]['price'] * $quantity;
+            }
+            if (abs($subtotal - $expectedSubtotal) > 0.009) {
+                throw new StockException('A price changed while you were ordering. Check the new total, then place your order.');
+            }
+            $fee = Cart::deliveryFee($subtotal, (float) $wilaya['delivery_fee']);
+            $order = Order::place($customer + [
+                'wilaya' => $wilaya['name'],
+                'subtotal' => $subtotal,
+                'delivery_fee' => $fee,
+                'total' => $subtotal + $fee,
+            ]);
+            foreach ($cart as $id => $quantity) {
+                $v = $variants[$id];
+                OrderItem::create([
+                    'order_id' => $order['id'],
+                    'product_id' => $v['product_id'],
+                    'variant_id' => $id,
+                    'product_name' => $v['name'],
+                    'size' => $v['size'],
+                    'color' => $v['color'],
+                    'unit_price' => $v['price'],
+                    'quantity' => $quantity,
+                ]);
+                self::take($v, $quantity);
+            }
+            Notification::push(
+                'order',
+                "New order {$order['order_number']}",
+                "{$order['customer_name']}, {$order['wilaya']}: " . money($order['total']),
+                "/admin/orders/{$order['id']}"
+            );
+            return $order;
+        });
+    }
+
+    /** Cancelling gives stock back; reopening a cancelled order takes it again. */
+    public static function changeStatus(int $orderId, string $status, int $userId): void
+    {
+        Database::transaction(static function () use ($orderId, $status, $userId): void {
+            $current = Database::value('SELECT status FROM orders WHERE id = ? FOR UPDATE', [$orderId]);
+            if ($current === $status) {
+                return;
+            }
+            if ($status === 'Cancelled' || $current === 'Cancelled') {
+                foreach (OrderItem::forOrder($orderId) as $item) {
+                    if (!$item['variant_id']) {
+                        continue; // variant was deleted since
+                    }
+                    if ($status === 'Cancelled') {
+                        Database::run('UPDATE product_variants SET stock = stock + ? WHERE id = ?', [$item['quantity'], $item['variant_id']]);
+                        continue;
+                    }
+                    $variant = Database::first(
+                        'SELECT v.id AS variant_id, v.product_id, v.size, v.color, v.stock, p.name, p.low_stock_threshold
+                         FROM product_variants v JOIN products p ON p.id = v.product_id WHERE v.id = ? FOR UPDATE', [$item['variant_id']]
+                    );
+                    if ($variant['stock'] < $item['quantity']) {
+                        throw new StockException("Cannot reopen: only {$variant['stock']} left of {$item['product_name']} ({$item['color']}, {$item['size']}).");
+                    }
+                    self::take($variant, (int) $item['quantity']);
+                }
+            }
+            Order::update($orderId, ['status' => $status]);
+            Order::logStatus($orderId, $status, $userId);
+        });
+    }
+
+    /** @param array<string,mixed> $variant a locked variant row */
+    private static function take(array $variant, int $quantity): void
+    {
+        Database::run('UPDATE product_variants SET stock = stock - ? WHERE id = ?', [$quantity, $variant['variant_id']]);
+        $left = (int) $variant['stock'] - $quantity;
+        $threshold = (int) $variant['low_stock_threshold'];
+        if ($left === 0 || ($left <= $threshold && (int) $variant['stock'] > $threshold)) {
+            Notification::lowStock((int) $variant['product_id'], $variant['name'], $variant['size'], $variant['color'], $left);
+        }
+    }
+}

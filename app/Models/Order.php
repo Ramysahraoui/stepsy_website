@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Core\Database;
+use App\Core\Model;
+
+final class Order extends Model
+{
+    protected const TABLE = 'orders';
+    public const STATUSES = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
+
+    public static function findByToken(string $token): ?array
+    {
+        return Database::first('SELECT * FROM orders WHERE public_token = ?', [$token]);
+    }
+
+    /** Create the order row and give it a readable number such as SP-00042. */
+    public static function place(array $data): array
+    {
+        $id = self::create($data + ['public_token' => bin2hex(random_bytes(16))]);
+        self::update($id, ['order_number' => sprintf('SP-%05d', $id)]);
+        self::logStatus($id, 'Pending', null);
+        return self::find($id);
+    }
+
+    public static function logStatus(int $id, string $status, ?int $userId): void
+    {
+        Database::run('INSERT INTO order_status_history (order_id, status, user_id) VALUES (?, ?, ?)', [$id, $status, $userId]);
+    }
+
+    public static function history(int $id): array
+    {
+        return Database::all(
+            'SELECT h.*, u.name AS user_name FROM order_status_history h LEFT JOIN users u ON u.id = h.user_id WHERE h.order_id = ? ORDER BY h.id', [$id]
+        );
+    }
+
+    public static function adminList(string $status, string $q, int $page, int $perPage = 20): array
+    {
+        $where = ['1 = 1'];
+        $params = [];
+        if (in_array($status, self::STATUSES, true)) {
+            $where[] = 'o.status = ?';
+            $params[] = $status;
+        }
+        if ($q !== '') {
+            $like = '%' . addcslashes($q, '\\%_') . '%';
+            $where[] = '(o.order_number LIKE ? OR o.customer_name LIKE ? OR o.phone LIKE ?)';
+            array_push($params, $like, $like, '%' . addcslashes(preg_replace('/\s+/', '', $q), '\\%_') . '%');
+        }
+        $sql = ' FROM orders o WHERE ' . implode(' AND ', $where);
+        $total = (int) Database::value('SELECT COUNT(*)' . $sql, $params);
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $pages);
+        return [
+            'items' => Database::all(
+                'SELECT o.*, (SELECT COALESCE(SUM(quantity), 0) FROM order_items i WHERE i.order_id = o.id) AS item_count' . $sql
+                . ' ORDER BY o.id DESC LIMIT ? OFFSET ?', [...$params, $perPage, ($page - 1) * $perPage]
+            ),
+            'total' => $total, 'pages' => $pages, 'page' => $page,
+        ];
+    }
+
+    /** @return array<string,int> */
+    public static function countsByStatus(): array
+    {
+        $counts = array_column(Database::all('SELECT status, COUNT(*) AS n FROM orders GROUP BY status'), 'n', 'status');
+        return array_map('intval', array_replace(array_fill_keys(self::STATUSES, 0), $counts));
+    }
+
+    /** Figures for the dashboard. Cancelled orders do not count as sales. */
+    public static function summary(): array
+    {
+        return Database::first(
+            "SELECT COALESCE(SUM(created_at >= CURDATE()), 0) AS orders_today,
+                    COUNT(*) AS orders_month,
+                    COALESCE(SUM(IF(status <> 'Cancelled', total, 0)), 0) AS sales_month
+             FROM orders WHERE created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')"
+        );
+    }
+}
