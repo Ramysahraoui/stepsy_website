@@ -7,7 +7,7 @@
 <?php if ($order['notes']): ?><p><?= e(t('Notes: :notes', ['notes' => $order['notes']])) ?></p><?php endif; ?>
 <table style="width:100%;border-collapse:collapse">
 <?php foreach ($items as $item): ?><tr>
-<td style="padding:8px 0;border-bottom:1px solid #ecdde5"><?= (int) $item['quantity'] ?> × <?= e($item['product_name']) ?> (<?= e($item['color']) ?>, <?= e(size_label($item['size'])) ?>) </td>
+<td style="padding:8px 0;border-bottom:1px solid #ecdde5"><?= (int) $item['quantity'] ?> × <?= e($item['product_name']) ?> (<?= e($item['color']) ?>, <?= e($item['size']) ?>) </td>
 <td style="padding:8px 0;border-bottom:1px solid #ecdde5;text-align:right"><?= e(money($item['unit_price'] * $item['quantity'])) ?></td>
 </tr><?php endforeach; ?>
 </table>

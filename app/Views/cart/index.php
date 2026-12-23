@@ -19,7 +19,7 @@
                         <h2 class="font-semibold"><a class="hover:text-link" href="<?= e(url('product/' . $line['slug'])) ?>"><?= e($line['name']) ?></a></h2>
                         <p class="font-semibold"><?= e(money($line['line_total'])) ?></p>
                     </div>
-                    <p class="text-soft"><?= e(color_name($line['color']) . t(',') . ' ' . t('size :size', ['size' => size_label($line['size'])])) ?></p>
+                    <p class="text-soft"><?= e(color_name($line['color']) . t(',') . ' ' . t('size :size', ['size' => $line['size']])) ?></p>
                     <div class="mt-3 flex items-center gap-2">
                         <form method="post" action="<?= e(url('cart/update')) ?>" class="flex items-center gap-2" data-autosubmit><?= csrf_field() ?><input type="hidden" name="variant_id" value="<?= $lineId ?>">
                             <label class="sr-only" for="qty-<?= $lineId ?>"><?= e(t('Quantity of :name', ['name' => $line['name']])) ?></label>

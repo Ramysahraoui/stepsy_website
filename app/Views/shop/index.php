@@ -28,7 +28,7 @@ $active = count(array_filter([$filters['size'], $filters['min'], $filters['max']
                     <fieldset><legend class="label mb-2"><?= e(t('Size in stock')) ?></legend>
                         <div class="flex flex-wrap gap-2">
                             <?php foreach (['', ...$sizes] as $size): ?>
-                                <label><input class="sr-only" type="radio" name="size" value="<?= e($size) ?>" <?= $filters['size'] === $size ? 'checked' : '' ?>><span class="chip"><?= e($size === '' ? t('Any') : size_label($size)) ?></span></label>
+                                <label><input class="sr-only" type="radio" name="size" value="<?= e($size) ?>" <?= $filters['size'] === $size ? 'checked' : '' ?>><span class="chip"><?= e($size === '' ? t('Any') : $size) ?></span></label>
                             <?php endforeach; ?>
                         </div>
                     </fieldset>

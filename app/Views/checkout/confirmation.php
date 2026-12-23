@@ -9,7 +9,7 @@
     <ul class="mt-3 divide-y divide-line border-y border-line">
         <?php foreach ($items as $item): ?>
         <li class="flex items-center gap-4 py-4"><img src="<?= e(image_url($item['image'], true)) ?>" alt="" class="aspect-4/5 w-16  bg-tile object-cover">
-            <div class="flex-1"><p class="font-semibold"><?= e(App\Models\OrderItem::displayName($item)) ?></p><p class="text-soft"><?= e(implode(t(',') . ' ', [color_name($item['color']), t('size :size', ['size' => size_label($item['size'])]), t('quantity :n', ['n' => $item['quantity']])])) ?></p></div>
+            <div class="flex-1"><p class="font-semibold"><?= e(App\Models\OrderItem::displayName($item)) ?></p><p class="text-soft"><?= e(implode(t(',') . ' ', [color_name($item['color']), t('size :size', ['size' => $item['size']]), t('quantity :n', ['n' => $item['quantity']])])) ?></p></div>
             <p><?= e(money($item['unit_price'] * $item['quantity'])) ?></p></li>
         <?php endforeach; ?>
     </ul>

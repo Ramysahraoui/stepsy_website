@@ -20,15 +20,15 @@ INSERT INTO settings (name, value) VALUES
 ('tiktok_url', ''),
 ('free_delivery_from', '0'),
 ('story_title', 'À propos de Stepsy'),
-('story_text', 'Stepsy vend des pyjamas, chemises de nuit, peignoirs et tenues d’intérieur pour femme, homme et enfant.
+('story_text', 'Stepsy vend des pyjamas, chemises de nuit, peignoirs et tenues d’intérieur pour femme.
 
 Si vous hésitez entre deux tailles, envoyez-nous vos mesures et nous vous aiderons à choisir.'),
 ('story_title_ar', 'عن ستيبسي'),
-('story_text_ar', 'تبيع ستيبسي البيجامات وقمصان النوم والأرواب والأطقم المنزلية للنساء والرجال والأطفال.
+('story_text_ar', 'تبيع ستيبسي البيجامات وقمصان النوم والأرواب والأطقم المنزلية للنساء.
 
-إذا كنت مترددًا بين مقاسين، أرسل لنا قياساتك وسنساعدك على الاختيار.'),
+إذا كنت مترددة بين مقاسين، أرسلي لنا قياساتك وسنساعدك على الاختيار.'),
 ('story_title_en', 'About Stepsy'),
-('story_text_en', 'Stepsy sells pyjamas, nightdresses, robes and lounge sets for women, men and kids.
+('story_text_en', 'Stepsy sells pyjamas, nightdresses, robes and lounge sets for women.
 
 If you hesitate between two sizes, send us your measurements and we will help you choose.');
 
@@ -104,11 +104,10 @@ INSERT INTO wilayas (code, name, delivery_fee) VALUES
 (69, 'El Abiodh Sidi Cheikh', 600.00);
 
 INSERT INTO categories (id, name, slug, description, image, sort_order, translations) VALUES
-(1, 'Femmes', 'women', 'Pyjamas boutonnés, chemises de nuit et peignoirs', 'assets/products/candy-stripe-rose-1.svg', 1, '{"ar": {"name": "نساء", "description": "بيجامات بأزرار وقمصان نوم وأرواب"}, "en": {"name": "Women", "description": "Button-fronts, nightdresses and robes"}}'),
-(2, 'Hommes', 'men', 'Ensembles à manches longues, tee-shirts et sweats à capuche', 'assets/products/pinstripe-navy-1.svg', 2, '{"ar": {"name": "رجال", "description": "أطقم بأكمام طويلة وتيشيرتات وهوديات"}, "en": {"name": "Men", "description": "Long-sleeved sets, tee sets and hoodies"}}'),
-(3, 'Enfants', 'kids', 'Ensembles de 4 à 10 ans, grenouillères dès 6 mois', 'assets/products/starry-kids-butter-1.svg', 3, '{"ar": {"name": "أطفال", "description": "أطقم من 4 إلى 10 سنوات، وأفرولات من 6 أشهر"}, "en": {"name": "Kids", "description": "Sets from 4 to 10 years, onesies from 6 months"}}'),
-(4, 'Ensembles', 'sets', 'Hauts et bas assortis', 'assets/products/gingham-short-sky-3.svg', 4, '{"ar": {"name": "أطقم", "description": "قطع علوية وسفلية متناسقة"}, "en": {"name": "Sets", "description": "Matching tops and bottoms"}}'),
-(5, 'Hiver', 'winter', 'Flanelle, polaire et coton gratté', 'assets/products/hooded-lounge-oat-1.svg', 5, '{"ar": {"name": "شتاء", "description": "فلانيل وفليس وقطن مبطّن"}, "en": {"name": "Winter", "description": "Flannel, fleece and brushed cotton"}}');
+(1, 'Pyjamas', 'pyjamas', 'Boutonnés, rayés, à carreaux, longs ou courts', 'assets/products/candy-stripe-rose-1.svg', 1, '{"ar": {"name": "بيجامات", "description": "بأزرار أو خطوط أو مربعات، طويلة أو قصيرة"}, "en": {"name": "Pyjamas", "description": "Button-fronts, stripes and checks, long or short"}}'),
+(2, 'Chemises et peignoirs', 'nightdresses-robes', 'À porter seuls ou par-dessus le pyjama', 'assets/products/meadow-nightdress-butter-1.svg', 2, '{"ar": {"name": "قمصان نوم وأرواب", "description": "تُلبس وحدها أو فوق البيجامة"}, "en": {"name": "Nightdresses and robes", "description": "To wear alone or over your pyjama"}}'),
+(3, 'Tenues d’intérieur', 'loungewear', 'Tee-shirts, sweats et pantalons souples', 'assets/products/weekend-tee-forest-1.svg', 3, '{"ar": {"name": "ملابس منزلية", "description": "تيشيرتات وهوديات وسراويل مريحة"}, "en": {"name": "Loungewear", "description": "Tees, hoodies and soft trousers"}}'),
+(4, 'Hiver', 'winter', 'Flanelle, polaire et coton gratté', 'assets/products/hooded-lounge-oat-1.svg', 4, '{"ar": {"name": "شتاء", "description": "فلانيل وفليس وقطن مبطّن"}, "en": {"name": "Winter", "description": "Flannel, fleece and brushed cotton"}}');
 
 INSERT INTO products (id, name, slug, description, fabric, care, price, compare_at_price, low_stock_threshold, is_published, is_featured, created_at, translations) VALUES
 (1, 'Pyjama rayé Candy', 'candy-stripe', 'Le pyjama boutonné classique, coupe ample et passepoil contrasté. Rayures larges, poche poitrine et pantalon droit à taille élastique.', 'Popeline de coton', 'Lavage en machine à 30 °C, séchage à l’ombre', 4900, NULL, 3, 1, 1, NOW() - INTERVAL 5 DAY, '{"ar": {"name": "بيجامة كاندي المخططة", "description": "البيجامة الكلاسيكية بأزرار، بقصة واسعة وحواف بلون مغاير. خطوط عريضة وجيب على الصدر وسروال مستقيم بخصر مطاطي.", "fabric": "بوبلين قطني", "care": "يُغسل في الغسالة على 30 درجة ويُجفف في الظل"}, "en": {"name": "Candy stripe pyjama", "description": "The classic button-front, cut loose and edged with contrast piping. Wide stripes, a chest pocket and straight trousers with an elastic waist.", "fabric": "Cotton poplin", "care": "Machine wash at 30°C, dry in the shade"}}'),
@@ -119,39 +118,21 @@ INSERT INTO products (id, name, slug, description, fabric, care, price, compare_
 (6, 'Pyjama à fines rayures', 'pinstripe', 'De fines rayures sur un ensemble ample à manches longues, boutonné devant, avec une poche poitrine.', 'Popeline de coton', 'Lavage en machine à 30 °C, séchage à l’ombre', 5600, NULL, 3, 1, 0, NOW() - INTERVAL 4 DAY, '{"ar": {"name": "بيجامة بخطوط رفيعة", "description": "خطوط رفيعة على طقم واسع بأكمام طويلة، بأزرار من الأمام وجيب على الصدر.", "fabric": "بوبلين قطني", "care": "يُغسل في الغسالة على 30 درجة ويُجفف في الظل"}, "en": {"name": "Pinstripe pyjama", "description": "A fine stripe on a roomy long-sleeved set, with a buttoned front and a chest pocket.", "fabric": "Cotton poplin", "care": "Machine wash at 30°C, dry in the shade"}}'),
 (7, 'Ensemble tee-shirt Week-end', 'weekend-tee', 'Un tee-shirt à col rond et un pantalon long. Bords contrastés au col, aux manches et aux ourlets.', 'Jersey de coton', 'Lavage en machine à 30 °C, séchage à l’ombre', 4400, NULL, 3, 1, 0, NOW() - INTERVAL 9 DAY, '{"ar": {"name": "طقم تيشيرت نهاية الأسبوع", "description": "تيشيرت بياقة دائرية وسروال طويل. حواف بلون مغاير عند الياقة والأكمام والأطراف.", "fabric": "جيرسي قطني", "care": "يُغسل في الغسالة على 30 درجة ويُجفف في الظل"}, "en": {"name": "Weekend tee set", "description": "A crew-neck tee with full-length trousers. Contrast trim at the neck, sleeves and hems.", "fabric": "Cotton jersey", "care": "Machine wash at 30°C, dry in the shade"}}'),
 (8, 'Ensemble à capuche', 'hooded-lounge', 'Un sweat à capuche avec poche devant et un jogging resserré aux chevilles, en polaire épaisse pour l’hiver.', 'Polaire de coton gratté', 'Lavage en machine à 30 °C, séchage à l’ombre', 7200, 7900, 3, 1, 0, NOW() - INTERVAL 1 DAY, '{"ar": {"name": "طقم بقبعة", "description": "هودي بجيب أمامي وسروال رياضي بأطراف مضمومة، من الفليس السميك للشتاء.", "fabric": "فليس قطني مبطّن", "care": "يُغسل في الغسالة على 30 درجة ويُجفف في الظل"}, "en": {"name": "Hooded lounge set", "description": "A hoodie with a front pocket and cuffed joggers, in thick fleece for winter.", "fabric": "Brushed cotton fleece", "care": "Machine wash at 30°C, dry in the shade"}}'),
-(9, 'Pyjama enfant Nuit étoilée', 'starry-kids', 'Le pyjama boutonné des grands en petites tailles, couvert d’étoiles. Le pantalon a une taille élastique.', 'Jersey de coton', 'Lavage en machine à 30 °C, séchage à l’ombre', 3200, NULL, 3, 1, 1, NOW() - INTERVAL 6 DAY, '{"ar": {"name": "بيجامة أطفال ليلة النجوم", "description": "بيجامة الكبار بأزرار في مقاسات صغيرة، مغطاة بالنجوم. السروال بخصر مطاطي.", "fabric": "جيرسي قطني", "care": "يُغسل في الغسالة على 30 درجة ويُجفف في الظل"}, "en": {"name": "Starry night kids pyjama", "description": "The grown-up button-front in small sizes, covered in stars. The trousers have an elastic waist.", "fabric": "Cotton jersey", "care": "Machine wash at 30°C, dry in the shade"}}'),
-(10, 'Ensemble short enfant à pois', 'dotty-kids', 'Un haut à manches courtes et un short assorti à pois.', 'Jersey de coton', 'Lavage en machine à 30 °C, séchage à l’ombre', 2800, NULL, 3, 1, 0, NOW() - INTERVAL 11 DAY, '{"ar": {"name": "طقم شورت منقّط للأطفال", "description": "قطعة علوية بأكمام قصيرة وشورت متناسق بنقاط.", "fabric": "جيرسي قطني", "care": "يُغسل في الغسالة على 30 درجة ويُجفف في الظل"}, "en": {"name": "Dotty kids short set", "description": "A short-sleeved top and matching shorts with polka dots.", "fabric": "Cotton jersey", "care": "Machine wash at 30°C, dry in the shade"}}'),
-(11, 'Grenouillère Dodo', 'sleepy-onesie', 'Une pièce à pieds couverts, boutonnée devant, de 6 à 24 mois.', 'Coton gratté', 'Lavage en machine à 30 °C, séchage à l’ombre', 3400, NULL, 3, 1, 0, NOW() - INTERVAL 3 DAY, '{"ar": {"name": "أفرول النوم", "description": "قطعة واحدة تغطي القدمين بأزرار من الأمام، من 6 إلى 24 شهرًا.", "fabric": "قطن مبطّن", "care": "يُغسل في الغسالة على 30 درجة ويُجفف في الظل"}, "en": {"name": "Sleepy onesie", "description": "A one-piece with covered feet that buttons down the front, in sizes from 6 to 24 months.", "fabric": "Brushed cotton", "care": "Machine wash at 30°C, dry in the shade"}}'),
-(12, 'Pyjama d’hiver à carreaux', 'winter-check', 'Une épaisse flanelle grattée à carreaux pour les semaines les plus froides, dans la même coupe pour femme et homme.', 'Flanelle grattée', 'Lavage en machine à 30 °C, séchage à l’ombre', 5900, NULL, 3, 1, 1, NOW() - INTERVAL 8 DAY, '{"ar": {"name": "بيجامة شتوية بمربعات", "description": "قماش سميك ناعم بمربعات لأبرد الأسابيع، بالقصة نفسها للنساء والرجال.", "fabric": "فلانيل ناعم", "care": "يُغسل في الغسالة على 30 درجة ويُجفف في الظل"}, "en": {"name": "Winter check pyjama", "description": "A thick brushed check for the coldest weeks, in the same cut for women and men.", "fabric": "Brushed flannel", "care": "Machine wash at 30°C, dry in the shade"}}');
+(12, 'Pyjama d’hiver à carreaux', 'winter-check', 'Une épaisse flanelle grattée à carreaux pour les semaines les plus froides, avec un col tailleur et un pantalon ample.', 'Flanelle grattée', 'Lavage en machine à 30 °C, séchage à l’ombre', 5900, NULL, 3, 1, 1, NOW() - INTERVAL 8 DAY, '{"ar": {"name": "بيجامة شتوية بمربعات", "description": "قماش سميك ناعم بمربعات لأبرد الأسابيع، بياقة كلاسيكية وسروال مريح.", "fabric": "فلانيل ناعم", "care": "يُغسل في الغسالة على 30 درجة ويُجفف في الظل"}, "en": {"name": "Winter check pyjama", "description": "A thick brushed check for the coldest weeks, with a notched collar and loose trousers.", "fabric": "Brushed flannel", "care": "Machine wash at 30°C, dry in the shade"}}');
 
 INSERT INTO category_product (category_id, product_id) VALUES
 (1, 1),
-(4, 1),
 (1, 2),
-(4, 2),
-(1, 3),
+(2, 3),
 (1, 4),
-(4, 4),
-(1, 5),
-(5, 5),
-(2, 6),
-(4, 6),
-(2, 7),
-(4, 7),
-(1, 8),
-(2, 8),
+(2, 5),
+(4, 5),
+(1, 6),
+(3, 7),
+(3, 8),
 (4, 8),
-(5, 8),
-(3, 9),
-(4, 9),
-(3, 10),
-(4, 10),
-(3, 11),
-(5, 11),
 (1, 12),
-(2, 12),
-(4, 12),
-(5, 12);
+(4, 12);
 
 INSERT INTO product_images (product_id, path, color, sort_order) VALUES
 (1, 'assets/products/candy-stripe-rose-1.svg', 'Rose', 0),
@@ -196,22 +177,6 @@ INSERT INTO product_images (product_id, path, color, sort_order) VALUES
 (8, 'assets/products/hooded-lounge-oat-2.svg', 'Beige', 1),
 (8, 'assets/products/hooded-lounge-plum-1.svg', 'Prune', 2),
 (8, 'assets/products/hooded-lounge-plum-2.svg', 'Prune', 3),
-(9, 'assets/products/starry-kids-butter-1.svg', 'Jaune pâle', 0),
-(9, 'assets/products/starry-kids-butter-2.svg', 'Jaune pâle', 1),
-(9, 'assets/products/starry-kids-butter-3.svg', 'Jaune pâle', 2),
-(9, 'assets/products/starry-kids-sky-1.svg', 'Bleu ciel', 3),
-(9, 'assets/products/starry-kids-sky-2.svg', 'Bleu ciel', 4),
-(9, 'assets/products/starry-kids-sky-3.svg', 'Bleu ciel', 5),
-(10, 'assets/products/dotty-kids-mint-1.svg', 'Vert menthe', 0),
-(10, 'assets/products/dotty-kids-mint-2.svg', 'Vert menthe', 1),
-(10, 'assets/products/dotty-kids-mint-3.svg', 'Vert menthe', 2),
-(10, 'assets/products/dotty-kids-rose-1.svg', 'Rose', 3),
-(10, 'assets/products/dotty-kids-rose-2.svg', 'Rose', 4),
-(10, 'assets/products/dotty-kids-rose-3.svg', 'Rose', 5),
-(11, 'assets/products/sleepy-onesie-sky-1.svg', 'Bleu ciel', 0),
-(11, 'assets/products/sleepy-onesie-sky-2.svg', 'Bleu ciel', 1),
-(11, 'assets/products/sleepy-onesie-butter-1.svg', 'Jaune pâle', 2),
-(11, 'assets/products/sleepy-onesie-butter-2.svg', 'Jaune pâle', 3),
 (12, 'assets/products/winter-check-red-1.svg', 'Rouge', 0),
 (12, 'assets/products/winter-check-red-2.svg', 'Rouge', 1),
 (12, 'assets/products/winter-check-red-3.svg', 'Rouge', 2),
@@ -258,22 +223,22 @@ INSERT INTO product_variants (product_id, size, color, color_hex, stock) VALUES
 (5, 'S', 'Prune', '#6d4468', 13),
 (5, 'M', 'Prune', '#6d4468', 6),
 (5, 'L', 'Prune', '#6d4468', 10),
-(6, 'M', 'Bleu marine', '#2f3e66', 11),
-(6, 'L', 'Bleu marine', '#2f3e66', 4),
-(6, 'XL', 'Bleu marine', '#2f3e66', 8),
-(6, 'XXL', 'Bleu marine', '#2f3e66', 12),
-(6, 'M', 'Gris', '#b9bbc4', 5),
-(6, 'L', 'Gris', '#b9bbc4', 9),
-(6, 'XL', 'Gris', '#b9bbc4', 13),
-(6, 'XXL', 'Gris', '#b9bbc4', 0),
-(7, 'M', 'Vert sapin', '#4f7058', 14),
-(7, 'L', 'Vert sapin', '#4f7058', 7),
-(7, 'XL', 'Vert sapin', '#4f7058', 11),
-(7, 'XXL', 'Vert sapin', '#4f7058', 4),
-(7, 'M', 'Bleu marine', '#3a4a78', 8),
-(7, 'L', 'Bleu marine', '#3a4a78', 12),
-(7, 'XL', 'Bleu marine', '#3a4a78', 5),
-(7, 'XXL', 'Bleu marine', '#3a4a78', 9),
+(6, 'S', 'Bleu marine', '#2f3e66', 11),
+(6, 'M', 'Bleu marine', '#2f3e66', 4),
+(6, 'L', 'Bleu marine', '#2f3e66', 8),
+(6, 'XL', 'Bleu marine', '#2f3e66', 12),
+(6, 'S', 'Gris', '#b9bbc4', 5),
+(6, 'M', 'Gris', '#b9bbc4', 9),
+(6, 'L', 'Gris', '#b9bbc4', 13),
+(6, 'XL', 'Gris', '#b9bbc4', 0),
+(7, 'S', 'Vert sapin', '#4f7058', 14),
+(7, 'M', 'Vert sapin', '#4f7058', 7),
+(7, 'L', 'Vert sapin', '#4f7058', 11),
+(7, 'XL', 'Vert sapin', '#4f7058', 4),
+(7, 'S', 'Bleu marine', '#3a4a78', 8),
+(7, 'M', 'Bleu marine', '#3a4a78', 12),
+(7, 'L', 'Bleu marine', '#3a4a78', 5),
+(7, 'XL', 'Bleu marine', '#3a4a78', 9),
 (8, 'S', 'Beige', '#d3bfa6', 6),
 (8, 'M', 'Beige', '#d3bfa6', 10),
 (8, 'L', 'Beige', '#d3bfa6', 14),
@@ -282,30 +247,6 @@ INSERT INTO product_variants (product_id, size, color, color_hex, stock) VALUES
 (8, 'M', 'Prune', '#5d3a5a', 4),
 (8, 'L', 'Prune', '#5d3a5a', 8),
 (8, 'XL', 'Prune', '#5d3a5a', 12),
-(9, '4Y', 'Jaune pâle', '#ffd768', 9),
-(9, '6Y', 'Jaune pâle', '#ffd768', 13),
-(9, '8Y', 'Jaune pâle', '#ffd768', 6),
-(9, '10Y', 'Jaune pâle', '#ffd768', 10),
-(9, '4Y', 'Bleu ciel', '#9fc3ec', 14),
-(9, '6Y', 'Bleu ciel', '#9fc3ec', 7),
-(9, '8Y', 'Bleu ciel', '#9fc3ec', 11),
-(9, '10Y', 'Bleu ciel', '#9fc3ec', 4),
-(10, '4Y', 'Vert menthe', '#a3d8c4', 12),
-(10, '6Y', 'Vert menthe', '#a3d8c4', 5),
-(10, '8Y', 'Vert menthe', '#a3d8c4', 9),
-(10, '10Y', 'Vert menthe', '#a3d8c4', 13),
-(10, '4Y', 'Rose', '#f9bccb', 6),
-(10, '6Y', 'Rose', '#f9bccb', 10),
-(10, '8Y', 'Rose', '#f9bccb', 14),
-(10, '10Y', 'Rose', '#f9bccb', 7),
-(11, '6M', 'Bleu ciel', '#cfe0f5', 4),
-(11, '12M', 'Bleu ciel', '#cfe0f5', 8),
-(11, '18M', 'Bleu ciel', '#cfe0f5', 12),
-(11, '24M', 'Bleu ciel', '#cfe0f5', 5),
-(11, '6M', 'Jaune pâle', '#ffe9ad', 9),
-(11, '12M', 'Jaune pâle', '#ffe9ad', 13),
-(11, '18M', 'Jaune pâle', '#ffe9ad', 6),
-(11, '24M', 'Jaune pâle', '#ffe9ad', 10),
 (12, 'S', 'Rouge', '#c23b3b', 7),
 (12, 'M', 'Rouge', '#c23b3b', 11),
 (12, 'L', 'Rouge', '#c23b3b', 4),
@@ -316,8 +257,8 @@ INSERT INTO product_variants (product_id, size, color, color_hex, stock) VALUES
 (12, 'XL', 'Vert sapin', '#3f7355', 13);
 
 INSERT INTO banners (title, subtitle, button_label, button_link, sort_order, translations) VALUES
-('Du fil à linge au lit', 'Pyjamas pour femme, homme et enfant. Commandez en ligne, payez à la réception.', 'Voir les pyjamas', '/shop', 1, '{"ar": {"title": "من حبل الغسيل إلى السرير", "subtitle": "بيجامات للنساء والرجال والأطفال. اطلب عبر الموقع وادفع عند الاستلام.", "button_label": "تصفح البيجامات"}, "en": {"title": "Fresh off the line, ready for bed", "subtitle": "Pyjamas for women, men and kids. Order online and pay when they arrive.", "button_label": "Shop pyjamas"}}'),
-('Carreaux d’hiver assortis', 'Flanelle grattée, rouge ou vert sapin, du S au XL, pour femme et homme.', 'Voir le pyjama à carreaux', '/product/winter-check', 2, '{"ar": {"title": "مربعات شتوية متناسقة", "subtitle": "فلانيل ناعم بالأحمر أو الأخضر الداكن، من S إلى XL، للنساء والرجال.", "button_label": "شاهد البيجامة"}, "en": {"title": "Matching winter checks", "subtitle": "Brushed flannel in red or forest green, sizes S to XL, for women and men.", "button_label": "See the winter check"}}');
+('Du fil à linge au lit', 'Pyjamas pour femme. Commandez en ligne, payez à la réception.', 'Voir les pyjamas', '/shop', 1, '{"ar": {"title": "من حبل الغسيل إلى السرير", "subtitle": "بيجامات نسائية. اطلبي عبر الموقع وادفعي عند الاستلام.", "button_label": "تصفحي البيجامات"}, "en": {"title": "Fresh off the line, ready for bed", "subtitle": "Pyjamas for women. Order online and pay when they arrive.", "button_label": "Shop pyjamas"}}'),
+('Carreaux d’hiver', 'Flanelle grattée, rouge ou vert sapin, du S au XL.', 'Voir le pyjama à carreaux', '/product/winter-check', 2, '{"ar": {"title": "مربعات شتوية", "subtitle": "فلانيل ناعم بالأحمر أو الأخضر الداكن، من S إلى XL.", "button_label": "شاهدي البيجامة"}, "en": {"title": "Winter checks", "subtitle": "Brushed flannel in red or forest green, sizes S to XL.", "button_label": "See the winter check"}}');
 
 INSERT INTO posts (type, title, slug, excerpt, body, image, is_published, published_at, translations) VALUES
 ('announcement', 'Paiement à la livraison partout en Algérie', 'cash-on-delivery', '', '', NULL, 1, NOW(), '{"ar": {"title": "الدفع عند الاستلام في كل الجزائر"}, "en": {"title": "Cash on delivery across Algeria"}}'),
@@ -325,9 +266,9 @@ INSERT INTO posts (type, title, slug, excerpt, body, image, is_published, publis
 
 Mesurez la partie la plus large de la poitrine et des hanches avec un mètre souple, par-dessus un vêtement léger. Comparez avec un pyjama que vous aimez déjà, posé à plat.
 
-Vous hésitez encore ? Envoyez-nous vos mesures depuis la page de contact et nous vous aiderons à choisir.', 'assets/products/candy-stripe-sky-3.svg', 1, NOW() - INTERVAL 2 DAY, '{"ar": {"title": "كيف تختار مقاس بيجامتك", "excerpt": "أين تأخذ القياسات، وماذا تفعل إذا كنت بين مقاسين.", "body": "يجب ألا تكون البيجامة ضيقة على الجسم. إذا كنت بين مقاسين، فخذ الأكبر لتتحرك بحرية.\\n\\nقِس أعرض جزء من الصدر والوركين بشريط قياس مرن فوق ملابس خفيفة. ثم قارن مع بيجامة تعجبك بعد بسطها.\\n\\nما زلت مترددًا؟ أرسل لنا قياساتك من صفحة الاتصال وسنساعدك على الاختيار."}, "en": {"title": "How to choose your pyjama size", "excerpt": "Where to measure, and what to do if you are between two sizes.", "body": "Pyjamas should sit away from the body. If you are between two sizes, take the larger one so you can move freely.\\n\\nMeasure around the fullest part of your chest and hips with a soft tape, over light clothing. Compare with a pyjama you already like by laying it flat.\\n\\nStill unsure? Send us your measurements through the contact page and we will help you choose."}}'),
+Vous hésitez encore ? Envoyez-nous vos mesures depuis la page de contact et nous vous aiderons à choisir.', 'assets/products/candy-stripe-sky-3.svg', 1, NOW() - INTERVAL 2 DAY, '{"ar": {"title": "كيف تختارين مقاس بيجامتك", "excerpt": "أين تأخذين القياسات، وماذا تفعلين إذا كنت بين مقاسين.", "body": "يجب ألا تكون البيجامة ضيقة على الجسم. إذا كنت بين مقاسين، فخذي الأكبر لتتحركي بحرية.\\n\\nقيسي أعرض جزء من الصدر والوركين بشريط قياس مرن فوق ملابس خفيفة. ثم قارني مع بيجامة تعجبك بعد بسطها.\\n\\nما زلت مترددة؟ أرسلي لنا قياساتك من صفحة الاتصال وسنساعدك على الاختيار."}, "en": {"title": "How to choose your pyjama size", "excerpt": "Where to measure, and what to do if you are between two sizes.", "body": "Pyjamas should sit away from the body. If you are between two sizes, take the larger one so you can move freely.\\n\\nMeasure around the fullest part of your chest and hips with a soft tape, over light clothing. Compare with a pyjama you already like by laying it flat.\\n\\nStill unsure? Send us your measurements through the contact page and we will help you choose."}}'),
 ('article', 'Laver un pyjama en coton imprimé', 'washing-printed-pyjamas', 'Température, séchage et repassage.', 'Lavez les imprimés à l’envers à 30 °C avec des couleurs proches. Évitez l’adoucissant sur les tissus grattés : il aplatit les fibres qui tiennent chaud.
 
 Faites sécher à l’ombre, car le soleil fort décolore les tissus.
 
-Repassez le coton encore légèrement humide, en contournant le passepoil plutôt qu’en passant dessus.', 'assets/products/moonlight-lilac-3.svg', 1, NOW() - INTERVAL 9 DAY, '{"ar": {"title": "غسل البيجامات القطنية المطبوعة", "excerpt": "الحرارة والتجفيف والكي.", "body": "اغسل الأقمشة المطبوعة مقلوبة على 30 درجة مع ألوان متقاربة. تجنب المنعّم مع الأقمشة المبطّنة لأنه يسطّح الوبر الذي يحفظ الدفء.\\n\\nجففها في الظل، لأن الشمس القوية تبهت الألوان.\\n\\nاكوِ القطن وهو رطب قليلًا، ومرّر المكواة حول الحواف البارزة لا فوقها."}, "en": {"title": "Washing printed cotton pyjamas", "excerpt": "Temperature, drying and ironing.", "body": "Wash prints inside out at 30°C with similar colours. Skip the softener on brushed fabrics, as it flattens the pile that keeps you warm.\\n\\nDry in the shade, because strong sun fades colours.\\n\\nIron cotton while it is slightly damp, and go around the piping rather than over it."}}');
+Repassez le coton encore légèrement humide, en contournant le passepoil plutôt qu’en passant dessus.', 'assets/products/moonlight-lilac-3.svg', 1, NOW() - INTERVAL 9 DAY, '{"ar": {"title": "غسل البيجامات القطنية المطبوعة", "excerpt": "الحرارة والتجفيف والكي.", "body": "اغسلي الأقمشة المطبوعة مقلوبة على 30 درجة مع ألوان متقاربة. تجنبي المنعّم مع الأقمشة المبطّنة لأنه يسطّح الوبر الذي يحفظ الدفء.\\n\\nجففيها في الظل، لأن الشمس القوية تبهت الألوان.\\n\\nاكوي القطن وهو رطب قليلًا، ومرّري المكواة حول الحواف البارزة لا فوقها."}, "en": {"title": "Washing printed cotton pyjamas", "excerpt": "Temperature, drying and ironing.", "body": "Wash prints inside out at 30°C with similar colours. Skip the softener on brushed fabrics, as it flattens the pile that keeps you warm.\\n\\nDry in the shade, because strong sun fades colours.\\n\\nIron cotton while it is slightly damp, and go around the piping rather than over it."}}');

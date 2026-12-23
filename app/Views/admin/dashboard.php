@@ -12,7 +12,7 @@
     </section>
     <section class="panel min-w-0"><h2 class="panel-title mb-2"><?= e(t('Running low')) ?></h2>
         <?php if ($lowStock): ?><ul class="divide-y divide-line"><?php foreach ($lowStock as $row): ?>
-            <li class="flex items-center justify-between gap-3 py-2.5"><a class="hover:text-link" href="<?= e(url('/admin/products/' . $row['product_id'])) ?>"><span class="font-semibold"><?= e($row['name']) ?></span><span class="block text-sm text-soft"><?= e($row['color'] . ', ' . t('size :size', ['size' => size_label($row['size'])])) ?></span></a>
+            <li class="flex items-center justify-between gap-3 py-2.5"><a class="hover:text-link" href="<?= e(url('/admin/products/' . $row['product_id'])) ?>"><span class="font-semibold"><?= e($row['name']) ?></span><span class="block text-sm text-soft"><?= e($row['color'] . ', ' . t('size :size', ['size' => $row['size']])) ?></span></a>
             <span class="tag <?= $row['stock'] ? 'bg-lamp/60' : 'bg-alarm-soft text-alarm' ?>"><?= e($row['stock'] ? t(':n left', ['n' => (int) $row['stock']]) : t('Sold out')) ?></span></li>
         <?php endforeach; ?></ul><?php else: ?><p class="text-soft"><?= e(t('Every size has enough stock.')) ?></p><?php endif; ?>
     </section>
