@@ -64,7 +64,7 @@ abstract class ContentController extends Controller
     {
         $formUrl = "/admin/{$this->path}/" . ($row['id'] ?? 'new');
         $v = new Validator($_POST);
-        $data = $this->validated($v, $row);
+        $data = $this->validated($v, $row) + ['translations' => $this->translationsFrom($v, $this->model::TRANSLATABLE)];
         $uploaded = null;
         if ($v->passes()) {
             try {

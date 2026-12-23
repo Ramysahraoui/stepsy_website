@@ -1,14 +1,14 @@
 <?php
 /** Standalone on purpose: works even when the database is down. @var int $status @var string $detail */
 [$heading, $text] = match ($status) {
-    404, 405 => ['This page is not here', 'It may have moved, or the pyjama is no longer sold.'],
-    419 => ['This page expired', $detail],
-    413, 422 => ['That did not work', $detail],
-    default => ['Something broke on our side', 'Your cart is safe. Try again in a minute.'],
+    404, 405 => [t('This page is not here'), t('It may have moved, or the pyjama is no longer sold.')],
+    419 => [t('This page expired'), $detail],
+    413, 422 => [t('That did not work'), $detail],
+    default => [t('Something broke on our side'), t('Your cart is safe. Try again in a minute.')],
 };
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="<?= App\Core\Lang::locale() ?>" dir="<?= App\Core\Lang::direction() ?>">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
     <title><?= e($heading) ?> | Stepsy Pyjama</title>
@@ -21,7 +21,7 @@
         <h1 class="mt-6 font-display text-4xl leading-tight  sm:text-5xl"><?= e($heading) ?></h1>
         <p class="mt-4 text-lg"><?= e($text) ?></p>
         <?php if ($status >= 500 && $detail): ?><pre class="mt-4 overflow-auto rounded-xl bg-panel p-4 text-sm"><?= e($detail) ?></pre><?php endif; ?>
-        <a class="btn mt-6" href="<?= e(url('shop')) ?>">Shop pyjamas</a>
+        <a class="btn mt-6" href="<?= e(url('shop')) ?>"><?= e(t('Shop pyjamas')) ?></a>
     </main>
 </body>
 </html>

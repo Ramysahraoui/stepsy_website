@@ -9,14 +9,15 @@ final class App
     {
         self::securityHeaders();
         try {
-            Session::start();
-            $router = new Router();
-            (require BASE_PATH . '/app/routes.php')($router);
             $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
             $base = base_path();
             if ($base !== '' && str_starts_with($path . '/', $base . '/')) {
                 $path = substr($path, strlen($base));
             }
+            $path = Lang::boot($path);
+            Session::start();
+            $router = new Router();
+            (require BASE_PATH . '/app/routes.php')($router);
             $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);
         } catch (HttpException $e) {
             self::error($e->status, $e->getMessage());
@@ -45,7 +46,7 @@ final class App
         $wantsJson = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch';
         if ($wantsJson) {
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['error' => $detail ?: 'Something went wrong. Reload the page and try again.'], JSON_INVALID_UTF8_SUBSTITUTE);
+            echo json_encode(['error' => $detail ?: t('Something went wrong. Reload the page and try again.')], JSON_INVALID_UTF8_SUBSTITUTE);
             return;
         }
         // Standalone page: must render even when the database is down.

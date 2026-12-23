@@ -1,23 +1,23 @@
 <?php /** @var array $order @var array $items */ ?>
 <div class="wrap max-w-3xl pt-8 sm:pt-12">
-    <div class="border-l-4 border-berry bg-blush px-6 py-10 sm:px-12 sm:py-14">
-        <h1 class="font-display text-4xl leading-tight  sm:text-5xl"><?= $order['status'] === 'Pending' ? 'Order placed. Sleep well.' : 'Your order is ' . e(strtolower($order['status'])) ?></h1>
-        <p class="mt-4 text-lg">Your order number is <strong><?= e($order['order_number']) ?></strong>.<?php if ($order['status'] === 'Pending'): ?> We will call <strong><?= e($order['phone']) ?></strong> to confirm it before sending.<?php endif; ?></p>
-        <p class="mt-2">Keep this page’s link to check your order later.</p>
+    <div class="border-s-4 border-berry bg-blush px-6 py-10 sm:px-12 sm:py-14">
+        <h1 class="font-display text-4xl leading-tight  sm:text-5xl"><?= e(t($order['status'] === 'Pending' ? 'Order placed. Sleep well.' : 'Your order is ' . strtolower($order['status']))) ?></h1>
+        <p class="mt-4 text-lg"><?= strtr(e(t('Your order number is :number.')), [':number' => '<strong><bdi>' . e($order['order_number']) . '</bdi></strong>']) ?><?php if ($order['status'] === 'Pending'): ?> <?= strtr(e(t('We will call :phone to confirm it before sending.')), [':phone' => '<strong><bdi dir="ltr">' . e($order['phone']) . '</bdi></strong>']) ?><?php endif; ?></p>
+        <p class="mt-2"><?= e(t('Keep this page’s link to check your order later.')) ?></p>
     </div>
-    <h2 class="mt-10 text-xl font-bold">What you ordered</h2>
+    <h2 class="mt-10 text-xl font-bold"><?= e(t('What you ordered')) ?></h2>
     <ul class="mt-3 divide-y divide-line border-y border-line">
         <?php foreach ($items as $item): ?>
         <li class="flex items-center gap-4 py-4"><img src="<?= e(image_url($item['image'], true)) ?>" alt="" class="aspect-4/5 w-16  bg-tile object-cover">
-            <div class="flex-1"><p class="font-semibold"><?= e($item['product_name']) ?></p><p class="text-soft"><?= e($item['color']) ?>, size <?= e($item['size']) ?>, quantity <?= (int) $item['quantity'] ?></p></div>
+            <div class="flex-1"><p class="font-semibold"><?= e(App\Models\OrderItem::displayName($item)) ?></p><p class="text-soft"><?= e(implode(t(',') . ' ', [color_name($item['color']), t('size :size', ['size' => size_label($item['size'])]), t('quantity :n', ['n' => $item['quantity']])])) ?></p></div>
             <p><?= e(money($item['unit_price'] * $item['quantity'])) ?></p></li>
         <?php endforeach; ?>
     </ul>
     <dl class="mt-4 space-y-1.5">
-        <div class="flex justify-between"><dt>Subtotal</dt><dd><?= e(money($order['subtotal'])) ?></dd></div>
-        <div class="flex justify-between"><dt>Delivery to <?= e($order['wilaya']) ?></dt><dd><?= $order['delivery_fee'] > 0 ? e(money($order['delivery_fee'])) : 'Free' ?></dd></div>
-        <div class="flex justify-between text-xl font-bold"><dt>To pay on delivery</dt><dd><?= e(money($order['total'])) ?></dd></div>
+        <div class="flex justify-between"><dt><?= e(t('Subtotal')) ?></dt><dd><?= e(money($order['subtotal'])) ?></dd></div>
+        <div class="flex justify-between"><dt><?= e(t('Delivery to :wilaya', ['wilaya' => wilaya_name($order['wilaya'])])) ?></dt><dd><?= $order['delivery_fee'] > 0 ? e(money($order['delivery_fee'])) : e(t('Free')) ?></dd></div>
+        <div class="flex justify-between text-xl font-bold"><dt><?= e(t('To pay on delivery')) ?></dt><dd><?= e(money($order['total'])) ?></dd></div>
     </dl>
-    <p class="mt-6"><strong>Delivering to:</strong> <?= e($order['customer_name']) ?>, <?= e($order['address']) ?>, <?= e($order['city']) ?>, <?= e($order['wilaya']) ?></p>
-    <a class="btn-quiet mt-8" href="<?= e(url('shop')) ?>">Keep shopping</a>
+    <p class="mt-6"><strong><?= e(t('Delivering to:')) ?></strong> <bdi><?= e($order['customer_name']) ?></bdi><?= e(t(',')) ?> <bdi><?= e($order['address']) ?></bdi><?= e(t(',')) ?> <bdi><?= e($order['city']) ?></bdi><?= e(t(',')) ?> <?= e(wilaya_name($order['wilaya'])) ?></p>
+    <a class="btn-quiet mt-8" href="<?= e(url('shop')) ?>"><?= e(t('Keep shopping')) ?></a>
 </div>

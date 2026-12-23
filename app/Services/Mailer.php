@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Env;
+use App\Core\Lang;
 use App\Core\View;
 use App\Models\OrderItem;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -37,7 +38,7 @@ final class Mailer
                 fastcgi_finish_request();
             }
             try {
-                $send();
+                Lang::forOwner($send);
             } catch (\Throwable $e) {
                 error_log('Mail failed: ' . $e->getMessage());
             }

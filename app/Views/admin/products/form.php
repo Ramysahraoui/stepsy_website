@@ -12,6 +12,7 @@ $plain = static fn ($n) => $n === null ? '' : (fmod((float) $n, 1.0) == 0.0 ? (s
         <?= field('description', 'Description', $product['description'] ?? '', ['type' => 'textarea', 'required' => true, 'maxlength' => 5000, 'rows' => 5]) ?>
         <div class="grid gap-5 sm:grid-cols-2"><?= field('fabric', 'Fabric', $product['fabric'] ?? '', ['maxlength' => 255]) ?><?= field('care', 'Care', $product['care'] ?? '', ['maxlength' => 255]) ?></div>
         <div class="grid gap-5 sm:grid-cols-2"><?= field('price', 'Price in DA', $plain($product['price'] ?? null), ['required' => true, 'inputmode' => 'decimal']) ?><?= field('compare_at_price', 'Old price in DA', $plain($product['compare_at_price'] ?? null), ['inputmode' => 'decimal'], 'Shown crossed out.') ?></div>
+        <?= View::partial('admin/_translations', ['columns' => App\Models\Product::TRANSLATABLE, 'value' => static fn ($c, $l) => App\Models\Product::translations($product)[$l][$c] ?? '']) ?>
     </section>
     <section class="panel space-y-4 self-start"><h2 class="panel-title">Where it shows</h2>
         <div><label class="check"><input type="checkbox" name="is_published" value="1" <?= $checked('is_published', 1) ?>> Published in the shop</label>
@@ -20,11 +21,12 @@ $plain = static fn ($n) => $n === null ? '' : (fmod((float) $n, 1.0) == 0.0 ? (s
         <?= field('low_stock_threshold', 'Alert me when a size has this many left', $product['low_stock_threshold'] ?? 3, ['type' => 'number', 'min' => 0, 'max' => 1000, 'required' => true]) ?>
     </section>
 </div>
-<section class="panel"><h2 class="panel-title">Colours, sizes and stock</h2><?= field_error('variants') ?>
+<datalist id="colors"><?php foreach (array_keys((require BASE_PATH . '/app/Lang/names.php')['colors']) as $name): ?><option value="<?= e($name) ?>"><?php endforeach; ?></datalist>
+<section class="panel"><h2 class="panel-title">Colours, sizes and stock</h2><p class="hint mt-1">Colours picked from the suggestions are translated for you. For children, write sizes as 4Y (years) or 6M (months).</p><?= field_error('variants') ?>
     <div class="mt-3 relative overflow-x-auto"><table class="table"><thead><tr><th>Colour</th><th>Size</th><th>In stock</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody data-variants><?php foreach ($variants ?: [[]] as $i => $row) { echo View::partial('admin/products/_variant', compact('i', 'row')); } ?></tbody></table></div>
     <template data-variant-template><?= View::partial('admin/products/_variant', ['i' => '__i__', 'row' => []]) ?></template>
     <div class="mt-4 flex flex-wrap items-end gap-3 rounded-xl bg-blush p-4" data-variant-builder>
-        <div class="field"><label for="b-color">New colour</label><div class="flex gap-2"><input type="color" class="h-12 w-12 shrink-0 rounded-lg border-2 border-line bg-white p-1" value="#f7c9d4" data-b="hex" aria-label="Swatch"><input class="input w-36" id="b-color" data-b="color" maxlength="40" placeholder="Rose"></div></div>
+        <div class="field"><label for="b-color">New colour</label><div class="flex gap-2"><input type="color" class="h-12 w-12 shrink-0 rounded-lg border-2 border-line bg-white p-1" value="#f7c9d4" data-b="hex" aria-label="Swatch"><input class="input w-36" id="b-color" data-b="color" list="colors" maxlength="40" placeholder="Rose"></div></div>
         <div class="field"><label for="b-sizes">Sizes</label><input class="input w-44" id="b-sizes" data-b="sizes" value="S, M, L, XL"></div>
         <div class="field"><label for="b-stock">Stock of each</label><input class="input w-28" id="b-stock" type="number" min="0" data-b="stock" value="5"></div>
         <button type="button" class="btn-sm min-h-12" data-build>Add these sizes</button><button type="button" class="btn-sm min-h-12" data-add-row>Add one empty row</button>

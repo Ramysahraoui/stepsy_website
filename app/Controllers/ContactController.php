@@ -14,13 +14,14 @@ use App\Services\Mailer;
 
 final class ContactController extends Controller
 {
+    /** Saved in English for the dashboard, shown translated in the form. */
     public const SUBJECTS = ['Question about a product', 'Help with my size', 'My order', 'Custom or group order', 'Something else'];
 
     public function index(): void
     {
         $this->view('contact', [
-            'title' => 'Contact us',
-            'description' => 'Ask about sizes, an order or a custom request.',
+            'title' => t('Contact us'),
+            'description' => t('Ask about sizes, an order or a custom request.'),
             'subjects' => self::SUBJECTS,
         ]);
     }
@@ -29,17 +30,17 @@ final class ContactController extends Controller
     {
         $v = new Validator($_POST);
         $message = [
-            'name' => $v->text('name', 'your name', 120, true, 2),
+            'name' => $v->text('name', t('your name'), 120, true, 2),
             'phone' => $v->phone('phone'),
             'email' => $v->email('email'),
-            'subject' => $v->text('subject', 'a subject', 80),
-            'message' => $v->text('message', 'your message', 3000, true, 10),
+            'subject' => $v->text('subject', t('a subject'), 80),
+            'message' => $v->text('message', t('your message'), 3000, true, 10),
         ];
         if ($message['subject'] !== '' && !in_array($message['subject'], self::SUBJECTS, true)) {
-            $v->fail('subject', 'Choose a subject from the list.');
+            $v->fail('subject', t('Choose a subject from the list.'));
         }
         if ($v->passes() && RateLimiter::tooMany('contact', RateLimiter::ip(), 10, 60)) {
-            $v->fail('message', 'Too many messages from this connection. Try again in an hour, or call us.');
+            $v->fail('message', t('Too many messages from this connection. Try again in an hour, or call us.'));
         }
         if (!$v->passes()) {
             $this->backWithErrors('/contact', $v);
@@ -53,7 +54,7 @@ final class ContactController extends Controller
             RateLimiter::hit('contact', RateLimiter::ip());
             Mailer::newMessage($message);
         }
-        Session::flash('success', 'Message sent. We will call or write back to you.');
+        Session::flash('success', t('Message sent. We will call or write back to you.'));
         self::redirect('/contact');
     }
 }

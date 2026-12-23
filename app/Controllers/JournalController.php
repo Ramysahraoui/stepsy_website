@@ -10,7 +10,7 @@ final class JournalController extends Controller
 {
     public function index(): void
     {
-        $this->view('journal/index', ['title' => 'Journal', 'description' => 'Sizing help, care advice and shop news.', 'articles' => Post::articles()]);
+        $this->view('journal/index', ['title' => t('Journal'), 'description' => t('Sizing help, care advice and shop news.'), 'articles' => Post::articles()]);
     }
 
     public function show(string $slug): void

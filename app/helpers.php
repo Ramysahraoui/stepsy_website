@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Core\CSRF;
 use App\Core\Env;
+use App\Core\Lang;
 use App\Core\Session;
 
 /** Escape for HTML text and quoted attributes. */
@@ -18,10 +19,24 @@ function base_path(): string
     return $base ??= rtrim((string) parse_url((string) Env::get('APP_URL', ''), PHP_URL_PATH), '/');
 }
 
-/** @param array<string,mixed> $query */
+/** Shop text in the visitor's language. @param array<string,string|int|float> $values */
+function t(string $text, array $values = []): string
+{
+    return Lang::get($text, $values);
+}
+
+/**
+ * Link inside the site. Shop pages get the current language in front (/fr/shop).
+ * @param array<string,mixed> $query
+ */
 function url(string $path = '/', array $query = []): string
 {
-    $url = base_path() . '/' . ltrim($path, '/');
+    $path = ltrim($path, '/');
+    if (!preg_match('#^(admin|assets|uploads)(/|$)#', $path)) {
+        // A link pasted from the shop may already carry a language: use the visitor's instead.
+        $path = ltrim(Lang::prefix() . '/' . preg_replace('#^(fr|ar|en)(/|$)#', '', $path), '/');
+    }
+    $url = base_path() . '/' . $path;
     return $query ? $url . '?' . http_build_query($query) : $url;
 }
 
@@ -63,7 +78,7 @@ function safe_link(?string $link): string
 function money(float|int|string|null $amount): string
 {
     $amount = (float) $amount;
-    return number_format($amount, fmod($amount, 1.0) == 0.0 ? 0 : 2, ',', "\u{202F}") . "\u{00A0}DA";
+    return number_format($amount, fmod($amount, 1.0) == 0.0 ? 0 : 2, ',', "\u{202F}") . "\u{00A0}" . t('DA');
 }
 
 function csrf_field(): string
@@ -103,6 +118,51 @@ function format_date(?string $date, string $format = 'j M Y'): string
     return $date ? date($format, strtotime($date)) : '';
 }
 
+/** "21 December 2026" in the visitor's language. */
+function long_date(string $date): string
+{
+    $time = strtotime($date);
+    return date('j', $time) . ' ' . t(date('F', $time)) . ' ' . date('Y', $time);
+}
+
+/** Known colour names in the visitor's language; others as the shop typed them. */
+function color_name(string $color): string
+{
+    static $index = null;
+    if ($index === null) {
+        foreach ((require BASE_PATH . '/app/Lang/names.php')['colors'] as $fr => [$en, $ar]) {
+            $index[mb_strtolower($fr)] = $index[mb_strtolower($en)] = $index[$ar] = compact('fr', 'en', 'ar');
+        }
+    }
+    return $index[mb_strtolower($color)][Lang::locale()] ?? $color;
+}
+
+/** Wilayas are stored in French, as couriers write them. */
+function wilaya_name(string $name): string
+{
+    static $arabic = null;
+    if (Lang::locale() !== 'ar') {
+        return $name;
+    }
+    $arabic ??= (require BASE_PATH . '/app/Lang/names.php')['wilayas'];
+    return $arabic[$name] ?? $name;
+}
+
+/** 4Y reads "4 ans" and 6M "6 mois"; S, M, L stay as they are. */
+function size_label(string $size): string
+{
+    if (!preg_match('/^(\d+)\s*(Y|ans?|M|mois)$/i', trim($size), $match)) {
+        return $size;
+    }
+    $n = (int) $match[1];
+    $years = in_array(strtolower($match[2][0]), ['y', 'a'], true);
+    if (Lang::locale() === 'ar') {
+        $few = $n >= 3 && $n <= 10;
+        return $n . ' ' . ($years ? ($few ? 'سنوات' : 'سنة') : ($few ? 'أشهر' : 'شهرًا'));
+    }
+    return t($years ? ($n === 1 ? ':n year' : ':n years') : ':n months', ['n' => $n]);
+}
+
 function time_ago(string $date): string
 {
     $s = max(0, time() - strtotime($date));
@@ -123,7 +183,7 @@ function size_rank(string $size): int
     if (isset($order[$key])) {
         return $order[$key];
     }
-    if (preg_match('/^(\d+)\s*M$/', $key, $m)) {
+    if (preg_match('/^(\d+)\s*M(OIS)?$/', $key, $m)) {
         return min(9, intdiv((int) $m[1], 3));      // babies, in months
     }
     return preg_match('/^\d+/', $key, $m) ? 10 + min(80, (int) $m[0]) : 200;
@@ -166,7 +226,7 @@ function field(string $name, string $label, mixed $value = '', array $attrs = []
     $value = is_scalar($value) ? $value : '';
     $describe = invalid($name) ?: ($hint ? ' aria-describedby="' . e($name) . '-hint"' : '');
     $common = 'id="' . e($name) . '" name="' . e($name) . '" class="input"' . $html . $describe;
-    $optional = empty($attrs['required']) && empty($attrs['data-required']) ? ' <span class="optional">(optional)</span>' : '';
+    $optional = empty($attrs['required']) && empty($attrs['data-required']) ? ' <span class="optional">' . e(t('(optional)')) . '</span>' : '';
     return '<div class="field"><label for="' . e($name) . '">' . e($label) . $optional . '</label>'
         . ($type === 'textarea' ? "<textarea $common>" . e($value) . '</textarea>' : '<input type="' . e($type) . "\" $common value=\"" . e($value) . '">')
         . ($hint ? '<p class="hint" id="' . e($name) . '-hint">' . e($hint) . '</p>' : '')

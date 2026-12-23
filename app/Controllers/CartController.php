@@ -12,7 +12,7 @@ final class CartController extends Controller
 {
     public function index(): void
     {
-        $this->view('cart/index', ['title' => 'Your cart', 'cart' => Cart::contents()]);
+        $this->view('cart/index', ['title' => t('Your cart'), 'cart' => Cart::contents()]);
     }
 
     public function add(): void
@@ -24,12 +24,12 @@ final class CartController extends Controller
         $kept = $variant ? Cart::set($variantId, $before + $wanted) : 0;
 
         [$ok, $message] = match (true) {
-            !$variant => [false, 'Choose a colour and a size first.'],
-            (int) $variant['stock'] === 0 => [false, 'That size just sold out. Try another one.'],
-            $kept === 0 => [false, 'Your cart is full. Remove something first.'],
-            $kept === $before => [false, "You already have $before in your cart, the most we can sell you right now."],
-            $kept < $before + $wanted => [true, "We added what we could: you now have $kept in your cart."],
-            default => [true, "{$variant['name']} is in your cart."],
+            !$variant => [false, t('Choose a colour and a size first.')],
+            (int) $variant['stock'] === 0 => [false, t('That size just sold out. Try another one.')],
+            $kept === 0 => [false, t('Your cart is full. Remove something first.')],
+            $kept === $before => [false, t('You already have :n in your cart, the most we can sell you right now.', ['n' => $before])],
+            $kept < $before + $wanted => [true, t('We added what we could: you now have :n in your cart.', ['n' => $kept])],
+            default => [true, t(':name is in your cart.', ['name' => Product::localize($variant)['name']])],
         };
         if ($this->isFetch()) {
             $this->json(['ok' => $ok, 'message' => $message, 'count' => Cart::count()], $ok ? 200 : 422);
@@ -46,7 +46,7 @@ final class CartController extends Controller
             $wanted = (int) $this->input('quantity');
             $kept = Cart::set($variantId, $wanted);
             if ($wanted > 0 && $kept < $wanted) {
-                Session::flash('info', $kept ? "Only $kept available for that item." : 'That item just sold out, so we removed it.');
+                Session::flash('info', $kept ? t('Only :n available for that item.', ['n' => $kept]) : t('That item just sold out, so we removed it.'));
             }
         }
         self::redirect('/cart');

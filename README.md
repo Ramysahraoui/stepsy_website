@@ -1,6 +1,6 @@
 # Stepsy Pyjama
 
-Online shop with cash on delivery and an admin dashboard. Plain PHP 8.1+ (small custom MVC, no framework), MySQL through PDO, Tailwind CSS and vanilla JavaScript.
+Online shop in French, Arabic and English, with cash on delivery and an admin dashboard. Plain PHP 8.1+ (small custom MVC, no framework), MySQL through PDO, Tailwind CSS and vanilla JavaScript.
 
 ## Requirements
 
@@ -66,9 +66,22 @@ The seed data is **sample content**. Replace it from the dashboard:
 - Products, prices, fabrics, stock and pictures (the illustrations are placeholders)
 - **Delivery fees**: every wilaya starts at 600 DA (Settings)
 - Phone, email, Instagram, Facebook and TikTok links (Settings; empty ones stay hidden)
-- Homepage banner, story and journal articles
+- Homepage banner, story and journal articles, in each language
 
 Then check `.env`: `APP_ENV=production`, `APP_URL` starting with `https://` (this turns on secure cookies), and the email settings.
+
+## Languages
+
+Each language has its own addresses: `/fr/shop`, `/ar/shop`, `/en/shop`. An address without a language sends visitors to the one they chose before, then to their browser's, then to French. Arabic pages read right to left.
+
+- **Products, categories, banners, articles and the homepage story:** write the main fields in French in the dashboard, and the Arabic and English ones below them. An empty translation shows the French text.
+- **Colours:** names picked from the suggestions are translated automatically. The list is in `app/Lang/names.php`, with the Arabic wilaya names.
+- **Sizes for children:** write `4Y` for years and `6M` for months; the shop shows "4 ans", "6 mois" and so on.
+- **Buttons, messages and other fixed texts:** `app/Lang/fr.php` and `app/Lang/ar.php`. The English text is the key.
+
+The dashboard and the owner's emails are in English. Orders keep French product, colour and wilaya names whatever language the customer used.
+
+If you installed the shop before it had languages, back up the database, then import `database/upgrade-languages.sql` once. It keeps your current texts as the English version.
 
 ## Email alerts
 
@@ -124,12 +137,13 @@ The logo is `public/assets/brand/logo.svg` (redrawn as a vector from the shop's 
 ```
 public/            index.php (front controller), assets/, uploads/
 app/routes.php     every URL in one place
+app/Lang/          fr.php, ar.php, names.php (colours, wilayas)
 app/Core/          Router, Controller, Database, Session, CSRF, Auth, Validator, …
 app/Models/        one class per table
 app/Services/      Cart, OrderService (stock and orders), ImageUploader, Mailer
 app/Controllers/   storefront, AdminController, NotificationController; Admin/ for dashboard sections
 app/Views/         layouts/main.php (shop), layouts/admin.php (dashboard)
-database/          schema.sql, seed.sql
+database/          schema.sql, seed.sql, upgrade-languages.sql
 ```
 
 ## How a few things work

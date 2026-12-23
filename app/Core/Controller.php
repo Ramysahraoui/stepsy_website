@@ -37,6 +37,24 @@ abstract class Controller
         self::redirect($path);
     }
 
+    /**
+     * Arabic and English texts sent as name_ar, name_en, …
+     * @param array<string,array{string,int}> $columns a model's TRANSLATABLE list
+     */
+    protected function translationsFrom(Validator $v, array $columns): ?string
+    {
+        $all = [];
+        foreach (['ar' => 'Arabic', 'en' => 'English'] as $locale => $language) {
+            foreach ($columns as $column => [$label, $max]) {
+                $text = $v->text("{$column}_$locale", "the $language text", $max, false);
+                if ($text !== '') {
+                    $all[$locale][$column] = $text;
+                }
+            }
+        }
+        return $all ? json_encode($all, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) : null;
+    }
+
     protected function isFetch(): bool
     {
         return ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch';

@@ -9,6 +9,7 @@ use App\Core\Model;
 final class Product extends Model
 {
     protected const TABLE = 'products';
+    public const TRANSLATABLE = ['name' => ['Name', 150], 'description' => ['Description', 5000], 'fabric' => ['Fabric', 255], 'care' => ['Care', 255]];
     public const PER_PAGE = 12;
 
     private const CARD = 'SELECT p.*,
@@ -45,11 +46,14 @@ final class Product extends Model
         // Every word must match somewhere: "red check" finds the check pyjama in red.
         foreach (array_slice(preg_split('/\s+/u', $filters['q'] ?? '', -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 6) as $word) {
             $like = '%' . addcslashes($word, '\\%_') . '%';
-            $where[] = '(p.name LIKE ? OR p.description LIKE ? OR p.fabric LIKE ?
-                OR EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id AND v.color LIKE ?)
+            $translated = static fn (string $table): string => "CAST(JSON_EXTRACT($table.translations, '$.*.*') AS CHAR) COLLATE utf8mb4_unicode_ci LIKE ?";
+            $colors = self::colorsNamed($word);
+            $where[] = '(p.name LIKE ? OR p.description LIKE ? OR p.fabric LIKE ? OR ' . $translated('p') . '
+                OR EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id
+                           AND (v.color LIKE ?' . str_repeat(' OR v.color = ?', count($colors)) . '))
                 OR EXISTS (SELECT 1 FROM category_product cp JOIN categories c ON c.id = cp.category_id
-                           WHERE cp.product_id = p.id AND c.is_active = 1 AND c.name LIKE ?))';
-            array_push($params, $like, $like, $like, $like, $like);
+                           WHERE cp.product_id = p.id AND c.is_active = 1 AND (c.name LIKE ? OR ' . $translated('c') . ')))';
+            array_push($params, $like, $like, $like, $like, $like, ...$colors, ...[$like, $like]);
         }
         $order = match ($filters['sort'] ?? '') {
             'price_asc' => 'p.price ASC, p.id DESC',
@@ -93,7 +97,19 @@ final class Product extends Model
 
     public static function findPublished(string $slug): ?array
     {
-        return Database::first('SELECT * FROM products WHERE slug = ? AND is_published = 1', [$slug]);
+        return self::localize(Database::first('SELECT * FROM products WHERE slug = ? AND is_published = 1', [$slug]));
+    }
+
+    /** Stored (French) colours whose name in any language contains this word. @return list<string> */
+    private static function colorsNamed(string $word): array
+    {
+        $found = [];
+        foreach ((require BASE_PATH . '/app/Lang/names.php')['colors'] as $color => $names) {
+            if (mb_stripos(implode(' ', $names), $word) !== false) {
+                $found[] = $color;
+            }
+        }
+        return $found;
     }
 
     /** Admin list with search and paging. */
@@ -147,7 +163,7 @@ final class Product extends Model
         return $sizes;
     }
 
-    /** Variants with their product, for the cart. Only what can be bought right now. */
+    /** Variants with their product, for the cart. Only what can be bought right now. Names are in French. */
     public static function purchasable(array $variantIds, bool $lock = false): array
     {
         if (!$variantIds) {
@@ -155,7 +171,7 @@ final class Product extends Model
         }
         $marks = implode(',', array_fill(0, count($variantIds), '?'));
         $rows = Database::all(
-            "SELECT v.id AS variant_id, v.product_id, v.size, v.color, v.stock, p.name, p.slug, p.price, p.low_stock_threshold,
+            "SELECT v.id AS variant_id, v.product_id, v.size, v.color, v.stock, p.name, p.translations, p.slug, p.price, p.low_stock_threshold,
                 COALESCE((SELECT path FROM product_images i WHERE i.product_id = p.id AND i.color = v.color ORDER BY i.sort_order, i.id LIMIT 1),
                          (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort_order, i.id LIMIT 1)) AS image
              FROM product_variants v JOIN products p ON p.id = v.product_id
@@ -188,6 +204,7 @@ final class Product extends Model
         foreach ($products as &$product) {
             $product['colors'] = $colors[$product['id']] ?? [];
         }
-        return $products;
+        unset($product);
+        return array_map(self::localize(...), $products);
     }
 }
