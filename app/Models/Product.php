@@ -1,0 +1,193 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Core\Database;
+use App\Core\Model;
+
+final class Product extends Model
+{
+    protected const TABLE = 'products';
+    public const PER_PAGE = 12;
+
+    private const CARD = 'SELECT p.*,
+        (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort_order, i.id LIMIT 1) AS image,
+        (SELECT COALESCE(SUM(stock), 0) FROM product_variants v WHERE v.product_id = p.id) AS stock
+        FROM products p';
+
+    /**
+     * Storefront listing.
+     * @param array{category?:string,size?:string,min?:?float,max?:?float,q?:string,sort?:string} $filters
+     * @return array{items:array,total:int,pages:int,page:int}
+     */
+    public static function search(array $filters, int $page = 1): array
+    {
+        $where = ['p.is_published = 1'];
+        $params = [];
+        if (!empty($filters['category'])) {
+            $where[] = 'EXISTS (SELECT 1 FROM category_product cp JOIN categories c ON c.id = cp.category_id
+                        WHERE cp.product_id = p.id AND c.slug = ? AND c.is_active = 1)';
+            $params[] = $filters['category'];
+        }
+        if (!empty($filters['size'])) {
+            $where[] = 'EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id AND v.size = ? AND v.stock > 0)';
+            $params[] = $filters['size'];
+        }
+        if (isset($filters['min'])) {
+            $where[] = 'p.price >= ?';
+            $params[] = $filters['min'];
+        }
+        if (isset($filters['max'])) {
+            $where[] = 'p.price <= ?';
+            $params[] = $filters['max'];
+        }
+        // Every word must match somewhere: "red check" finds the check pyjama in red.
+        foreach (array_slice(preg_split('/\s+/u', $filters['q'] ?? '', -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 6) as $word) {
+            $like = '%' . addcslashes($word, '\\%_') . '%';
+            $where[] = '(p.name LIKE ? OR p.description LIKE ? OR p.fabric LIKE ?
+                OR EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id AND v.color LIKE ?)
+                OR EXISTS (SELECT 1 FROM category_product cp JOIN categories c ON c.id = cp.category_id
+                           WHERE cp.product_id = p.id AND c.is_active = 1 AND c.name LIKE ?))';
+            array_push($params, $like, $like, $like, $like, $like);
+        }
+        $order = match ($filters['sort'] ?? '') {
+            'price_asc' => 'p.price ASC, p.id DESC',
+            'price_desc' => 'p.price DESC, p.id DESC',
+            default => 'p.created_at DESC, p.id DESC',
+        };
+        $sqlWhere = ' WHERE ' . implode(' AND ', $where);
+        $total = (int) Database::value('SELECT COUNT(*) FROM products p' . $sqlWhere, $params);
+        $pages = max(1, (int) ceil($total / self::PER_PAGE));
+        $page = min($page, $pages);
+        $items = Database::all(
+            self::CARD . $sqlWhere . " ORDER BY $order LIMIT ? OFFSET ?",
+            [...$params, self::PER_PAGE, ($page - 1) * self::PER_PAGE]
+        );
+        return ['items' => self::withColors($items), 'total' => $total, 'pages' => $pages, 'page' => $page];
+    }
+
+    public static function featured(int $limit = 4): array
+    {
+        return self::withColors(Database::all(
+            self::CARD . ' WHERE p.is_published = 1 AND p.is_featured = 1 ORDER BY p.updated_at DESC, p.id LIMIT ?', [$limit]
+        ));
+    }
+
+    public static function newest(int $limit = 8): array
+    {
+        return self::withColors(Database::all(
+            self::CARD . ' WHERE p.is_published = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT ?', [$limit]
+        ));
+    }
+
+    public static function related(int $productId, int $limit = 4): array
+    {
+        return self::withColors(Database::all(
+            self::CARD . ' WHERE p.is_published = 1 AND p.id <> ? AND EXISTS (
+                SELECT 1 FROM category_product a JOIN category_product b ON a.category_id = b.category_id
+                WHERE a.product_id = p.id AND b.product_id = ?) ORDER BY p.is_featured DESC, p.created_at DESC LIMIT ?',
+            [$productId, $productId, $limit]
+        ));
+    }
+
+    public static function findPublished(string $slug): ?array
+    {
+        return Database::first('SELECT * FROM products WHERE slug = ? AND is_published = 1', [$slug]);
+    }
+
+    /** Admin list with search and paging. */
+    public static function adminList(string $q, int $page, int $perPage = 20): array
+    {
+        $like = '%' . addcslashes($q, '\\%_') . '%';
+        $total = (int) Database::value('SELECT COUNT(*) FROM products WHERE name LIKE ?', [$like]);
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $pages);
+        return [
+            'items' => Database::all(self::CARD . ' WHERE p.name LIKE ? ORDER BY p.created_at DESC, p.id DESC LIMIT ? OFFSET ?', [$like, $perPage, ($page - 1) * $perPage]),
+            'total' => $total, 'pages' => $pages, 'page' => $page,
+        ];
+    }
+
+    public static function images(int $id): array
+    {
+        return Database::all('SELECT * FROM product_images WHERE product_id = ? ORDER BY sort_order, id', [$id]);
+    }
+
+    /** Variants ordered by colour as entered, then by wearable size. */
+    public static function variants(int $id): array
+    {
+        $rows = Database::all('SELECT * FROM product_variants WHERE product_id = ? ORDER BY id', [$id]);
+        $colors = array_flip(array_values(array_unique(array_column($rows, 'color'))));
+        usort($rows, static fn ($a, $b) => [$colors[$a['color']], size_rank($a['size'])] <=> [$colors[$b['color']], size_rank($b['size'])]);
+        return $rows;
+    }
+
+    /** @return list<int> */
+    public static function categoryIds(int $id): array
+    {
+        return array_map('intval', array_column(Database::all('SELECT category_id FROM category_product WHERE product_id = ?', [$id]), 'category_id'));
+    }
+
+    public static function syncCategories(int $id, array $categoryIds): void
+    {
+        Database::run('DELETE FROM category_product WHERE product_id = ?', [$id]);
+        foreach (array_unique($categoryIds) as $categoryId) {
+            Database::run('INSERT INTO category_product (category_id, product_id) SELECT id, ? FROM categories WHERE id = ?', [$id, $categoryId]);
+        }
+    }
+
+    /** @return list<string> */
+    public static function availableSizes(): array
+    {
+        $sizes = array_column(Database::all(
+            'SELECT DISTINCT v.size FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.is_published = 1 AND v.stock > 0'
+        ), 'size');
+        usort($sizes, static fn ($a, $b) => [size_rank($a), $a] <=> [size_rank($b), $b]);
+        return $sizes;
+    }
+
+    /** Variants with their product, for the cart. Only what can be bought right now. */
+    public static function purchasable(array $variantIds, bool $lock = false): array
+    {
+        if (!$variantIds) {
+            return [];
+        }
+        $marks = implode(',', array_fill(0, count($variantIds), '?'));
+        $rows = Database::all(
+            "SELECT v.id AS variant_id, v.product_id, v.size, v.color, v.stock, p.name, p.slug, p.price, p.low_stock_threshold,
+                COALESCE((SELECT path FROM product_images i WHERE i.product_id = p.id AND i.color = v.color ORDER BY i.sort_order, i.id LIMIT 1),
+                         (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort_order, i.id LIMIT 1)) AS image
+             FROM product_variants v JOIN products p ON p.id = v.product_id
+             WHERE p.is_published = 1 AND v.id IN ($marks) ORDER BY v.id" . ($lock ? ' FOR UPDATE' : ''),
+            array_values($variantIds)
+        );
+        return array_column($rows, null, 'variant_id');
+    }
+
+    public static function lowStock(int $limit = 8): array
+    {
+        return Database::all(
+            'SELECT v.*, p.name FROM product_variants v JOIN products p ON p.id = v.product_id
+             WHERE p.is_published = 1 AND v.stock <= p.low_stock_threshold ORDER BY v.stock, p.name LIMIT ?', [$limit]
+        );
+    }
+
+    /** Add the colour swatches shown on cards with a single extra query. */
+    private static function withColors(array $products): array
+    {
+        if (!$products) {
+            return [];
+        }
+        $ids = array_column($products, 'id');
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+        $colors = [];
+        foreach (Database::all("SELECT product_id, color, MIN(color_hex) AS hex FROM product_variants WHERE product_id IN ($marks) GROUP BY product_id, color ORDER BY MIN(id)", $ids) as $row) {
+            $colors[$row['product_id']][] = $row;
+        }
+        foreach ($products as &$product) {
+            $product['colors'] = $colors[$product['id']] ?? [];
+        }
+        return $products;
+    }
+}

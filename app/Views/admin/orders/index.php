@@ -1,0 +1,10 @@
+<h1 class="mb-5 text-2xl font-bold">Orders</h1>
+<nav class="no-bar mb-4 flex gap-2 overflow-x-auto" aria-label="Order status">
+    <?php foreach (['' => array_sum($counts)] + $counts as $name => $count): ?>
+        <a class="chip shrink-0 <?= $status === $name ? 'chip-on' : '' ?>" <?= $status === $name ? 'aria-current="page"' : '' ?> href="<?= e(url('/admin/orders', array_filter(['status' => $name, 'q' => $q]))) ?>"><?= $name ?: 'All' ?>&nbsp;<span class="opacity-75"><?= $count ?></span></a>
+    <?php endforeach; ?>
+</nav>
+<form class="mb-4 flex max-w-md gap-2" method="get"><?php if ($status): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
+    <input class="input" type="search" name="q" value="<?= e($q) ?>" placeholder="Order number, name or phone" aria-label="Search orders"><button class="btn-main">Search</button></form>
+<div class="panel"><?php if ($results['items']): ?><?= App\Core\View::partial('admin/orders/_table', ['orders' => $results['items']]) ?><?php else: ?><p class="text-soft">No orders match.</p><?php endif; ?></div>
+<?= App\Core\View::partial('partials/pagination', ['results' => $results, 'path' => '/admin/orders', 'query' => ['status' => $status, 'q' => $q]]) ?>

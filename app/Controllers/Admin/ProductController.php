@@ -1,0 +1,218 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers\Admin;
+
+use App\Core\Controller;
+use App\Core\Database;
+use App\Core\Session;
+use App\Core\Validator;
+use App\Models\Category;
+use App\Models\Product;
+use App\Services\ImageUploader;
+use App\Services\UploadException;
+
+final class ProductController extends Controller
+{
+    protected string $layout = 'admin';
+
+    public function index(): void
+    {
+        $q = mb_substr($this->query('q'), 0, 80);
+        $this->view('admin/products/index', ['title' => 'Products', 'q' => $q, 'results' => Product::adminList($q, $this->page())]);
+    }
+
+    public function create(): void
+    {
+        $this->form(null);
+    }
+
+    public function edit(int $id): void
+    {
+        $this->form($this->findOr404(Product::find($id)));
+    }
+
+    public function store(): void
+    {
+        $this->save(null);
+    }
+
+    public function update(int $id): void
+    {
+        $this->save($this->findOr404(Product::find($id)));
+    }
+
+    public function togglePublish(int $id): void
+    {
+        $product = $this->findOr404(Product::find($id));
+        Product::update($id, ['is_published' => (int) !$product['is_published']]);
+        Session::flash('success', $product['name'] . ($product['is_published'] ? ' is unpublished.' : ' is published.'));
+        self::redirect('/admin/products');
+    }
+
+    public function destroy(int $id): void
+    {
+        $product = $this->findOr404(Product::find($id));
+        $images = Product::images($id);
+        Product::delete($id);
+        foreach ($images as $image) {
+            ImageUploader::delete($image['path']);
+        }
+        Session::flash('success', "{$product['name']} is deleted.");
+        self::redirect('/admin/products');
+    }
+
+    private function form(?array $product): void
+    {
+        $id = (int) ($product['id'] ?? 0);
+        $old = Session::hasOld();
+        $variants = $old ? array_values(array_filter((array) old('variants', []), 'is_array')) : ($id ? Product::variants($id) : []);
+        $this->view('admin/products/form', [
+            'title' => $product ? $product['name'] : 'New product',
+            'product' => $product,
+            'categories' => Category::withCounts(),
+            'selected' => $old ? array_map('intval', array_filter((array) old('categories', []), 'is_string')) : ($id ? Product::categoryIds($id) : []),
+            'images' => $id ? Product::images($id) : [],
+            'variants' => $variants,
+        ]);
+    }
+
+    private function save(?array $product): void
+    {
+        $id = (int) ($product['id'] ?? 0);
+        $formUrl = $id ? "/admin/products/$id" : '/admin/products/new';
+        $v = new Validator($_POST);
+        $data = [
+            'name' => $v->text('name', 'a name', 150),
+            'description' => $v->text('description', 'a description', 5000),
+            'fabric' => $v->text('fabric', 'the fabric', 255, false),
+            'care' => $v->text('care', 'the care advice', 255, false),
+            'price' => $v->number('price', 'the price', 1, 9999999),
+            'compare_at_price' => $v->number('compare_at_price', 'the old price', 1, 9999999, false),
+            'low_stock_threshold' => (int) $v->number('low_stock_threshold', 'the low-stock level', 0, 1000),
+            'is_published' => (int) isset($_POST['is_published']),
+            'is_featured' => (int) isset($_POST['is_featured']),
+        ];
+        if ($data['compare_at_price'] && $data['price'] && $data['compare_at_price'] <= $data['price']) {
+            $v->fail('compare_at_price', 'The old price must be higher than the price. Leave it empty if there is no discount.');
+        }
+        $variants = $this->variants($v);
+        if (!$v->passes()) {
+            if (ImageUploader::files('images')) {
+                Session::flash('info', 'Choose your new images again: browsers do not keep them after an error.');
+            }
+            $this->backWithErrors($formUrl, $v);
+        }
+        try {
+            $uploads = ImageUploader::storeAll(ImageUploader::files('images'));
+        } catch (UploadException $e) {
+            $v->fail('images', $e->getMessage());
+            $this->backWithErrors($formUrl, $v);
+        }
+
+        try {
+            $removed = [];
+            $id = Database::transaction(function () use ($id, $data, $variants, $uploads, &$removed): int {
+                // The web address stays the same after a rename so shared links keep working.
+                $id ? Product::update($id, $data) : $id = Product::create($data + ['slug' => Product::uniqueSlug($data['name'])]);
+                Product::syncCategories($id, array_map('intval', array_filter((array) ($_POST['categories'] ?? []), 'is_string')));
+                $this->saveVariants($id, $variants);
+                $removed = $this->saveImages($id, $uploads);
+                return $id;
+            });
+        } catch (\Throwable $e) {
+            array_map(ImageUploader::delete(...), $uploads);
+            throw $e;
+        }
+        array_map(ImageUploader::delete(...), $removed);
+        Session::flash('success', $data['name'] . ' is saved.');
+        self::redirect("/admin/products/$id");
+    }
+
+    /** @return list<array<string,mixed>> */
+    private function variants(Validator $v): array
+    {
+        $rows = [];
+        $seen = [];
+        foreach ((array) ($_POST['variants'] ?? []) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $row = array_map(static fn ($x) => is_string($x) ? trim($x) : '', $row) + ['id' => '', 'size' => '', 'color' => '', 'color_hex' => '', 'stock' => '', 'stock_was' => '0'];
+            if ($row['size'] === '' && $row['color'] === '') {
+                continue;
+            }
+            $key = mb_strtolower($row['size'] . '|' . $row['color']);
+            $error = match (true) {
+                $row['size'] === '' || $row['color'] === '' => 'Every option needs a colour and a size.',
+                mb_strlen($row['size']) > 20 || mb_strlen($row['color']) > 40 => 'Keep sizes under 20 characters and colours under 40.',
+                !preg_match('/^#[0-9a-f]{6}$/iD', $row['color_hex']) => 'Pick a swatch for every colour.',
+                !ctype_digit($row['stock']) || strlen($row['stock']) > 6 => 'Stock must be a whole number, 0 or more.',
+                isset($seen[$key]) => "{$row['color']}, size {$row['size']} is listed twice.",
+                default => null,
+            };
+            if ($error) {
+                $v->fail('variants', $error);
+            }
+            $seen[$key] = true;
+            $rows[] = $row;
+        }
+        if (!$rows) {
+            $v->fail('variants', 'Add at least one colour and size.');
+        }
+        return $rows;
+    }
+
+    private function saveVariants(int $productId, array $rows): void
+    {
+        $existing = array_column(Database::all('SELECT * FROM product_variants WHERE product_id = ? FOR UPDATE', [$productId]), null, 'id');
+        $kept = array_intersect(array_map(static fn ($r) => (int) $r['id'], $rows), array_keys($existing));
+        foreach (array_diff(array_keys($existing), $kept) as $gone) {
+            Database::run('DELETE FROM product_variants WHERE id = ?', [$gone]);
+        }
+        // Park names first so swapping two rows cannot collide with the unique key.
+        foreach ($kept as $id) {
+            Database::run('UPDATE product_variants SET size = ? WHERE id = ?', ["~$id", $id]);
+        }
+        foreach ($rows as $row) {
+            $id = (int) $row['id'];
+            $values = [$row['size'], $row['color'], strtolower($row['color_hex'])];
+            if (!isset($existing[$id])) {
+                Database::run('INSERT INTO product_variants (size, color, color_hex, stock, product_id) VALUES (?, ?, ?, ?, ?)', [...$values, (int) $row['stock'], $productId]);
+                continue;
+            }
+            // Apply the owner's change to today's stock: orders placed while the form was open still count.
+            $stock = max(0, (int) $existing[$id]['stock'] + (int) $row['stock'] - (int) $row['stock_was']);
+            Database::run('UPDATE product_variants SET size = ?, color = ?, color_hex = ?, stock = ? WHERE id = ?', [...$values, $stock, $id]);
+        }
+    }
+
+    /** @return list<string> files to delete once the transaction is committed */
+    private function saveImages(int $productId, array $uploads): array
+    {
+        $removed = [];
+        $input = (array) ($_POST['image'] ?? []);
+        foreach (Product::images($productId) as $image) {
+            $row = $input[$image['id']] ?? null;
+            if (!is_array($row)) {
+                continue;
+            }
+            if (!empty($row['delete'])) {
+                Database::run('DELETE FROM product_images WHERE id = ?', [$image['id']]);
+                $removed[] = $image['path'];
+                continue;
+            }
+            Database::run('UPDATE product_images SET sort_order = ?, color = ? WHERE id = ?', [
+                max(0, min(9999, (int) (is_string($row['sort_order'] ?? null) ? $row['sort_order'] : 0))),
+                mb_substr(is_string($row['color'] ?? null) ? trim($row['color']) : '', 0, 40),
+                $image['id'],
+            ]);
+        }
+        $next = (int) Database::value('SELECT COALESCE(MAX(sort_order), -1) + 1 FROM product_images WHERE product_id = ?', [$productId]);
+        $color = mb_substr($this->input('images_color'), 0, 40);
+        foreach ($uploads as $path) {
+            Database::run('INSERT INTO product_images (product_id, path, color, sort_order) VALUES (?, ?, ?, ?)', [$productId, $path, $color, $next++]);
+        }
+        return $removed;
+    }
+}
