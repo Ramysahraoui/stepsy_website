@@ -14,12 +14,12 @@ foreach ($variants as $variant) {
 $first ??= array_key_first($colors);
 $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'], 'color' => $v['color'], 'stock' => min(10, (int) $v['stock']), 'low' => $v['stock'] > 0 && $v['stock'] <= $product['low_stock_threshold']], $variants);
 ?>
-<div class="wrap pt-4 sm:pt-8" data-product data-variants="<?= e(json_encode($data)) ?>">
-    <nav class="mb-4 text-soft" aria-label="Breadcrumb"><a class="hover:text-berry hover:underline" href="<?= e(url('shop')) ?>">All pyjamas</a> / <span aria-current="page"><?= e($product['name']) ?></span></nav>
+<div class="wrap max-w-7xl pt-5 sm:pt-8" data-product data-variants="<?= e(json_encode($data)) ?>">
+    <nav class="mb-4 text-soft" aria-label="Breadcrumb"><a class="hover:text-link hover:underline" href="<?= e(url('shop')) ?>">All pyjamas</a> / <span aria-current="page"><?= e($product['name']) ?></span></nav>
     <?= App\Core\View::partial('partials/flash') ?>
     <div class="grid gap-8 lg:grid-cols-[7fr_5fr] lg:gap-14">
         <div class="min-w-0">
-            <div class="no-bar -mx-4 flex snap-x snap-mandatory overflow-x-auto bg-blush sm:mx-0 sm:rounded-t-[4rem] sm:rounded-b-xl" data-gallery tabindex="0" role="group" aria-label="Product images">
+            <div class="no-bar -mx-4 flex snap-x snap-mandatory overflow-x-auto bg-tile sm:mx-0" data-gallery tabindex="0" role="group" aria-label="Product images">
                 <?php foreach ($images ?: [['path' => null, 'color' => '']] as $i => $image): ?>
                     <img src="<?= e(image_url($image['path'])) ?>" data-color="<?= e($image['color']) ?>" alt="<?= e($product['name'] . ($image['color'] ? ', ' . $image['color'] : '') . ', view ' . ($i + 1)) ?>" width="900" height="1125" class="aspect-4/5 max-h-[46rem] w-full shrink-0 snap-center object-cover" <?= $i ? 'loading="lazy"' : 'fetchpriority="high"' ?>>
                 <?php endforeach; ?>
@@ -27,14 +27,14 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
             <?php if (count($images) > 1): ?>
             <div class="no-bar mt-3 flex gap-2 overflow-x-auto p-1" data-thumbs>
                 <?php foreach ($images as $i => $image): ?>
-                    <button type="button" class="w-16 shrink-0 overflow-hidden rounded-lg border-2 border-transparent aria-[current=true]:border-berry sm:w-20" aria-label="Show image <?= $i + 1 ?>" <?= $i ? '' : 'aria-current="true"' ?>><img src="<?= e(image_url($image['path'], true)) ?>" alt="" class="aspect-4/5 w-full object-cover" loading="lazy"></button>
+                    <button type="button" class="w-16 shrink-0 overflow-hidden rounded-sm border-2 border-transparent aria-[current=true]:border-link sm:w-20" aria-label="Show image <?= $i + 1 ?>" <?= $i ? '' : 'aria-current="true"' ?>><img src="<?= e(image_url($image['path'], true)) ?>" alt="" class="aspect-4/5 w-full object-cover" loading="lazy"></button>
                 <?php endforeach; ?>
             </div>
             <?php endif; ?>
         </div>
 
         <div class="lg:sticky lg:top-28 lg:self-start">
-            <h1 class="font-display text-4xl leading-tight font-medium"><?= e($product['name']) ?></h1>
+            <h1 class="font-display text-4xl leading-tight "><?= e($product['name']) ?></h1>
             <p class="mt-3 text-2xl font-semibold"><?= e(money($product['price'])) ?>
                 <?php if ($product['compare_at_price']): ?><s class="ml-2 text-lg font-normal text-soft"><span class="sr-only">Before: </span><?= e(money($product['compare_at_price'])) ?></s><?php endif; ?></p>
             <p class="mt-4 max-w-prose text-lg leading-relaxed"><?= nl2br(e($product['description'])) ?></p>

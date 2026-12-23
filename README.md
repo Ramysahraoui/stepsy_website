@@ -65,7 +65,7 @@ The seed data is **sample content**. Replace it from the dashboard:
 
 - Products, prices, fabrics, stock and pictures (the illustrations are placeholders)
 - **Delivery fees**: every wilaya starts at 600 DA (Settings)
-- Phone, email, Instagram and Facebook links (Settings; empty ones stay hidden)
+- Phone, email, Instagram, Facebook and TikTok links (Settings; empty ones stay hidden)
 - Homepage banner, story and journal articles
 
 Then check `.env`: `APP_ENV=production`, `APP_URL` starting with `https://` (this turns on secure cookies), and the email settings.
@@ -117,7 +117,7 @@ Colours and fonts are the tokens under `BRAND` in `resources/css/app.css`. Run `
 npm run build
 ```
 
-The wordmark is in `app/Views/layouts/`, the icon in `public/assets/brand/favicon.svg`.
+The logo is `public/assets/brand/logo.svg` (redrawn as a vector from the shop's profile picture) and the browser icon `favicon.svg`, in the same folder.
 
 ## Structure
 

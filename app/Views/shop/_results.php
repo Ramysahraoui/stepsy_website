@@ -6,8 +6,8 @@
     </div>
     <?= App\Core\View::partial('partials/pagination', ['results' => $results, 'path' => 'shop', 'query' => $filters]) ?>
 <?php else: ?>
-    <div class="rounded-3xl bg-blush px-6 py-14 text-center">
-        <h2 class="font-display text-2xl font-medium">Nothing matches those choices</h2>
+    <div class="rounded-sm bg-blush px-6 py-14 text-center">
+        <h2 class="font-display text-2xl ">Nothing matches those choices</h2>
         <p class="mt-2">Try another size or a wider price range.</p>
         <a class="btn-quiet mt-5" href="<?= e(url('shop')) ?>">See all pyjamas</a>
     </div>

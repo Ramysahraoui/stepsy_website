@@ -22,17 +22,17 @@ $nav = static function () use ($links, $path): void { foreach ($links as $href =
 <head><?= App\Core\View::partial('layouts/_admin-head', compact('title')) ?></head>
 <body class="min-h-dvh lg:grid lg:grid-cols-[14rem_1fr]" data-unread="<?= $unread ?>">
 <a href="#main" class="sr-only z-50 rounded-full bg-white px-4 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2">Skip to content</a>
-<aside class="hidden bg-ink p-4 lg:block">
+<aside class="hidden bg-black p-4 lg:block">
     <div class="sticky top-4">
-        <a href="<?= e(url('/admin')) ?>" class="mb-6 block px-3 pt-1 font-display text-2xl font-semibold text-butter">Stepsy</a>
+        <a href="<?= e(url('/admin')) ?>" class="mb-5 block px-3" aria-label="Dashboard"><img src="<?= e(asset('brand/logo.svg')) ?>" alt="" width="134" height="101" class="h-20 w-auto"></a>
         <nav class="flex flex-col gap-1" aria-label="Admin"><?php $nav(); ?></nav>
     </div>
 </aside>
 <div class="min-w-0">
     <header class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-sheet px-4 sm:px-6">
         <button type="button" class="-ml-2 grid size-11 place-items-center lg:hidden" data-open="admin-menu" aria-label="Open menu"><?= icon('menu') ?></button>
-        <a class="font-display text-xl font-semibold text-berry lg:hidden" href="<?= e(url('/admin')) ?>">Stepsy</a>
-        <a class="ml-auto hidden px-3 font-medium hover:text-berry sm:block" href="<?= e(url('/')) ?>" target="_blank">View shop</a>
+        <a class="lg:hidden" href="<?= e(url('/admin')) ?>" aria-label="Dashboard"><img src="<?= e(asset('brand/logo.svg')) ?>" alt="" width="134" height="101" class="h-11 w-auto"></a>
+        <a class="ml-auto hidden px-3 font-medium hover:text-link sm:block" href="<?= e(url('/')) ?>" target="_blank">View shop</a>
         <div class="relative ml-auto sm:ml-0" data-bell>
             <button type="button" class="relative grid size-11 place-items-center rounded-full hover:bg-blush" aria-expanded="false" aria-controls="bell-panel" aria-label="Notifications, <?= $unread ?> unread">
                 <?= icon('bell') ?><span data-bell-count class="absolute top-0.5 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white" <?= $unread ? '' : 'hidden' ?>><?= $unread ?></span>
@@ -43,12 +43,12 @@ $nav = static function () use ($links, $path): void { foreach ($links as $href =
                 <a class="block border-t border-line p-3 text-center font-semibold hover:bg-blush" href="<?= e(url('/admin/notifications')) ?>">See all</a>
             </div>
         </div>
-        <a class="px-2 font-medium hover:text-berry" href="<?= e(url('/admin/account')) ?>">Account</a>
-        <form method="post" action="<?= e(url('/admin/logout')) ?>"><?= csrf_field() ?><button class="min-h-11 font-medium hover:text-berry">Sign out</button></form>
+        <a class="px-2 font-medium hover:text-link" href="<?= e(url('/admin/account')) ?>">Account</a>
+        <form method="post" action="<?= e(url('/admin/logout')) ?>"><?= csrf_field() ?><button class="min-h-11 font-medium hover:text-link">Sign out</button></form>
     </header>
     <main id="main" class="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8"><?= App\Core\View::partial('partials/flash') ?><?= $content ?></main>
 </div>
-<dialog id="admin-menu" class="m-0 h-dvh max-h-none w-72 bg-ink p-4" aria-label="Menu">
+<dialog id="admin-menu" class="m-0 h-dvh max-h-none w-72 bg-black p-4" aria-label="Menu">
     <button type="button" class="mb-3 ml-auto grid size-11 place-items-center text-white" data-close aria-label="Close menu"><?= icon('close') ?></button>
     <nav class="flex flex-col gap-1" aria-label="Admin menu"><?php $nav(); ?></nav>
 </dialog>

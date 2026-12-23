@@ -26,7 +26,7 @@
 
   let toastTimer;
   const toast = (message, ok = true, link = null) => {
-    const box = el('div', `pointer-events-auto flex items-center justify-between gap-4 rounded-2xl px-5 py-4 font-semibold shadow-xl ${ok ? 'bg-ink text-white' : 'bg-alarm-soft text-alarm'}`);
+    const box = el('div', `pointer-events-auto flex items-center justify-between gap-4 rounded-sm px-5 py-4 font-semibold shadow-xl ${ok ? 'bg-berry text-white' : 'bg-alarm-soft text-alarm'}`);
     box.append(el('span', '', message));
     if (link) { const a = el('a', 'whitespace-nowrap underline underline-offset-4', link.text); a.href = link.href; box.append(a); }
     $('[data-toast]').replaceChildren(box);
@@ -49,9 +49,9 @@
         if (!res.ok) throw new Error();
         const { items, total } = await res.json();
         const nodes = items.map((p) => {
-          const a = el('a', 'flex items-center gap-4 rounded-xl p-2 hover:bg-blush');
+          const a = el('a', 'flex items-center gap-4 rounded-sm p-2 hover:bg-tile');
           a.href = p.url;
-          const img = el('img', 'aspect-4/5 w-12 rounded-lg object-cover');
+          const img = el('img', 'aspect-4/5 w-12 rounded-sm object-cover');
           img.src = p.image; img.alt = '';
           a.append(img, el('span', 'flex-1 font-semibold', p.name), el('span', 'whitespace-nowrap', p.price));
           return a;
@@ -142,7 +142,7 @@
         if (open.length === 1) open[0].checked = true;
         const variant = variants.find((x) => x.color === color && x.size === picked('size')?.value);
         idField.value = variant?.id ?? '';
-        stock.className = `min-h-6 font-medium ${variant?.low ? 'text-berry' : 'text-soft'}`;
+        stock.className = `min-h-6 font-medium ${variant?.low ? 'text-link' : 'text-soft'}`;
         stock.textContent = !variant ? 'Choose a size.' : variant.low ? `Only ${variant.stock} left.` : 'In stock.';
         [...quantity.options].forEach((o) => { o.disabled = o.hidden = variant ? +o.value > variant.stock : false; });
         if (variant && +quantity.value > variant.stock) quantity.value = String(variant.stock);

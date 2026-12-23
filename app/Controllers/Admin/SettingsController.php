@@ -28,11 +28,12 @@ final class SettingsController extends Controller
             'shop_address' => $v->text('shop_address', 'the address', 200, false),
             'instagram_url' => $v->text('instagram_url', 'the Instagram link', 200, false),
             'facebook_url' => $v->text('facebook_url', 'the Facebook link', 200, false),
+            'tiktok_url' => $v->text('tiktok_url', 'the TikTok link', 200, false),
             'story_title' => $v->text('story_title', 'the story title', 120, false),
             'story_text' => $v->text('story_text', 'the story', 2000, false),
             'free_delivery_from' => (string) ($v->number('free_delivery_from', 'the free delivery amount', 0, 9999999, false) ?? 0),
         ];
-        foreach (['instagram_url', 'facebook_url'] as $key) {
+        foreach (['instagram_url', 'facebook_url', 'tiktok_url'] as $key) {
             if ($values[$key] !== '' && (!preg_match('#^https://#i', $values[$key]) || !filter_var($values[$key], FILTER_VALIDATE_URL))) {
                 $v->fail($key, 'Paste the full link, starting with https://');
             }
