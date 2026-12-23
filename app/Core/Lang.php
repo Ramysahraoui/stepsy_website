@@ -5,13 +5,14 @@ namespace App\Core;
 
 /**
  * Shop language. Every storefront address starts with it: /fr/shop, /ar/shop, /en/shop.
- * An address without one is redirected to the visitor's language. The dashboard is in English.
+ * An address without one is redirected to the visitor's language. The dashboard is in French (app/Lang/admin.php).
  * The English text is the key; app/Lang/fr.php and ar.php hold the translations.
  */
 final class Lang
 {
     public const LOCALES = ['fr' => 'Français', 'ar' => 'العربية', 'en' => 'English'];
     public const DEFAULT = 'fr'; // also the language of the main columns in the database
+    private const OWNER = 'fr';  // dashboard, alerts and emails
 
     private static string $locale = 'en';
     private static string $prefix = '';
@@ -28,8 +29,8 @@ final class Lang
             self::$prefix = '/' . $match[1];
             self::$path = $match[2] ?? '/';
             self::remember();
-        } elseif (!preg_match('#^/admin(/|$)#', $path)) {
-            self::$locale = self::preferred();
+        } else {
+            self::$locale = preg_match('#^/admin(/|$)#', $path) ? self::OWNER : self::preferred();
         }
         return self::$path;
     }
@@ -60,7 +61,7 @@ final class Lang
     public static function forOwner(callable $build): mixed
     {
         $locale = self::$locale;
-        self::$locale = 'en';
+        self::$locale = self::OWNER;
         try {
             return $build();
         } finally {
@@ -72,7 +73,8 @@ final class Lang
     public static function get(string $text, array $values = []): string
     {
         if (self::$locale !== 'en') {
-            self::$lines[self::$locale] ??= require BASE_PATH . '/app/Lang/' . self::$locale . '.php';
+            self::$lines[self::$locale] ??= (require BASE_PATH . '/app/Lang/' . self::$locale . '.php')
+                + (self::$locale === self::OWNER ? require BASE_PATH . '/app/Lang/admin.php' : []);
             $text = self::$lines[self::$locale][$text] ?? $text;
         }
         $replace = [];

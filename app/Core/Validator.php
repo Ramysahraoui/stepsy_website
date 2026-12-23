@@ -37,7 +37,7 @@ final class Validator
             return null;
         }
         if (!is_numeric($raw) || (float) $raw < $min || (float) $raw > $max) {
-            $this->fail($key, ucfirst($label) . " must be a number from $min to $max.");
+            $this->fail($key, t(':Label must be a number from :min to :max.', ['Label' => self::capital($label), 'min' => $min, 'max' => $max]));
             return null;
         }
         return round((float) $raw, 2);

@@ -23,7 +23,7 @@ final class OrderController extends Controller
         $status = in_array($status, Order::STATUSES, true) ? $status : '';
         $q = mb_substr($this->query('q'), 0, 80);
         $this->view('admin/orders/index', [
-            'title' => 'Orders',
+            'title' => t('Orders'),
             'status' => $status,
             'q' => $q,
             'counts' => Order::countsByStatus(),
@@ -36,7 +36,7 @@ final class OrderController extends Controller
         $order = $this->findOr404(Order::find($id));
         Notification::markLinkRead("/admin/orders/$id");
         $this->view('admin/orders/show', [
-            'title' => 'Order ' . $order['order_number'],
+            'title' => t('Order :number', ['number' => $order['order_number']]),
             'order' => $order,
             'items' => OrderItem::forOrder($id),
             'history' => Order::history($id),
@@ -48,11 +48,11 @@ final class OrderController extends Controller
         $this->findOr404(Order::find($id));
         $status = $this->input('status');
         if (!in_array($status, Order::STATUSES, true)) {
-            throw new HttpException(422, 'Unknown order status.');
+            throw new HttpException(422, t('Unknown order status.'));
         }
         try {
             OrderService::changeStatus($id, $status, (int) Auth::user()['id']);
-            Session::flash('success', "Order marked as $status.");
+            Session::flash('success', t('Order marked as “:status”.', ['status' => t($status)]));
         } catch (StockException $e) {
             Session::flash('error', $e->getMessage());
         }

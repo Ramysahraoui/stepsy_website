@@ -63,7 +63,7 @@ final class Auth
             if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
                 Session::set('intended', $path);
             }
-            Session::flash('info', 'Sign in to continue.');
+            Session::flash('info', t('Sign in to continue.'));
             Controller::redirect('/admin/login');
         }
         if (!$background) {
@@ -73,7 +73,7 @@ final class Auth
             Session::set('admin', $admin);
         }
         if ($user['must_change_password'] && !in_array($path, ['/admin/account', '/admin/logout'], true) && !$background) {
-            Session::flash('info', 'Choose your own password before using the dashboard.');
+            Session::flash('info', t('Choose your own password before using the dashboard.'));
             Controller::redirect('/admin/account');
         }
     }

@@ -15,7 +15,7 @@ final class Mailer
     public static function newOrder(array $order): void
     {
         self::afterResponse(static fn () => self::send(
-            "New order {$order['order_number']}: " . money($order['total']),
+            t('New order :number: :total', ['number' => $order['order_number'], 'total' => money($order['total'])]),
             View::partial('emails/order', ['order' => $order, 'items' => OrderItem::forOrder((int) $order['id'])])
         ));
     }
@@ -23,7 +23,7 @@ final class Mailer
     public static function newMessage(array $message): void
     {
         self::afterResponse(static fn () => self::send(
-            "New message from {$message['name']}",
+            t('New message from :name', ['name' => $message['name']]),
             View::partial('emails/message', ['message' => $message]),
             $message['email']
         ));

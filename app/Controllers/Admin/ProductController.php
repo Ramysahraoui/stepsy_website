@@ -19,7 +19,7 @@ final class ProductController extends Controller
     public function index(): void
     {
         $q = mb_substr($this->query('q'), 0, 80);
-        $this->view('admin/products/index', ['title' => 'Products', 'q' => $q, 'results' => Product::adminList($q, $this->page())]);
+        $this->view('admin/products/index', ['title' => t('Products'), 'q' => $q, 'results' => Product::adminList($q, $this->page())]);
     }
 
     public function create(): void
@@ -46,7 +46,7 @@ final class ProductController extends Controller
     {
         $product = $this->findOr404(Product::find($id));
         Product::update($id, ['is_published' => (int) !$product['is_published']]);
-        Session::flash('success', $product['name'] . ($product['is_published'] ? ' is unpublished.' : ' is published.'));
+        Session::flash('success', t($product['is_published'] ? t('“:name” is unpublished.') : t('“:name” is published.'), ['name' => $product['name']]));
         self::redirect('/admin/products');
     }
 
@@ -58,7 +58,7 @@ final class ProductController extends Controller
         foreach ($images as $image) {
             ImageUploader::delete($image['path']);
         }
-        Session::flash('success', "{$product['name']} is deleted.");
+        Session::flash('success', t('“:name” is deleted.', ['name' => $product['name']]));
         self::redirect('/admin/products');
     }
 
@@ -68,7 +68,7 @@ final class ProductController extends Controller
         $old = Session::hasOld();
         $variants = $old ? array_values(array_filter((array) old('variants', []), 'is_array')) : ($id ? Product::variants($id) : []);
         $this->view('admin/products/form', [
-            'title' => $product ? $product['name'] : 'New product',
+            'title' => $product ? $product['name'] : t('New product'),
             'product' => $product,
             'categories' => Category::withCounts(),
             'selected' => $old ? array_map('intval', array_filter((array) old('categories', []), 'is_string')) : ($id ? Product::categoryIds($id) : []),
@@ -83,24 +83,24 @@ final class ProductController extends Controller
         $formUrl = $id ? "/admin/products/$id" : '/admin/products/new';
         $v = new Validator($_POST);
         $data = [
-            'name' => $v->text('name', 'a name', 150),
-            'description' => $v->text('description', 'a description', 5000),
-            'fabric' => $v->text('fabric', 'the fabric', 255, false),
-            'care' => $v->text('care', 'the care advice', 255, false),
-            'price' => $v->number('price', 'the price', 1, 9999999),
-            'compare_at_price' => $v->number('compare_at_price', 'the old price', 1, 9999999, false),
-            'low_stock_threshold' => (int) $v->number('low_stock_threshold', 'the low-stock level', 0, 1000),
+            'name' => $v->text('name', t('a name'), 150),
+            'description' => $v->text('description', t('a description'), 5000),
+            'fabric' => $v->text('fabric', t('the fabric'), 255, false),
+            'care' => $v->text('care', t('the care advice'), 255, false),
+            'price' => $v->number('price', t('the price'), 1, 9999999),
+            'compare_at_price' => $v->number('compare_at_price', t('the old price'), 1, 9999999, false),
+            'low_stock_threshold' => (int) $v->number('low_stock_threshold', t('the low-stock level'), 0, 1000),
             'is_published' => (int) isset($_POST['is_published']),
             'is_featured' => (int) isset($_POST['is_featured']),
             'translations' => $this->translationsFrom($v, Product::TRANSLATABLE),
         ];
         if ($data['compare_at_price'] && $data['price'] && $data['compare_at_price'] <= $data['price']) {
-            $v->fail('compare_at_price', 'The old price must be higher than the price. Leave it empty if there is no discount.');
+            $v->fail('compare_at_price', t('The old price must be higher than the price. Leave it empty if there is no discount.'));
         }
         $variants = $this->variants($v);
         if (!$v->passes()) {
             if (ImageUploader::files('images')) {
-                Session::flash('info', 'Choose your new images again: browsers do not keep them after an error.');
+                Session::flash('info', t('Choose your new images again: browsers do not keep them after an error.'));
             }
             $this->backWithErrors($formUrl, $v);
         }
@@ -126,7 +126,7 @@ final class ProductController extends Controller
             throw $e;
         }
         array_map(ImageUploader::delete(...), $removed);
-        Session::flash('success', $data['name'] . ' is saved.');
+        Session::flash('success', t('“:name” is saved.', ['name' => $data['name']]));
         self::redirect("/admin/products/$id");
     }
 
@@ -145,11 +145,11 @@ final class ProductController extends Controller
             }
             $key = mb_strtolower($row['size'] . '|' . $row['color']);
             $error = match (true) {
-                $row['size'] === '' || $row['color'] === '' => 'Every option needs a colour and a size.',
-                mb_strlen($row['size']) > 20 || mb_strlen($row['color']) > 40 => 'Keep sizes under 20 characters and colours under 40.',
-                !preg_match('/^#[0-9a-f]{6}$/iD', $row['color_hex']) => 'Pick a swatch for every colour.',
-                !ctype_digit($row['stock']) || strlen($row['stock']) > 6 => 'Stock must be a whole number, 0 or more.',
-                isset($seen[$key]) => "{$row['color']}, size {$row['size']} is listed twice.",
+                $row['size'] === '' || $row['color'] === '' => t('Every option needs a colour and a size.'),
+                mb_strlen($row['size']) > 20 || mb_strlen($row['color']) > 40 => t('Keep sizes under 20 characters and colours under 40.'),
+                !preg_match('/^#[0-9a-f]{6}$/iD', $row['color_hex']) => t('Pick a swatch for every colour.'),
+                !ctype_digit($row['stock']) || strlen($row['stock']) > 6 => t('Stock must be a whole number, 0 or more.'),
+                isset($seen[$key]) => t(':option is listed twice.', ['option' => $row['color'] . ', ' . t('size :size', ['size' => $row['size']])]),
                 default => null,
             };
             if ($error) {
@@ -159,7 +159,7 @@ final class ProductController extends Controller
             $rows[] = $row;
         }
         if (!$rows) {
-            $v->fail('variants', 'Add at least one colour and size.');
+            $v->fail('variants', t('Add at least one colour and size.'));
         }
         return $rows;
     }

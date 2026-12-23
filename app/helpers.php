@@ -113,7 +113,7 @@ function slugify(string $text): string
     return substr($slug, 0, 150) ?: 'item-' . bin2hex(random_bytes(3));
 }
 
-function format_date(?string $date, string $format = 'j M Y'): string
+function format_date(?string $date, string $format = 'd/m/Y'): string
 {
     return $date ? date($format, strtotime($date)) : '';
 }
@@ -167,10 +167,10 @@ function time_ago(string $date): string
 {
     $s = max(0, time() - strtotime($date));
     return match (true) {
-        $s < 60 => 'just now',
-        $s < 3600 => intdiv($s, 60) . ' min ago',
-        $s < 86400 => intdiv($s, 3600) . ' h ago',
-        $s < 604800 => intdiv($s, 86400) . ' d ago',
+        $s < 60 => t('just now'),
+        $s < 3600 => t(':n min ago', ['n' => intdiv($s, 60)]),
+        $s < 86400 => t(':n h ago', ['n' => intdiv($s, 3600)]),
+        $s < 604800 => t(':n d ago', ['n' => intdiv($s, 86400)]),
         default => format_date($date),
     };
 }

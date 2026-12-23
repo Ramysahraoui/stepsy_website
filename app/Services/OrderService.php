@@ -54,12 +54,12 @@ final class OrderService
                 ]);
                 self::take($v, $quantity);
             }
-            Notification::push(
+            Lang::forOwner(static fn () => Notification::push(
                 'order',
-                "New order {$order['order_number']}",
-                "{$order['customer_name']}, {$order['wilaya']}: " . Lang::forOwner(static fn () => money($order['total'])),
+                t('New order :number', ['number' => $order['order_number']]),
+                "{$order['customer_name']}, {$order['wilaya']}, " . money($order['total']),
                 "/admin/orders/{$order['id']}"
-            );
+            ));
             return $order;
         });
     }
@@ -86,7 +86,7 @@ final class OrderService
                          FROM product_variants v JOIN products p ON p.id = v.product_id WHERE v.id = ? FOR UPDATE', [$item['variant_id']]
                     );
                     if ($variant['stock'] < $item['quantity']) {
-                        throw new StockException("Cannot reopen: only {$variant['stock']} left of {$item['product_name']} ({$item['color']}, {$item['size']}).");
+                        throw new StockException(t('Cannot reopen: only :n left of :item.', ['n' => $variant['stock'], 'item' => "{$item['product_name']} ({$item['color']}, " . size_label($item['size']) . ')']));
                     }
                     self::take($variant, (int) $item['quantity']);
                 }
@@ -103,7 +103,7 @@ final class OrderService
         $left = (int) $variant['stock'] - $quantity;
         $threshold = (int) $variant['low_stock_threshold'];
         if ($left === 0 || ($left <= $threshold && (int) $variant['stock'] > $threshold)) {
-            Notification::lowStock((int) $variant['product_id'], $variant['name'], $variant['size'], $variant['color'], $left);
+            Lang::forOwner(static fn () => Notification::lowStock((int) $variant['product_id'], $variant['name'], $variant['size'], $variant['color'], $left));
         }
     }
 }

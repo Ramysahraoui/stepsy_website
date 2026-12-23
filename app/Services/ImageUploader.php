@@ -57,18 +57,18 @@ final class ImageUploader
     {
         $name = mb_substr(basename($file['name']), 0, 60);
         if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file['size'] > self::MAX_BYTES) {
-            throw new UploadException("$name is over 8 MB. Export a smaller version and try again.");
+            throw new UploadException(t(':file is over 8 MB. Export a smaller version and try again.', ['file' => $name]));
         }
         if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
-            throw new UploadException("$name did not finish uploading. Try again.");
+            throw new UploadException(t(':file did not finish uploading. Try again.', ['file' => $name]));
         }
         $type = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
         $size = @getimagesize($file['tmp_name']);
         if (!in_array($type, self::TYPES, true) || !$size) {
-            throw new UploadException("$name is not a JPG, PNG or WebP image.");
+            throw new UploadException(t(':file is not a JPG, PNG or WebP image.', ['file' => $name]));
         }
         if ($size[0] * $size[1] > self::MAX_PIXELS) {
-            throw new UploadException("$name is over 26 megapixels. Export a smaller version and try again.");
+            throw new UploadException(t(':file is over 26 megapixels. Export a smaller version and try again.', ['file' => $name]));
         }
         $image = match ($type) {
             'image/jpeg' => @imagecreatefromjpeg($file['tmp_name']),
@@ -76,7 +76,7 @@ final class ImageUploader
             'image/webp' => @imagecreatefromwebp($file['tmp_name']),
         };
         if (!$image) {
-            throw new UploadException("$name is damaged and cannot be read.");
+            throw new UploadException(t(':file is damaged and cannot be read.', ['file' => $name]));
         }
         $image = self::shrink($image, 1600);     // before rotating, to save memory
         $image = self::upright($image, $type === 'image/jpeg' ? $file['tmp_name'] : null);

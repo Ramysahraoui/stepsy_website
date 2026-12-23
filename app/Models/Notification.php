@@ -23,12 +23,12 @@ final class Notification extends Model
     /** One warning per variant until it has been read, so the bell does not repeat itself. */
     public static function lowStock(int $productId, string $productName, string $size, string $color, int $stock): void
     {
-        $title = mb_substr($stock === 0 ? "Sold out: $productName" : "Low stock: $productName", 0, 150);
-        $detail = "$color, size $size";
-        $body = $detail . ($stock === 0 ? '' : ": $stock left");
+        $title = mb_substr(t($stock === 0 ? 'Sold out: :name' : 'Low stock: :name', ['name' => $productName]), 0, 150);
+        $detail = "$color, " . t('size :size', ['size' => size_label($size)]);
+        $body = $stock === 0 ? $detail : t(':detail: :stock left', ['detail' => $detail, 'stock' => $stock]);
         Database::run(
             "DELETE FROM notifications WHERE type = 'low_stock' AND is_read = 0 AND link = ? AND (body = ? OR body LIKE ?)",
-            ["/admin/products/$productId", $detail, addcslashes($detail, '\\%_') . ': %']
+            ["/admin/products/$productId", $detail, t(':detail: :stock left', ['detail' => addcslashes($detail, '\\%_'), 'stock' => '%'])]
         );
         self::push('low_stock', $title, $body, "/admin/products/$productId");
     }

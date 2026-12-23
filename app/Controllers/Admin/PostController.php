@@ -23,9 +23,9 @@ final class PostController extends ContentController
         $published = isset($_POST['is_published']);
         $data = [
             'type' => $type,
-            'title' => $v->text('title', 'a title', 150),
-            'excerpt' => $v->text('excerpt', 'the summary', 255, false),
-            'body' => $v->text('body', 'the text', 20000, $type === 'article'),
+            'title' => $v->text('title', t('a title'), 150),
+            'excerpt' => $v->text('excerpt', t('the summary'), 255, false),
+            'body' => $v->text('body', t('the text'), 20000, $type === 'article'),
             'is_published' => (int) $published,
         ];
         if ($published && empty($row['published_at'])) {
