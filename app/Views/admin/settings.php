@@ -7,6 +7,7 @@
     <?= field('shop_address', 'Address', $s('shop_address'), ['maxlength' => 200]) ?>
     <?= field('story_title', 'Story title on the homepage', $s('story_title'), ['maxlength' => 120]) ?>
     <?= field('story_text', 'Story text', $s('story_text'), ['type' => 'textarea', 'rows' => 6, 'maxlength' => 2000]) ?>
+    <?= App\Core\View::partial('admin/_translations', ['columns' => ['story_title' => ['Story title', 120], 'story_text' => ['Story text', 2000]], 'value' => static fn ($c, $l) => $s("{$c}_$l")]) ?>
     <?= field('free_delivery_from', 'Free delivery from, in DA', $s('free_delivery_from'), ['inputmode' => 'decimal'], 'Use 0 to always charge delivery.') ?>
     <button class="btn-main">Save details</button></form>
 <form method="post" action="<?= e(url('/admin/settings/delivery')) ?>" class="panel mt-6"><?= csrf_field() ?><h2 class="panel-title">Delivery by wilaya</h2><p class="hint mt-1">Fee in DA. Untick a wilaya to stop taking orders there.</p>

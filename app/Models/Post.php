@@ -9,20 +9,21 @@ use App\Core\Model;
 final class Post extends Model
 {
     protected const TABLE = 'posts';
+    public const TRANSLATABLE = ['title' => ['Title', 150], 'excerpt' => ['Summary', 255], 'body' => ['Text', 20000]];
 
     public static function articles(int $limit = 30): array
     {
-        return Database::all("SELECT * FROM posts WHERE type = 'article' AND is_published = 1 ORDER BY published_at DESC, id DESC LIMIT ?", [$limit]);
+        return array_map(self::localize(...), Database::all("SELECT * FROM posts WHERE type = 'article' AND is_published = 1 ORDER BY published_at DESC, id DESC LIMIT ?", [$limit]));
     }
 
     public static function findArticle(string $slug): ?array
     {
-        return Database::first("SELECT * FROM posts WHERE type = 'article' AND is_published = 1 AND slug = ?", [$slug]);
+        return self::localize(Database::first("SELECT * FROM posts WHERE type = 'article' AND is_published = 1 AND slug = ?", [$slug]));
     }
 
     public static function announcement(): ?array
     {
-        return Database::first("SELECT * FROM posts WHERE type = 'announcement' AND is_published = 1 ORDER BY published_at DESC, id DESC LIMIT 1");
+        return self::localize(Database::first("SELECT * FROM posts WHERE type = 'announcement' AND is_published = 1 ORDER BY published_at DESC, id DESC LIMIT 1"));
     }
 
     public static function adminList(): array

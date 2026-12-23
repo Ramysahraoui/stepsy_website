@@ -20,12 +20,12 @@ final class Validator
         $value = is_string($value) && mb_check_encoding($value, 'UTF-8') ? trim($value) : '';
         if ($value === '') {
             if ($required) {
-                $this->fail($key, "Enter $label.");
+                $this->fail($key, t('Enter :label.', ['label' => $label]));
             }
         } elseif (mb_strlen($value) > $max) {
-            $this->fail($key, "Keep $label under $max characters.");
+            $this->fail($key, t('Keep :label under :max characters.', ['label' => $label, 'Label' => self::capital($label), 'max' => $max]));
         } elseif (mb_strlen($value) < $min) {
-            $this->fail($key, ucfirst($label) . " needs at least $min characters.");
+            $this->fail($key, t(':Label needs at least :min characters.', ['label' => $label, 'Label' => self::capital($label), 'min' => $min]));
         }
         return $value;
     }
@@ -45,9 +45,9 @@ final class Validator
 
     public function email(string $key, bool $required = false): string
     {
-        $value = $this->text($key, 'an email address', 190, $required);
+        $value = $this->text($key, t('an email address'), 190, $required);
         if ($value !== '' && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
-            $this->fail($key, 'Enter an email like name@example.com.');
+            $this->fail($key, t('Enter an email like name@example.com.'));
         }
         return $value;
     }
@@ -55,16 +55,21 @@ final class Validator
     /** Algerian mobile or landline, stored as 0XXXXXXXXX. */
     public function phone(string $key): string
     {
-        $value = $this->text($key, 'a phone number', 30);
+        $value = $this->text($key, t('a phone number'), 30);
         if ($value === '') {
             return '';
         }
         $digits = preg_replace('/[\s().-]+/', '', $value);
         $digits = preg_replace('/^(\+|00)213\(?0?\)?/', '0', $digits);
         if (!preg_match('/^0([567]\d{8}|[2-4]\d{7})$/', $digits)) {
-            $this->fail($key, 'Enter an Algerian phone number, for example 0550 12 34 56.');
+            $this->fail($key, t('Enter an Algerian phone number, for example 0550 12 34 56.'));
         }
         return $digits;
+    }
+
+    private static function capital(string $text): string
+    {
+        return mb_strtoupper(mb_substr($text, 0, 1)) . mb_substr($text, 1);
     }
 
     public function fail(string $key, string $message): void

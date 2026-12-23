@@ -25,14 +25,14 @@ final class CheckoutController extends Controller
         $cart = Cart::contents();
         if (!$cart['lines']) {
             // Keep the reason if the last item sold out while ordering.
-            $reason = Session::flashed('error') ?? ($cart['changed'] ? self::SOLD_OUT : null);
+            $reason = Session::flashed('error') ?? ($cart['changed'] ? t(self::SOLD_OUT) : null);
             $reason
                 ? Session::flash('error', $reason)
-                : Session::flash('info', 'Your cart is empty. Add something before checking out.');
+                : Session::flash('info', t('Your cart is empty. Add something before checking out.'));
             self::redirect('/cart');
         }
         $this->view('checkout/index', [
-            'title' => 'Checkout',
+            'title' => t('Checkout'),
             'cart' => $cart,
             'wilayas' => Wilaya::active(),
             'freeFrom' => (float) Setting::get('free_delivery_from', '0'),
@@ -43,7 +43,7 @@ final class CheckoutController extends Controller
     {
         $cart = Cart::contents();
         if (!$cart['lines'] && $cart['changed']) {
-            Session::flash('error', self::SOLD_OUT);
+            Session::flash('error', t(self::SOLD_OUT));
             self::redirect('/cart');
         }
         if (!$cart['lines']) {
@@ -54,26 +54,26 @@ final class CheckoutController extends Controller
 
         $v = new Validator($_POST);
         $customer = [
-            'customer_name' => $v->text('customer_name', 'your full name', 120, true, 3),
+            'customer_name' => $v->text('customer_name', t('your full name'), 120, true, 3),
             'phone' => $v->phone('phone'),
-            'city' => $v->text('city', 'your city or commune', 80),
-            'address' => $v->text('address', 'your address', 255, true, 5),
-            'notes' => $v->text('notes', 'delivery notes', 500, false),
+            'city' => $v->text('city', t('your city or commune'), 80),
+            'address' => $v->text('address', t('your address'), 255, true, 5),
+            'notes' => $v->text('notes', t('delivery notes'), 500, false),
         ];
         $wilaya = Wilaya::findActive((int) $this->input('wilaya'));
         if (!$wilaya) {
-            $v->fail('wilaya', 'Choose your wilaya.');
+            $v->fail('wilaya', t('Choose your wilaya.'));
         }
         if (!$v->passes()) {
             $this->backWithErrors('/checkout', $v);
         }
         if ($cart['changed']) {
-            Session::flash('error', 'Something in your cart sold out or has fewer left. We updated it: check it before ordering.');
+            Session::flash('error', t('Something in your cart sold out or has fewer left. We updated it: check it before ordering.'));
             $this->keepInput();
         }
         // Generous limit: many customers share one mobile network address.
         if ($this->input('website') !== '' || RateLimiter::tooMany('order', RateLimiter::ip(), 30, 60)) {
-            Session::flash('error', 'Too many orders from this connection. Wait a few minutes, or contact us.');
+            Session::flash('error', t('Too many orders from this connection. Wait a few minutes, or contact us.'));
             $this->keepInput();
         }
 
@@ -97,7 +97,7 @@ final class CheckoutController extends Controller
         header('X-Robots-Tag: noindex');
         header('Cache-Control: no-store');
         $this->view('checkout/confirmation', [
-            'title' => 'Order ' . $order['order_number'],
+            'title' => t('Order :number', ['number' => $order['order_number']]),
             'order' => $order,
             'items' => OrderItem::forOrder((int) $order['id']),
         ]);

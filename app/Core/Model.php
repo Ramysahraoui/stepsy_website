@@ -11,6 +11,34 @@ abstract class Model
 {
     protected const TABLE = '';
 
+    /**
+     * Columns that can be translated: column => [label in the dashboard, maximum length].
+     * The column itself holds French; "translations" holds JSON such as {"ar":{"name":"…"},"en":{…}}.
+     */
+    public const TRANSLATABLE = [];
+
+    /** Put the visitor's language in place of the French text. Missing translations stay in French. */
+    public static function localize(?array $row): ?array
+    {
+        if ($row === null) {
+            return null;
+        }
+        foreach (self::translations($row)[Lang::locale()] ?? [] as $column => $text) {
+            if (isset(static::TRANSLATABLE[$column], $row[$column]) && is_string($text) && $text !== '') {
+                $row[$column] = $text;
+            }
+        }
+        unset($row['translations']);
+        return $row;
+    }
+
+    /** @return array<string,array<string,string>> language => column => text */
+    public static function translations(?array $row): array
+    {
+        $all = json_decode((string) ($row['translations'] ?? ''), true);
+        return is_array($all) ? array_filter($all, 'is_array') : [];
+    }
+
     /** @return array<string,mixed>|null */
     public static function find(int $id): ?array
     {

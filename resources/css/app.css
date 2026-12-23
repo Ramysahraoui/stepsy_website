@@ -8,6 +8,11 @@
 @font-face { font-family: "Figtree"; src: url("../fonts/figtree-latin-wght-normal.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
 @font-face { font-family: "Figtree"; src: url("../fonts/figtree-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20C0; }
 
+/* Arabic letters: El Messiri for headings, IBM Plex Sans Arabic for text. Only downloaded when a page has Arabic. */
+@font-face { font-family: "El Messiri"; src: url("../fonts/el-messiri-arabic-500-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400 500; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2"); font-weight: 600 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+
 /* BRAND: taken from the logo (#e61f62 on black). Change these, then `npm run build`.
    @theme is the light dashboard; .night below is the storefront. */
 @theme {
@@ -32,8 +37,8 @@
   --color-alarm: #b3261e;
   --color-alarm-soft: #fde6e3;
 
-  --font-display: "Tenor Sans", "Gill Sans", "Optima", sans-serif;
-  --font-sans: "Figtree", system-ui, sans-serif;
+  --font-display: "Tenor Sans", "El Messiri", "Gill Sans", "Optima", sans-serif;
+  --font-sans: "Figtree", "Plex Arabic", system-ui, sans-serif;
 }
 
 @layer base {
@@ -112,14 +117,18 @@
 
 /* Hero: a line in the logo's handwriting draws itself, then the pyjamas hang from it.
    The stage keeps a 2:1 shape so garments stay on the line at every width. */
-.stage { position: relative; aspect-ratio: 2 / 1; width: 178%; margin-left: -78%; }
+.stage { position: relative; aspect-ratio: 2 / 1; width: 178%; margin-inline-start: -78%; }
 .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+[dir="rtl"] .stage svg { transform: scaleX(-1); }
 .stage .pen { stroke-dasharray: 1; animation: write 1.9s cubic-bezier(.45,.05,.3,1) both; }
 .peg { position: absolute; transform-origin: 50% 0; animation: hang 2.4s cubic-bezier(.36,.07,.3,1) both; }
 .peg::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -3%; width: 3.2%; height: 7%; margin-left: -1.6%; border-radius: 1px; background: #fff4f7; }
 @media (min-width: 64rem) { .stage { width: 100%; max-width: 100rem; margin-inline: auto; } }
 @keyframes write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes hang { 0% { opacity: 0; transform: rotate(6deg); } 18% { opacity: 1; } 35% { transform: rotate(-3.5deg); } 58% { transform: rotate(1.8deg); } 80% { transform: rotate(-.7deg); } 100% { transform: rotate(0); } }
+
+:lang(ar) .font-display, :lang(ar) .title { letter-spacing: 0; line-height: 1.35; } /* joined letters, taller marks */
+[dir="rtl"] input[dir="ltr"] { text-align: right; }
 
 .no-bar { scrollbar-width: none; }
 .no-bar::-webkit-scrollbar { display: none; }

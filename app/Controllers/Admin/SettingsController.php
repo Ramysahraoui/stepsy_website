@@ -33,6 +33,10 @@ final class SettingsController extends Controller
             'story_text' => $v->text('story_text', 'the story', 2000, false),
             'free_delivery_from' => (string) ($v->number('free_delivery_from', 'the free delivery amount', 0, 9999999, false) ?? 0),
         ];
+        foreach (['ar' => 'Arabic', 'en' => 'English'] as $locale => $language) {
+            $values["story_title_$locale"] = $v->text("story_title_$locale", "the $language story title", 120, false);
+            $values["story_text_$locale"] = $v->text("story_text_$locale", "the $language story", 2000, false);
+        }
         foreach (['instagram_url', 'facebook_url', 'tiktok_url'] as $key) {
             if ($values[$key] !== '' && (!preg_match('#^https://#i', $values[$key]) || !filter_var($values[$key], FILTER_VALIDATE_URL))) {
                 $v->fail($key, 'Paste the full link, starting with https://');

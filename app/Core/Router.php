@@ -53,6 +53,13 @@ final class Router
             if ($guard === 'admin') {
                 Auth::requireAdmin($path);
             }
+            // A shop page without a language in its address: send the visitor to theirs.
+            if ($method === 'GET' && Lang::prefix() === '' && !preg_match('#^/admin(/|$)#', $path)) {
+                header('Vary: Accept-Language, Cookie');
+                header('Cache-Control: no-store');
+                header('Location: ' . base_path() . Lang::pathIn(Lang::locale()), true, 302);
+                return;
+            }
             if ($method === 'POST') {
                 $this->rejectOversizedPost();
                 CSRF::verify();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Database;
+use App\Core\Lang;
 use App\Models\Notification;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -25,12 +26,12 @@ final class OrderService
             $subtotal = 0.0;
             foreach ($cart as $id => $quantity) {
                 if (($variants[$id]['stock'] ?? 0) < $quantity) {
-                    throw new StockException('Your order was not placed: something in your cart just sold out or has fewer left. We updated your cart.');
+                    throw new StockException(t('Your order was not placed: something in your cart just sold out or has fewer left. We updated your cart.'));
                 }
                 $subtotal += (float) $variants[$id]['price'] * $quantity;
             }
             if (abs($subtotal - $expectedSubtotal) > 0.009) {
-                throw new StockException('A price changed while you were ordering. Check the new total, then place your order.');
+                throw new StockException(t('A price changed while you were ordering. Check the new total, then place your order.'));
             }
             $fee = Cart::deliveryFee($subtotal, (float) $wilaya['delivery_fee']);
             $order = Order::place($customer + [
@@ -56,7 +57,7 @@ final class OrderService
             Notification::push(
                 'order',
                 "New order {$order['order_number']}",
-                "{$order['customer_name']}, {$order['wilaya']}: " . money($order['total']),
+                "{$order['customer_name']}, {$order['wilaya']}: " . Lang::forOwner(static fn () => money($order['total'])),
                 "/admin/orders/{$order['id']}"
             );
             return $order;

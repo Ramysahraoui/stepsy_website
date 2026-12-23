@@ -29,8 +29,8 @@ final class ShopController extends Controller
             }
         }
         $data = [
-            'title' => $current ? "{$current['name']} pyjamas" : 'Shop all pyjamas',
-            'description' => $current['description'] ?? 'Pyjamas, nightdresses, robes and lounge sets.',
+            'title' => $current['name'] ?? t('All pyjamas'),
+            'description' => $current['description'] ?? '',
             'filters' => $filters,
             'categories' => $categories,
             'current' => $current,

@@ -3,10 +3,12 @@
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const base = $('meta[name="base-path"]').content;
+  const texts = JSON.parse($('meta[name="texts"]').content);
+  const t = (key, values = {}) => Object.entries(values).reduce((s, [k, v]) => s.replace(`:${k}`, () => v), texts[key] ?? key);
   const el = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
   const money = (n) => {
     const [whole, cents] = Number(n).toFixed(2).split('.');
-    return whole.replace(/\B(?=(\d{3})+$)/g, '\u202F') + (cents === '00' ? '' : ',' + cents) + '\u00A0DA';
+    return whole.replace(/\B(?=(\d{3})+$)/g, '\u202F') + (cents === '00' ? '' : ',' + cents) + '\u00A0' + t('DA');
   };
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
@@ -56,15 +58,15 @@
           a.append(img, el('span', 'flex-1 font-semibold', p.name), el('span', 'whitespace-nowrap', p.price));
           return a;
         });
-        if (!total) nodes.push(el('p', 'p-3', `Nothing for “${q}”. Try a colour, a print or “kids”.`));
+        if (!total) nodes.push(el('p', 'p-3', t('Nothing for “:q”. Try a colour, a print or “kids”.', { q })));
         if (total > items.length) {
-          const all = el('a', 'link block p-3', `See all ${total} results`);
+          const all = el('a', 'link block p-3', t('See all :n results', { n: total }));
           all.href = `${base}/shop?q=${encodeURIComponent(q)}`;
           nodes.push(all);
         }
         out.replaceChildren(...nodes);
       } catch (err) {
-        if (err.name !== 'AbortError') out.replaceChildren(el('p', 'p-3', 'Search is not answering. Press Enter to try the full page.'));
+        if (err.name !== 'AbortError') out.replaceChildren(el('p', 'p-3', t('Search is not answering. Press Enter to try the full page.')));
       }
     }, 220));
   }
@@ -115,11 +117,12 @@
     const slides = $$('img', gallery);
     const thumbs = $$('[data-thumbs] button', product);
     const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    const go = (i) => gallery.scrollTo({ left: i * gallery.clientWidth, behavior: smooth });
-    thumbs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+    const side = document.dir === 'rtl' ? -1 : 1; // browsers count scrollLeft down from 0 in Arabic
+    const go = (i) => gallery.scrollTo({ left: side * i * gallery.clientWidth, behavior: smooth });
+    thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => go(i)));
     gallery.addEventListener('scroll', debounce(() => {
-      const now = Math.round(gallery.scrollLeft / gallery.clientWidth);
-      thumbs.forEach((t, i) => (i === now ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+      const now = Math.round(Math.abs(gallery.scrollLeft) / gallery.clientWidth);
+      thumbs.forEach((thumb, i) => (i === now ? thumb.setAttribute('aria-current', 'true') : thumb.removeAttribute('aria-current')));
     }, 60), { passive: true });
 
     const form = $('[data-add-form]', product);
@@ -132,7 +135,7 @@
       const picked = (name) => $(`input[name="${name}"]:checked`, form);
       const refresh = () => {
         const color = picked('color').value;
-        $('[data-color-name]', form).textContent = color;
+        $('[data-color-name]', form).textContent = picked('color').dataset.label;
         $$('input[name="size"]', form).forEach((input) => {
           const v = variants.find((x) => x.color === color && x.size === input.value);
           input.disabled = !v?.stock;
@@ -143,7 +146,7 @@
         const variant = variants.find((x) => x.color === color && x.size === picked('size')?.value);
         idField.value = variant?.id ?? '';
         stock.className = `min-h-6 font-medium ${variant?.low ? 'text-link' : 'text-soft'}`;
-        stock.textContent = !variant ? 'Choose a size.' : variant.low ? `Only ${variant.stock} left.` : 'In stock.';
+        stock.textContent = !variant ? t('Choose a size.') : variant.low ? t('Only :n left.', { n: variant.stock }) : t('In stock.');
         [...quantity.options].forEach((o) => { o.disabled = o.hidden = variant ? +o.value > variant.stock : false; });
         if (variant && +quantity.value > variant.stock) quantity.value = String(variant.stock);
       };
@@ -156,13 +159,13 @@
       });
       refresh();
       const firstSlide = slides.findIndex((s) => s.dataset.color === picked('color').value);
-      if (firstSlide > 0) gallery.scrollLeft = firstSlide * gallery.clientWidth;
+      if (firstSlide > 0) gallery.scrollLeft = side * firstSlide * gallery.clientWidth;
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!idField.value) {
           stock.className = 'min-h-6 font-medium text-alarm';
-          stock.textContent = 'Choose a size first.';
+          stock.textContent = t('Choose a size first.');
           $('input[name="size"]:not(:disabled)', form)?.focus();
           return;
         }
@@ -172,13 +175,13 @@
           const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } });
           const data = await res.json();
           if (data.error) throw new Error(data.error);
-          toast(data.message, data.ok, data.ok ? { text: 'View cart', href: `${base}/cart` } : null);
+          toast(data.message, data.ok, data.ok ? { text: t('View cart'), href: `${base}/cart` } : null);
           const badge = $('[data-cart-count]');
           badge.textContent = data.count;
           badge.hidden = !data.count;
-          $('[data-cart-link]').setAttribute('aria-label', `Cart, ${data.count} items`);
+          $('[data-cart-link]').setAttribute('aria-label', t('Cart, :n items', { n: data.count }));
         } catch (err) {
-          toast(err instanceof TypeError || err instanceof SyntaxError ? 'Not added: check your connection and try again.' : err.message, false);
+          toast(err instanceof TypeError || err instanceof SyntaxError ? t('Not added: check your connection and try again.') : err.message, false);
         } finally {
           button.disabled = false;
         }
@@ -197,7 +200,7 @@
     const update = () => {
       const fee = select.selectedOptions[0]?.dataset.fee;
       if (fee === undefined) return;
-      $('[data-delivery]', checkout).textContent = +fee ? money(fee) : 'Free';
+      $('[data-delivery]', checkout).textContent = +fee ? money(fee) : t('Free');
       $('[data-total]', checkout).textContent = money(+checkout.dataset.subtotal + +fee);
     };
     select.addEventListener('change', update);

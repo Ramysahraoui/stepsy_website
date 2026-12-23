@@ -92,6 +92,7 @@ final class ProductController extends Controller
             'low_stock_threshold' => (int) $v->number('low_stock_threshold', 'the low-stock level', 0, 1000),
             'is_published' => (int) isset($_POST['is_published']),
             'is_featured' => (int) isset($_POST['is_featured']),
+            'translations' => $this->translationsFrom($v, Product::TRANSLATABLE),
         ];
         if ($data['compare_at_price'] && $data['price'] && $data['compare_at_price'] <= $data['price']) {
             $v->fail('compare_at_price', 'The old price must be higher than the price. Leave it empty if there is no discount.');
