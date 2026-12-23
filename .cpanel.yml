@@ -1,11 +1,11 @@
 ---
 # Used by cPanel > Git Version Control > Deploy HEAD Commit.
-# The shop has its own folder, ~/stepsy, so other sites in public_html are never touched.
+# The shop has its own folder, ~/stepsy.bouzids.com, so other sites in public_html are never touched.
 # The subdomain's document root in cPanel must be this same folder.
 # Your .env, uploaded photos and logs on the server are never touched.
 deployment:
   tasks:
-    - export DEPLOYPATH=$HOME/stepsy
+    - export DEPLOYPATH=$HOME/stepsy.bouzids.com
     - /bin/mkdir -p $DEPLOYPATH
     # Add our rules to .htaccess once, and keep what cPanel wrote there (PHP version, HTTPS).
     - /bin/grep -q "Everything is routed into /public" $DEPLOYPATH/.htaccess || (echo; /bin/cat .htaccess) >> $DEPLOYPATH/.htaccess
