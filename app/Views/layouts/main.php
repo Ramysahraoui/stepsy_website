@@ -6,7 +6,7 @@ use App\Models\Setting;
 use App\Services\Cart;
 
 $shop = App\Core\Env::get('APP_NAME', 'Stepsy Pyjama');
-$pageTitle = $title ? "$title | $shop" : "$shop: pyjamas for the whole house";
+$pageTitle = $title ? "$title | $shop" : "$shop: pyjamas for women, men and kids";
 $metaDescription = ($description ?? '') ?: 'Pyjamas, nightdresses, robes and lounge sets. Cash on delivery across Algeria.';
 $announcement = Post::announcement();
 $cartCount = Cart::count();
@@ -86,7 +86,7 @@ $nav = Category::active();
     <div class="wrap grid gap-10 py-12 sm:grid-cols-3">
         <div>
             <p class="font-display text-3xl font-semibold text-butter">Stepsy</p>
-            <p class="mt-2 max-w-xs text-white/80">Pyjamas for the whole house. Pay in cash when your parcel arrives.</p>
+            <p class="mt-2 max-w-xs text-white/80">Pyjamas for women, men and kids. Pay in cash when your parcel arrives.</p>
         </div>
         <nav class="flex flex-col items-start gap-1" aria-label="Footer">
             <a class="py-1.5 hover:underline" href="<?= e(url('shop')) ?>">Shop all</a>
