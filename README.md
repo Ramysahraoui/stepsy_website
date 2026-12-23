@@ -101,7 +101,7 @@ Point the web server's document root at **`/public`**. The web server user must 
 
 **Apache:** `.htaccess` files are included; enable `mod_rewrite` and `AllowOverride All`. If your host cannot change the document root, the `.htaccess` in the project root sends everything to `/public` and keeps the other folders private.
 
-**cPanel, from Git:** clone the repository with Git Version Control into `repositories/stepsy`, then use **Pull or Deploy** > **Update from Remote** and **Deploy HEAD Commit** after each change. `.cpanel.yml` copies the shop into `public_html`; change `DEPLOYPATH` there if your domain uses another folder. It never touches `.env`, uploaded photos or logs. A private repository needs an SSH key without a passphrase, added to GitHub as a deploy key.
+**cPanel, from Git:** clone the repository with Git Version Control into `repositories/stepsy`, then use **Pull or Deploy** > **Update from Remote** and **Deploy HEAD Commit** after each change. `.cpanel.yml` copies the shop into `~/stepsy`, which must be the document root of its domain or subdomain; change `DEPLOYPATH` there to use another folder. It never touches `.env`, uploaded photos or logs. A private repository needs an SSH key without a passphrase, added to GitHub as a deploy key.
 
 **Nginx:** it ignores `.htaccess`, so use:
 

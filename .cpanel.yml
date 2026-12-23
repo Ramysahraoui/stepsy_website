@@ -1,10 +1,12 @@
 ---
 # Used by cPanel > Git Version Control > Deploy HEAD Commit.
-# If the shop's domain uses another folder than public_html, change DEPLOYPATH.
+# The shop has its own folder, ~/stepsy, so other sites in public_html are never touched.
+# The subdomain's document root in cPanel must be this same folder.
 # Your .env, uploaded photos and logs on the server are never touched.
 deployment:
   tasks:
-    - export DEPLOYPATH=$HOME/public_html
+    - export DEPLOYPATH=$HOME/stepsy
+    - /bin/mkdir -p $DEPLOYPATH
     # Add our rules to .htaccess once, and keep what cPanel wrote there (PHP version, HTTPS).
     - /bin/grep -q "Everything is routed into /public" $DEPLOYPATH/.htaccess || (echo; /bin/cat .htaccess) >> $DEPLOYPATH/.htaccess
     - /bin/cp -R app bin database public storage composer.json composer.lock $DEPLOYPATH/
