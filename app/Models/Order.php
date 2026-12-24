@@ -21,6 +21,28 @@ final class Order extends Model
         return Database::first('SELECT * FROM orders WHERE id = ? AND phone = ?', [$id, $phone]);
     }
 
+    /** Attach an order to an account, unless it already belongs to one. */
+    public static function claim(int $id, int $customerId): void
+    {
+        Database::run('UPDATE orders SET customer_id = ? WHERE id = ? AND customer_id IS NULL', [$customerId, $id]);
+    }
+
+    public static function latestFor(int $customerId): ?array
+    {
+        return Database::first('SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC LIMIT 1', [$customerId]);
+    }
+
+    public static function forCustomer(int $customerId, int $page, int $perPage = 10): array
+    {
+        $total = (int) Database::value('SELECT COUNT(*) FROM orders WHERE customer_id = ?', [$customerId]);
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $pages);
+        return [
+            'items' => Database::all('SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC LIMIT ? OFFSET ?', [$customerId, $perPage, ($page - 1) * $perPage]),
+            'total' => $total, 'pages' => $pages, 'page' => $page,
+        ];
+    }
+
     /** Create the order row and give it a readable number such as SP-00042. */
     public static function place(array $data): array
     {

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\Admin\BannerController;
 use App\Controllers\Admin\CategoryController;
+use App\Controllers\Admin\CustomerController;
 use App\Controllers\Admin\MessageController;
 use App\Controllers\Admin\OrderController;
 use App\Controllers\Admin\PostController;
@@ -32,7 +33,14 @@ return static function (Router $r): void {
     $r->post('/checkout', [CheckoutController::class, 'store']);
     $r->get('/order/{token}', [CheckoutController::class, 'confirmation']);
     $r->get('/account', [AccountController::class, 'index']);
-    $r->post('/account', [AccountController::class, 'find']);
+    $r->post('/account/login', [AccountController::class, 'login']);
+    $r->get('/account/register', [AccountController::class, 'registerForm']);
+    $r->post('/account/register', [AccountController::class, 'register']);
+    $r->post('/account/logout', [AccountController::class, 'logout']);
+    $r->get('/account/profile', [AccountController::class, 'profile']);
+    $r->post('/account/profile', [AccountController::class, 'updateProfile']);
+    $r->get('/account/order', [AccountController::class, 'orderForm']);
+    $r->post('/account/order', [AccountController::class, 'findOrder']);
     $r->get('/contact', [ContactController::class, 'index']);
     $r->post('/contact', [ContactController::class, 'store']);
     $r->get('/journal', [JournalController::class, 'index']);
@@ -69,6 +77,10 @@ return static function (Router $r): void {
             $r->post("/admin/$name/{id:int}", [$class, 'update']);
             $r->post("/admin/$name/{id:int}/delete", [$class, 'destroy']);
         }
+
+        $r->get('/admin/customers', [CustomerController::class, 'index']);
+        $r->post('/admin/customers/{id:int}/password', [CustomerController::class, 'resetPassword']);
+        $r->post('/admin/customers/{id:int}/delete', [CustomerController::class, 'destroy']);
 
         $r->get('/admin/messages', [MessageController::class, 'index']);
         $r->get('/admin/messages/{id:int}', [MessageController::class, 'show']);

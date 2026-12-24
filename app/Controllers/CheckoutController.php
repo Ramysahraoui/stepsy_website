@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\CustomerAuth;
 use App\Core\RateLimiter;
 use App\Core\Session;
 use App\Core\Validator;
@@ -31,7 +32,10 @@ final class CheckoutController extends Controller
                 : Session::flash('info', t('Your cart is empty. Add something before checking out.'));
             self::redirect('/cart');
         }
+        $account = CustomerAuth::user();
         $this->view('checkout/index', [
+            'account' => $account,
+            'known' => $account ? (Order::latestFor((int) $account['id']) ?? []) + ['customer_name' => $account['name'], 'phone' => $account['phone']] : [],
             'title' => t('Checkout'),
             'cart' => $cart,
             'wilayas' => Wilaya::active(),
@@ -60,6 +64,10 @@ final class CheckoutController extends Controller
             'address' => $v->text('address', t('your address'), 255, true, 5),
             'notes' => $v->text('notes', t('delivery notes'), 500, false),
         ];
+        // Only when signed in: orders without an account leave the column empty.
+        if ($account = CustomerAuth::user()) {
+            $customer['customer_id'] = (int) $account['id'];
+        }
         $wilaya = Wilaya::findActive((int) $this->input('wilaya'));
         if (!$wilaya) {
             $v->fail('wilaya', t('Choose your wilaya.'));
