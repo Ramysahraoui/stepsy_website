@@ -21,13 +21,8 @@ final class Post extends Model
         return self::localize(Database::first("SELECT * FROM posts WHERE type = 'article' AND is_published = 1 AND slug = ?", [$slug]));
     }
 
-    public static function announcement(): ?array
-    {
-        return self::localize(Database::first("SELECT * FROM posts WHERE type = 'announcement' AND is_published = 1 ORDER BY published_at DESC, id DESC LIMIT 1"));
-    }
-
     public static function adminList(): array
     {
-        return Database::all('SELECT * FROM posts ORDER BY id DESC');
+        return Database::all("SELECT * FROM posts WHERE type = 'article' ORDER BY id DESC");
     }
 }

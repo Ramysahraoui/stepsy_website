@@ -16,6 +16,7 @@ final class HomeController extends Controller
         $banners = Banner::active();
         $this->view('home', [
             'title' => null,
+            'overPhoto' => true,
             'hero' => array_shift($banners),
             'promos' => $banners,
             'categories' => Category::active(),

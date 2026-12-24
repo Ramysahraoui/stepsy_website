@@ -2,30 +2,22 @@
 /** @var ?array $hero @var array $promos @var array $categories @var array $featured @var array $newest @var array $articles */
 use App\Core\View;
 use App\Models\Setting;
-
-$rail = [ // garment, centre and top on the 1440 x 720 stage, width
-    ['cloud-robe', 905, 166, 286],
-    ['candy-stripe', 1142, 134, 266],
-    ['moonlight', 1378, 128, 266],
-];
 ?>
-<section class="relative overflow-hidden bg-black">
-<?php if ($hero && $hero['image']): ?>
-    <div class="grid lg:min-h-[42rem] lg:grid-cols-2">
-        <img src="<?= e(image_url($hero['image'])) ?>" alt="" class="aspect-4/5 size-full max-h-[44rem] object-cover lg:order-2 lg:aspect-auto lg:max-h-none" fetchpriority="high">
-        <div class="flex flex-col items-start justify-center px-4 py-12 sm:px-6 lg:pe-12 lg:ps-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"><?= View::partial('partials/hero-text', ['hero' => $hero]) ?></div>
+<section class="hero" data-hero>
+    <?php if (!empty($hero['image'])): ?>
+        <img src="<?= e(image_url($hero['image'])) ?>" alt="" class="absolute inset-0 size-full object-cover object-top" fetchpriority="high">
+    <?php else: ?>
+        <picture><source media="(max-aspect-ratio: 3/4)" srcset="<?= e(asset('brand/storefront-phone.webp')) ?>" width="1200" height="2133"><img src="<?= e(asset('brand/storefront.webp')) ?>" alt="<?= e(t('The Stepsy shop front')) ?>" width="2400" height="1350" class="hero-photo" fetchpriority="high"></picture>
+    <?php endif; ?>
+    <h1 class="hero-title font-display"><?php foreach (headline($hero['title'] ?? t('Pyjamas for women')) as $i => $line): ?><?= $i ? ' ' : '' ?><span class="hero-line"><span style="animation-delay:<?= 250 + $i * 380 ?>ms"><?= e($line) ?></span></span><?php endforeach; ?></h1>
+    <div class="hero-foot">
+        <p class="max-w-[22rem] leading-snug sm:text-lg"><?= e($hero['subtitle'] ?? '') ?></p>
+        <a class="btn shrink-0" href="<?= e(safe_link($hero['button_link'] ?? '/shop')) ?>"><?= e(($hero['button_label'] ?? '') ?: t('Shop pyjamas')) ?></a>
     </div>
-<?php else: ?>
-    <div class="wrap relative z-10 max-w-7xl pt-12 sm:pt-16 lg:absolute lg:inset-x-0 lg:top-[13%] lg:pt-0"><div class="flex flex-col items-start lg:w-[46%]"><?= View::partial('partials/hero-text', ['hero' => $hero]) ?></div></div>
-    <div class="stage" aria-hidden="true">
-        <?= View::partial('partials/hero-line') ?>
-        <?php foreach ($rail as $i => [$name, $x, $y, $w]): ?>
-            <div class="peg" style="inset-inline-start:<?= round(($x - $w / 2) / 14.4, 2) ?>%;top:<?= round($y / 7.2, 2) ?>%;width:<?= round($w / 14.4, 2) ?>%;animation-delay:<?= 1050 + $i * 170 ?>ms"><img src="<?= e(asset("brand/line-$name.svg")) ?>" alt="" class="w-full"></div>
-        <?php endforeach; ?>
-    </div>
-<?php endif; ?>
 </section>
 
+<?php /* Slides over the photo, which stays still behind it. */ ?>
+<div class="relative z-10 bg-sheet" data-after-hero>
 <?php if ($categories): ?>
 <section class="wrap max-w-7xl pt-20 sm:pt-28" aria-labelledby="collections">
     <h2 id="collections" class="title"><?= e(t('Shop by category')) ?></h2>
@@ -104,3 +96,4 @@ $rail = [ // garment, centre and top on the 1440 x 720 stage, width
     <div class="mt-6 grid gap-8 md:grid-cols-2"><?php foreach ($articles as $post) { echo View::partial('journal/_card', compact('post')); } ?></div>
 </section>
 <?php endif; ?>
+</div>

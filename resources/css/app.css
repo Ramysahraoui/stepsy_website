@@ -115,17 +115,27 @@
   .tag { @apply inline-block rounded-md px-2 py-0.5 text-sm font-semibold whitespace-nowrap; }
 }
 
-/* Hero: a line in the logo's handwriting draws itself, then the pyjamas hang from it.
-   The stage keeps a 2:1 shape so garments stay on the line at every width. */
-.stage { position: relative; aspect-ratio: 2 / 1; width: 178%; margin-inline-start: -78%; }
-.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-[dir="rtl"] .stage svg { transform: scaleX(-1); }
-.stage .pen { stroke-dasharray: 1; animation: write 1.9s cubic-bezier(.45,.05,.3,1) both; }
-.peg { position: absolute; transform-origin: 50% 0; animation: hang 2.4s cubic-bezier(.36,.07,.3,1) both; }
-.peg::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -3%; width: 3.2%; height: 7%; margin-left: -1.6%; border-radius: 1px; background: #fff4f7; }
-@media (min-width: 64rem) { .stage { width: 100%; max-width: 100rem; margin-inline: auto; } }
-@keyframes write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes hang { 0% { opacity: 0; transform: rotate(6deg); } 18% { opacity: 1; } 35% { transform: rotate(-3.5deg); } 58% { transform: rotate(1.8deg); } 80% { transform: rotate(-.7deg); } 100% { transform: rotate(0); } }
+/* Header: black, or clear with black text while it sits on the pale wall of the shop-front photo. */
+.site-header { background: #000; color: var(--color-ink); border-bottom: 1px solid var(--color-line); transition: background-color .3s, color .3s, border-color .3s; }
+.site-header.is-clear { background: transparent; color: #000; border-color: transparent; --color-link: #b80f47; }
+.header-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+.header-icon:hover { color: var(--color-link); }
+@media (max-width: 24rem) { .header-icon { width: 2.5rem; } }
+@media (scripting: none) { .site-header.over-photo { position: absolute; } }
+
+/* Hero: the photo stays pinned while the page slides over it. On very short screens it scrolls to its end first. */
+.hero { --h: max(100svh, 36rem); position: sticky; top: calc(100svh - var(--h)); height: var(--h); overflow: hidden; background: #000; color: #fff; display: flex; flex-direction: column; }
+.hero-photo { position: absolute; inset: 0 0 auto; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+@media (max-aspect-ratio: 3/4) { .hero-photo { height: min(100%, 177.7vw); mask-image: linear-gradient(#000 72%, transparent); } }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(255 255 255 / .35), transparent 14%, transparent 32%, rgb(0 0 0 / .4) 46%, rgb(0 0 0 / .52) 72%, #000); }
+.hero-title { position: relative; z-index: 1; margin: auto 0; padding: max(32svh, 20.5vw) 1rem 0; text-align: center; text-shadow: 0 2px 24px rgb(0 0 0 / .55); font-size: clamp(2.5rem, min(12.5vw, 11.5svh), 7.5rem); line-height: 1.04; }
+.hero-line { display: block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.16em; }
+.hero-line > span { display: block; animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes rise { from { transform: translateY(115%); } to { transform: none; } }
+.hero-foot { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 1.5rem 1rem; }
+.hero-foot .btn { padding-inline: 1.25rem; }
+@media (min-width: 40rem) { .hero-foot { padding: 1.5rem 1.5rem 2rem; } .hero-foot .btn { padding-inline: 2rem; } }
+@media (min-width: 64rem) { .hero-foot { padding: 1.5rem 2.5rem 2.5rem; } }
 
 :lang(ar) .font-display, :lang(ar) .title { letter-spacing: 0; line-height: 1.35; } /* joined letters, taller marks */
 [dir="rtl"] input[dir="ltr"] { text-align: right; }
