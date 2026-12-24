@@ -47,13 +47,11 @@ Online women's pyjama shop in French, Arabic and English, with cash on delivery 
 
    Shop: <http://localhost:8000>. Dashboard: <http://localhost:8000/admin>.
 
-### Default admin
+### Admin account
 
-| Email | Password |
-| --- | --- |
-| `admin@stepsy.local` | `ChangeMe!2026` |
+`php bin/setup.php` prints the admin email (`admin@stepsy.local`) and a random temporary password, once. The dashboard asks for a new password at the first sign-in and stays locked until you set one. Change the email there too.
 
-**Sign in as soon as the shop is online:** until you change it, anyone who knows this password can take over the dashboard. It asks for a new one at the first sign-in and stays locked until you set one. Change the email there too. If you lose the password:
+If you imported the SQL files yourself, or lost the password, set one from a terminal:
 
 ```bash
 php bin/setup.php --password

@@ -3,13 +3,13 @@
 -- SAMPLE CONTENT: products, prices, fabrics, stock and the flat delivery fee are
 -- placeholders to replace from the dashboard. Illustrations are original artwork.
 --
--- Default admin: admin@stepsy.local / ChangeMe!2026
--- The dashboard asks for a new password at the first sign-in.
+-- The admin (admin@stepsy.local) has no usable password here, because this file is public.
+-- bin/setup.php creates one. If you imported this file yourself: php bin/setup.php --password
 
 SET NAMES utf8mb4;
 
 INSERT INTO users (name, email, password_hash, role, must_change_password) VALUES
-('Boutique', 'admin@stepsy.local', '$2y$10$q3nWag1fL5R713Gz4yUggOBo5.RuZMCAaU4EJyRpdomjfAKD0J5em', 'admin', 1);
+('Boutique', 'admin@stepsy.local', '!', 'admin', 1);
 
 INSERT INTO settings (name, value) VALUES
 ('shop_phone', ''),

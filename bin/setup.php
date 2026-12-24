@@ -46,4 +46,10 @@ foreach (in_array('--no-seed', $argv, true) ? ['schema'] : ['schema', 'seed'] as
     }
     echo "Imported $file.sql\n";
 }
+if ($admin = User::findByEmail('admin@stepsy.local')) {
+    // Random for each installation. The dashboard asks for a new one at the first sign-in.
+    $password = bin2hex(random_bytes(8));
+    User::update((int) $admin['id'], ['password_hash' => password_hash($password, PASSWORD_DEFAULT)]);
+    echo "Admin email:        {$admin['email']}\nTemporary password: $password   (shown only now)\n";
+}
 echo "Done. Sign in at " . full_url('/admin') . "\n";
