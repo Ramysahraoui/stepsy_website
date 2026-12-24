@@ -26,6 +26,73 @@
     paint();
   }
 
+  /* Little raindrops on the glass in front of the sign. Each one is a tiny lens: it shows the photo upside down. */
+  const photo = $('[data-rain] img');
+  if (photo) {
+    const canvas = $('.hero-drops');
+    const ctx = canvas.getContext('2d');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let width, height, ratio, top, bottom, drops = [], visible = true, frame = 0;
+    const lens = (x, y, r) => {
+      const size = Math.ceil(r * 2 * ratio);
+      const c = Object.assign(el('canvas'), { width: size, height: size });
+      const g = c.getContext('2d');
+      const mid = size / 2;
+      g.beginPath(); g.ellipse(mid, mid, mid * .9, mid * .98, 0, 0, 7); g.clip();
+      const scale = photo.naturalWidth / width; // photo pixels per page pixel
+      const view = Math.min(r * 16, width / 2);
+      const clamp = (v, max) => Math.max(0, Math.min(v, max));
+      g.translate(size, size); g.rotate(Math.PI);
+      g.drawImage(photo, clamp((x - view / 2) * scale, photo.naturalWidth - view * scale), clamp((y - view / 2) * scale, photo.naturalHeight - view * scale), view * scale, view * scale, 0, 0, size, size);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      const shade = g.createRadialGradient(mid, mid * .9, mid * .35, mid, mid, mid);
+      shade.addColorStop(0, 'rgba(255,255,255,.16)'); shade.addColorStop(.7, 'rgba(255,255,255,.05)'); shade.addColorStop(1, 'rgba(0,0,0,.5)');
+      g.fillStyle = shade; g.fillRect(0, 0, size, size);
+      g.fillStyle = 'rgba(255,255,255,.85)';
+      g.beginPath(); g.ellipse(mid * .66, mid * .56, mid * .2, mid * .13, -.7, 0, 7); g.fill();
+      return c;
+    };
+    const drop = (now, settled) => {
+      const r = 2.5 + Math.random() ** 2.2 * 7.5;
+      const x = Math.random() * width, y = top + Math.random() * (bottom - top);
+      const slides = !still && r > 5.5 && Math.random() < .6;
+      return { x, y, r, image: lens(x, y, r), born: settled ? now - 600 : now + Math.random() * 2500, life: settled ? 1500 + Math.random() * 12000 : 7000 + Math.random() * 9000, fall: slides ? Math.min(40 + Math.random() * 150, bottom - y) : 0 };
+    };
+    const draw = (now) => {
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      drops = drops.map((d) => (!still && now - d.born > d.life ? drop(now, false) : d));
+      for (const d of drops) {
+        const age = now - d.born;
+        if (age < 0) continue;
+        const left = still ? 1e4 : d.life - age;
+        const grow = Math.min(1, age / 350);
+        const slide = d.fall ? Math.max(0, 1 - left / 2200) ** 2 * d.fall : 0;
+        const r = d.r * (still ? 1 : 1 - (1 - grow) ** 3);
+        ctx.globalAlpha = Math.max(0, Math.min(1, left / 500));
+        ctx.drawImage(d.image, d.x - r, d.y - r + slide, r * 2, r * (2 + (slide ? .25 : 0)));
+      }
+    };
+    const loop = (now) => { draw(now); frame = visible && !still && !document.hidden ? requestAnimationFrame(loop) : 0; };
+    const run = () => { if (!frame && drops.length) frame = requestAnimationFrame(loop); };
+    const fill = () => {
+      if (canvas.clientWidth === width && canvas.clientHeight === height) return;
+      width = canvas.clientWidth; height = canvas.clientHeight; ratio = Math.min(devicePixelRatio, 2);
+      top = $('[data-header]').offsetHeight; bottom = $('.hero-foot').offsetTop - 8; // keep the menu and the text clear
+      canvas.width = width * ratio; canvas.height = height * ratio;
+      const now = performance.now();
+      drops = Array.from({ length: Math.min(110, Math.max(38, Math.round(width * height / 13000))) }, () => drop(now, true));
+      run();
+    };
+    photo.decode().then(() => {
+      fill();
+      addEventListener('resize', debounce(fill, 200));
+      document.addEventListener('visibilitychange', run);
+      // Once the page has covered the photo there is nothing to animate.
+      addEventListener('scroll', () => { visible = $('[data-after-hero]').getBoundingClientRect().top > 0; if (visible) run(); }, { passive: true });
+    }).catch(() => {});
+  }
+
   /* Menu and search dialogs */
   $$('[data-open]').forEach((b) => b.addEventListener('click', (e) => {
     const dialog = document.getElementById(b.dataset.open);

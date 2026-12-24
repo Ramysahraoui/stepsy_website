@@ -82,6 +82,12 @@ The dashboard, its alerts and the owner's emails are in French; their texts are 
 
 If you installed the shop before it had languages, back up the database, then import `database/upgrade-languages.sql` once. It keeps your current texts as the English version.
 
+## Customer accounts
+
+Customers can create an account with a phone number and a password to see all their orders and have their address filled in at checkout. Ordering without an account still works, and those orders can be tracked with their number and phone. Phone numbers are not verified by SMS, so an account never picks up older orders by phone number alone. For a forgotten password, open **Clientes** in the dashboard and create a temporary one.
+
+If you installed the shop before it had accounts, back up the database and import `database/upgrade-accounts.sql` once, **before** deploying the new files.
+
 ## Email alerts
 
 The owner gets an email for each new order and contact message. Set `MAIL_TO`, then choose a driver:
@@ -144,7 +150,7 @@ app/Models/        one class per table
 app/Services/      Cart, OrderService (stock and orders), ImageUploader, Mailer
 app/Controllers/   storefront, AdminController, NotificationController; Admin/ for dashboard sections
 app/Views/         layouts/main.php (shop), layouts/admin.php (dashboard)
-database/          schema.sql, seed.sql, upgrade-languages.sql
+database/          schema.sql, seed.sql, upgrade-languages.sql, upgrade-accounts.sql
 ```
 
 ## How a few things work
@@ -156,4 +162,4 @@ database/          schema.sql, seed.sql, upgrade-languages.sql
 
 ## Security
 
-Prepared statements throughout, escaped output, a CSRF check on every POST in the router, hashed passwords, a new session ID at sign-in, two-hour idle sign-out, limits on login attempts, orders and messages, and a strict Content-Security-Policy. Uploads are checked by real content type and size, then re-encoded to WebP under a random name, which also removes GPS data from photos.
+Prepared statements throughout, escaped output, a CSRF check on every POST in the router, hashed passwords, a new session ID at sign-in, two-hour idle sign-out, limits on login attempts, sign-ups, order look-ups, orders and messages, and a strict Content-Security-Policy. Uploads are checked by real content type and size, then re-encoded to WebP under a random name, which also removes GPS data from photos.

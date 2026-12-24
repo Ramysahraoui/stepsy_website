@@ -3,12 +3,13 @@
 use App\Core\View;
 use App\Models\Setting;
 ?>
-<section class="hero" data-hero>
+<section class="hero <?= empty($hero['image']) ? 'hero-sign' : '' ?>" data-hero>
     <?php if (!empty($hero['image'])): ?>
         <img src="<?= e(image_url($hero['image'])) ?>" alt="" class="absolute inset-0 size-full object-cover object-top" fetchpriority="high">
     <?php else: ?>
-        <picture><source media="(max-aspect-ratio: 3/4)" srcset="<?= e(asset('brand/storefront-phone.webp')) ?>" width="1200" height="2133"><img src="<?= e(asset('brand/storefront.webp')) ?>" alt="<?= e(t('The Stepsy shop front')) ?>" width="2400" height="1350" class="hero-photo" fetchpriority="high"></picture>
+        <picture data-rain><source media="(max-aspect-ratio: 1/1)" srcset="<?= e(asset('brand/sign-rain-phone.webp')) ?>" width="1200" height="2133"><img src="<?= e(asset('brand/sign-rain.webp')) ?>" alt="<?= e(t('The pink and blue Stepsy sign in the rain')) ?>" width="2400" height="1175" class="hero-photo" fetchpriority="high"></picture>
     <?php endif; ?>
+    <canvas class="hero-drops" aria-hidden="true"></canvas>
     <h1 class="hero-title font-display"><?php foreach (headline($hero['title'] ?? t('Pyjamas for women')) as $i => $line): ?><?= $i ? ' ' : '' ?><span class="hero-line"><span style="animation-delay:<?= 250 + $i * 380 ?>ms"><?= e($line) ?></span></span><?php endforeach; ?></h1>
     <div class="hero-foot">
         <p class="max-w-[22rem] leading-snug sm:text-lg"><?= e($hero['subtitle'] ?? '') ?></p>

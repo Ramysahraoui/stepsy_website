@@ -5,6 +5,7 @@
         <p class="mt-4 text-lg"><?= strtr(e(t('Your order number is :number.')), [':number' => '<strong><bdi>' . e($order['order_number']) . '</bdi></strong>']) ?><?php if ($order['status'] === 'Pending'): ?> <?= strtr(e(t('We will call :phone to confirm it before sending.')), [':phone' => '<strong><bdi dir="ltr">' . e($order['phone']) . '</bdi></strong>']) ?><?php endif; ?></p>
         <p class="mt-2"><?= e(t('Keep this page’s link to check your order later.')) ?></p>
     </div>
+    <?php if (!App\Core\CustomerAuth::user() && App\Core\Session::get('last_order') === $order['public_token']): ?><p class="mt-6"><a class="link" href="<?= e(url('account/register')) ?>"><?= e(t('Create an account to find this order again')) ?></a></p><?php endif; ?>
     <h2 class="mt-10 text-xl font-bold"><?= e(t('What you ordered')) ?></h2>
     <ul class="mt-3 divide-y divide-line border-y border-line">
         <?php foreach ($items as $item): ?>

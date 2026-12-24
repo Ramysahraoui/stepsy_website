@@ -115,7 +115,7 @@
   .tag { @apply inline-block rounded-md px-2 py-0.5 text-sm font-semibold whitespace-nowrap; }
 }
 
-/* Header: black, or clear with black text while it sits on the pale wall of the shop-front photo. */
+/* Header: black, or clear with black text while it sits on the pale wall of the photo. */
 .site-header { background: #000; color: var(--color-ink); border-bottom: 1px solid var(--color-line); transition: background-color .3s, color .3s, border-color .3s; }
 .site-header.is-clear { background: transparent; color: #000; border-color: transparent; --color-link: #b80f47; }
 .header-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
@@ -123,16 +123,20 @@
 @media (max-width: 24rem) { .header-icon { width: 2.5rem; } }
 @media (scripting: none) { .site-header.over-photo { position: absolute; } }
 
-/* Hero: the photo stays pinned while the page slides over it. On very short screens it scrolls to its end first. */
-.hero { --h: max(100svh, 36rem); position: sticky; top: calc(100svh - var(--h)); height: var(--h); overflow: hidden; background: #000; color: #fff; display: flex; flex-direction: column; }
-.hero-photo { position: absolute; inset: 0 0 auto; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-@media (max-aspect-ratio: 3/4) { .hero-photo { height: min(100%, 177.7vw); mask-image: linear-gradient(#000 72%, transparent); } }
-.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(255 255 255 / .35), transparent 14%, transparent 32%, rgb(0 0 0 / .4) 46%, rgb(0 0 0 / .52) 72%, #000); }
-.hero-title { position: relative; z-index: 1; margin: auto 0; padding: max(32svh, 20.5vw) 1rem 0; text-align: center; text-shadow: 0 2px 24px rgb(0 0 0 / .55); font-size: clamp(2.5rem, min(12.5vw, 11.5svh), 7.5rem); line-height: 1.04; }
+/* Hero: the photo stays pinned while the page slides over it. On very short screens it scrolls to its end first.
+   The shop sign always fits the width; --sign is where its letters end, so the title starts below them. */
+.hero { --h: max(100svh, 36rem); --sign: 32svh; position: sticky; top: calc(100svh - var(--h)); height: var(--h); overflow: hidden; background: #000; color: #fff; display: flex; flex-direction: column; }
+.hero-sign { --sign: 25vw; }
+.hero-photo { position: absolute; inset: 0 0 auto; width: 100%; height: auto; mask-image: linear-gradient(#000 70%, transparent); }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(255 255 255 / .3), transparent 14%, transparent 40%, rgb(0 0 0 / .4) 62%, #000); }
+.hero-drops { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.hero-title { position: relative; z-index: 2; margin: auto 0; padding: var(--sign) 1rem 0; text-align: center; font-size: clamp(2.25rem, min(12.5vw, 9svh), 7.5rem); line-height: 1.04; text-shadow: 0 2px 24px rgb(0 0 0 / .7); }
+.hero-title:lang(ar) { font-size: clamp(1.9rem, min(11vw, 7svh), 6rem); }
+@media (max-aspect-ratio: 1/1) { .hero-sign { --sign: 67vw; } }
 .hero-line { display: block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.16em; }
 .hero-line > span { display: block; animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes rise { from { transform: translateY(115%); } to { transform: none; } }
-.hero-foot { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 1.5rem 1rem; }
+.hero-foot { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 1.5rem 1rem; }
 .hero-foot .btn { padding-inline: 1.25rem; }
 @media (min-width: 40rem) { .hero-foot { padding: 1.5rem 1.5rem 2rem; } .hero-foot .btn { padding-inline: 2rem; } }
 @media (min-width: 64rem) { .hero-foot { padding: 1.5rem 2.5rem 2.5rem; } }
