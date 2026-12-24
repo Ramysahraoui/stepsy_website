@@ -261,7 +261,6 @@ INSERT INTO banners (title, subtitle, button_label, button_link, sort_order, tra
 ('Carreaux d’hiver', 'Flanelle grattée, rouge ou vert sapin, du S au XL.', 'Voir le pyjama à carreaux', '/product/winter-check', 2, '{"ar": {"title": "مربعات شتوية", "subtitle": "فلانيل ناعم بالأحمر أو الأخضر الداكن، من S إلى XL.", "button_label": "شاهدي البيجامة"}, "en": {"title": "Winter checks", "subtitle": "Brushed flannel in red or forest green, sizes S to XL.", "button_label": "See the winter check"}}');
 
 INSERT INTO posts (type, title, slug, excerpt, body, image, is_published, published_at, translations) VALUES
-('announcement', 'Paiement à la livraison partout en Algérie', 'cash-on-delivery', '', '', NULL, 1, NOW(), '{"ar": {"title": "الدفع عند الاستلام في كل الجزائر"}, "en": {"title": "Cash on delivery across Algeria"}}'),
 ('article', 'Comment choisir la taille de votre pyjama', 'choose-your-pyjama-size', 'Où prendre les mesures, et que faire entre deux tailles.', 'Un pyjama ne doit pas serrer. Si vous êtes entre deux tailles, prenez la plus grande pour bouger librement.
 
 Mesurez la partie la plus large de la poitrine et des hanches avec un mètre souple, par-dessus un vêtement léger. Comparez avec un pyjama que vous aimez déjà, posé à plat.

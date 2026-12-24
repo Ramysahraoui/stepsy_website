@@ -210,4 +210,13 @@ return [
     'October' => 'octobre',
     'November' => 'novembre',
     'December' => 'décembre',
+    'My orders' => 'Mes commandes',
+    'the order number' => 'le numéro de commande',
+    'Too many tries. Wait an hour, or contact us.' => 'Trop d’essais. Attendez une heure ou contactez-nous.',
+    'No order has this number and this phone. Check both, or contact us.' => 'Aucune commande avec ce numéro et ce téléphone. Vérifiez les deux ou contactez-nous.',
+    'Enter your order number and the phone number you ordered with to see where it is.' => 'Entrez votre numéro de commande et le téléphone utilisé pour commander, et voyez où elle en est.',
+    'See your latest order, :number' => 'Voir votre dernière commande, :number',
+    'Order number' => 'Numéro de commande',
+    'Find my order' => 'Trouver ma commande',
+    'The Stepsy shop front' => 'La façade du magasin Stepsy',
 ];

@@ -15,6 +15,17 @@
   $$('[data-no-js]').forEach((n) => { n.hidden = true; });
   $$('[data-js-only]').forEach((n) => { n.hidden = false; });
 
+  /* Clear header while it is on the photo, black once the page has slid past it */
+  const hero = $('[data-hero]');
+  if (hero) {
+    const header = $('[data-header]');
+    const after = $('[data-after-hero]');
+    const paint = () => header.classList.toggle('is-clear', hero.getBoundingClientRect().top > -24 && after.getBoundingClientRect().top > header.offsetHeight);
+    addEventListener('scroll', paint, { passive: true });
+    addEventListener('resize', paint);
+    paint();
+  }
+
   /* Menu and search dialogs */
   $$('[data-open]').forEach((b) => b.addEventListener('click', (e) => {
     const dialog = document.getElementById(b.dataset.open);

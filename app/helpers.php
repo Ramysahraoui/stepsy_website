@@ -171,11 +171,34 @@ function size_rank(string $size): int
     return preg_match('/^\d+/', $key, $m) ? 10 + min(80, (int) $m[0]) : 200;
 }
 
+/** Split a headline into up to three lines of similar length. @return list<string> */
+function headline(string $text): array
+{
+    $words = preg_split('/\s+/u', trim($text)) ?: [];
+    $count = count($words);
+    if ($count < 3) {
+        return $words;
+    }
+    $best = [];
+    $bestScore = INF;
+    for ($a = 1; $a < $count - 1; $a++) {
+        for ($b = $a + 1; $b < $count; $b++) {
+            $lines = [implode(' ', array_slice($words, 0, $a)), implode(' ', array_slice($words, $a, $b - $a)), implode(' ', array_slice($words, $b))];
+            $score = array_sum(array_map(static fn ($line) => mb_strlen($line) ** 2, $lines));
+            if ($score < $bestScore) {
+                [$best, $bestScore] = [$lines, $score];
+            }
+        }
+    }
+    return $best;
+}
+
 /** Inline SVG icon (24px grid, inherits text colour). */
 function icon(string $name, string $class = 'size-6'): string
 {
     static $paths = [
         'bag' => '<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
+        'user' => '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/>',
         'search' => '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
         'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
         'close' => '<path d="m6 6 12 12M18 6 6 18"/>',

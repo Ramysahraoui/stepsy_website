@@ -1,15 +1,13 @@
 <?php
-/** @var string $content @var ?string $title */
+/** @var string $content @var ?string $title @var ?bool $overPhoto */
 use App\Core\Lang;
 use App\Models\Category;
-use App\Models\Post;
 use App\Models\Setting;
 use App\Services\Cart;
 
 $shop = App\Core\Env::get('APP_NAME', 'Stepsy Pyjama');
 $pageTitle = $title ? "$title | $shop" : t(':shop: pyjamas for women', ['shop' => $shop]);
 $metaDescription = ($description ?? '') ?: t('Pyjamas, nightdresses, robes and lounge sets. Cash on delivery across Algeria.');
-$announcement = Post::announcement();
 $cartCount = Cart::count();
 $nav = Category::active();
 $scriptTexts = [];
@@ -41,32 +39,21 @@ foreach (['Nothing for “:q”. Try a colour or a print.', 'See all :n results'
 </head>
 <body class="night flex min-h-dvh flex-col">
 <a href="#main" class="sr-only z-50 rounded-full bg-panel px-4 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:start-2"><?= e(t('Skip to content')) ?></a>
-<?php if ($announcement): ?>
-    <p class="bg-berry px-4 py-2 text-center text-sm font-semibold text-white"><?= e($announcement['title']) ?></p>
-<?php endif; ?>
-<header class="sticky top-0 z-30 border-b border-line bg-black">
-    <div class="wrap grid h-20 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 lg:h-24">
-        <div class="flex items-center gap-1">
-            <button type="button" class="-ms-2.5 grid size-11 place-items-center lg:hidden" data-open="menu" aria-label="<?= e(t('Open menu')) ?>"><?= icon('menu') ?></button>
-            <?php $other = Lang::locale() === 'ar' ? 'fr' : 'ar'; ?><a class="px-2 py-2.5 font-medium lg:hidden" href="<?= e(base_path() . Lang::pathIn($other)) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= $other === 'ar' ? 'عربي' : 'FR' ?></a>
-            <nav class="hidden items-center gap-3.5 lg:flex xl:gap-7" aria-label="<?= e(t('Main')) ?>">
-                <?php foreach ([['slug' => '', 'name' => t('Shop all')], ...array_slice($nav, 0, 5)] as $item):
-                    $on = isset($filters) && $filters['category'] === $item['slug']; ?>
-                    <a class="border-b-2 py-2 font-medium whitespace-nowrap <?= $on ? 'border-berry' : 'border-transparent hover:border-berry' ?>" <?= $on ? 'aria-current="page"' : '' ?> href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a>
-                <?php endforeach; ?>
+<header class="site-header top-0 z-30 <?= !empty($overPhoto) ? 'over-photo is-clear fixed inset-x-0' : 'sticky' ?>" data-header>
+    <div class="wrap flex h-18 max-w-none items-center justify-between gap-3 sm:h-20 lg:h-24 lg:px-10">
+        <a class="shrink-0" href="<?= e(url('/')) ?>" aria-label="<?= e(t(':shop, home', ['shop' => $shop])) ?>"><img src="<?= e(asset('brand/logo.svg')) ?>" alt="" width="134" height="101" class="h-13 w-auto sm:h-14 lg:h-[4.5rem]"></a>
+        <div class="flex items-center sm:gap-1">
+            <?php $other = Lang::locale() === 'ar' ? 'fr' : 'ar'; ?><a class="px-2 py-2.5 font-medium sm:hidden" href="<?= e(base_path() . Lang::pathIn($other)) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= $other === 'ar' ? 'عربي' : 'FR' ?></a>
+            <nav class="me-3 hidden items-center gap-4 font-medium sm:flex lg:me-5" aria-label="<?= e(t('Language')) ?>">
+                <?php foreach (['fr' => 'FR', 'ar' => 'عربي', 'en' => 'EN'] as $locale => $short): ?><a class="border-b-2 py-1.5 <?= $locale === Lang::locale() ? 'border-current' : 'border-transparent hover:border-current' ?>" href="<?= e(base_path() . Lang::pathIn($locale)) ?>" hreflang="<?= $locale ?>" lang="<?= $locale ?>" aria-label="<?= e(Lang::LOCALES[$locale]) ?>" <?= $locale === Lang::locale() ? 'aria-current="true"' : '' ?>><?= $short ?></a><?php endforeach; ?>
             </nav>
-        </div>
-        <a href="<?= e(url('/')) ?>" aria-label="<?= e(t(':shop, home', ['shop' => $shop])) ?>"><img src="<?= e(asset('brand/logo.svg')) ?>" alt="" width="134" height="101" class="h-14 w-auto lg:h-[4.5rem]"></a>
-        <div class="flex items-center justify-end gap-1">
-            <nav class="me-3 hidden items-center gap-3 border-e border-line pe-5 text-sm lg:flex" aria-label="<?= e(t('Language')) ?>">
-                <?php foreach (['fr' => 'FR', 'ar' => 'عربي', 'en' => 'EN'] as $locale => $short): ?><a class="py-2 font-medium <?= $locale === Lang::locale() ? 'text-link' : 'text-soft hover:text-ink' ?>" href="<?= e(base_path() . Lang::pathIn($locale)) ?>" hreflang="<?= $locale ?>" lang="<?= $locale ?>" aria-label="<?= e(Lang::LOCALES[$locale]) ?>" <?= $locale === Lang::locale() ? 'aria-current="true"' : '' ?>><?= $short ?></a><?php endforeach; ?>
-            </nav>
-            <a class="me-3 hidden border-b-2 border-transparent py-2 font-medium hover:border-berry lg:block" href="<?= e(url('contact')) ?>"><?= e(t('Contact')) ?></a>
-            <a class="grid size-11 place-items-center hover:text-link" href="<?= e(url('shop')) ?>#q" data-open="search" aria-label="<?= e(t('Search')) ?>"><?= icon('search') ?></a>
-            <a class="relative -me-2.5 grid size-11 place-items-center hover:text-link" href="<?= e(url('cart')) ?>" data-cart-link aria-label="<?= e(t('Cart, :n items', ['n' => $cartCount])) ?>">
+            <a class="header-icon" href="<?= e(url('shop')) ?>#q" data-open="search" aria-label="<?= e(t('Search')) ?>"><?= icon('search') ?></a>
+            <a class="header-icon relative" href="<?= e(url('cart')) ?>" data-cart-link aria-label="<?= e(t('Cart, :n items', ['n' => $cartCount])) ?>">
                 <?= icon('bag') ?>
                 <span data-cart-count class="absolute top-0.5 end-0 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white" <?= $cartCount ? '' : 'hidden' ?>><?= $cartCount ?></span>
             </a>
+            <a class="header-icon" href="<?= e(url('account')) ?>" aria-label="<?= e(t('My orders')) ?>"><?= icon('user') ?></a>
+            <button type="button" class="header-icon -me-2.5" data-open="menu" aria-label="<?= e(t('Open menu')) ?>"><?= icon('menu', 'size-7') ?></button>
         </div>
     </div>
 </header>
@@ -78,7 +65,7 @@ $socials = array_filter([
     'tiktok' => ['TikTok', Setting::get('tiktok_url')],
 ], static fn ($social) => $social[1] !== '');
 ?>
-<dialog id="menu" class="m-0 h-dvh max-h-none w-80 max-w-[85vw] bg-sheet p-5 text-ink" aria-label="<?= e(t('Menu')) ?>">
+<dialog id="menu" class="my-0 ms-auto me-0 h-dvh max-h-none w-96 max-w-[88vw] bg-sheet p-6 text-ink" aria-label="<?= e(t('Menu')) ?>">
     <div class="mb-5 flex items-center justify-between">
         <img src="<?= e(asset('brand/logo.svg')) ?>" alt="Stepsy" width="134" height="101" class="h-14 w-auto">
         <button type="button" class="-me-2 grid size-11 place-items-center" data-close aria-label="<?= e(t('Close menu')) ?>"><?= icon('close') ?></button>
@@ -88,10 +75,9 @@ $socials = array_filter([
         <?php foreach ($nav as $item): ?>
             <a class="border-b border-line py-3.5" href="<?= e(url('shop', ['category' => $item['slug']])) ?>"><?= e($item['name']) ?></a>
         <?php endforeach; ?>
-        <a class="border-b border-line py-3.5" href="<?= e(url('journal')) ?>"><?= e(t('Journal')) ?></a>
-        <a class="py-3.5" href="<?= e(url('contact')) ?>"><?= e(t('Contact')) ?></a>
     </nav>
-    <?php $languages = static function (string $class): void { ?><nav class="<?= $class ?>" aria-label="<?= e(t('Language')) ?>"><?php foreach (Lang::LOCALES as $locale => $name): ?><a class="py-2 <?= $locale === Lang::locale() ? 'text-link' : 'text-soft hover:text-ink' ?>" href="<?= e(base_path() . Lang::pathIn($locale)) ?>" hreflang="<?= $locale ?>" lang="<?= $locale ?>" <?= $locale === Lang::locale() ? 'aria-current="true"' : '' ?>><?= $name ?></a><?php endforeach; ?></nav><?php }; $languages('mt-6 flex gap-5 font-medium'); ?>
+    <p class="mt-6 flex flex-wrap gap-x-6 font-medium text-soft"><?php foreach (['account' => t('My orders'), 'journal' => t('Journal'), 'contact' => t('Contact')] as $path => $label): ?><a class="py-2 hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a><?php endforeach; ?></p>
+    <?php $languages = static function (string $class): void { ?><nav class="<?= $class ?>" aria-label="<?= e(t('Language')) ?>"><?php foreach (Lang::LOCALES as $locale => $name): ?><a class="py-2 <?= $locale === Lang::locale() ? 'text-link' : 'text-soft hover:text-ink' ?>" href="<?= e(base_path() . Lang::pathIn($locale)) ?>" hreflang="<?= $locale ?>" lang="<?= $locale ?>" <?= $locale === Lang::locale() ? 'aria-current="true"' : '' ?>><?= $name ?></a><?php endforeach; ?></nav><?php }; $languages('mt-3 flex gap-5 font-medium'); ?>
     <?php if ($socials): ?><div class="mt-6 flex gap-3"><?php foreach ($socials as $name => [$label, $link]): ?>
         <a class="grid size-12 place-items-center rounded-full border border-line hover:border-link hover:text-link" href="<?= e(safe_link($link)) ?>" target="_blank" rel="noopener" aria-label="<?= $label ?>"><?= icon($name) ?></a>
     <?php endforeach; ?></div><?php endif; ?>
@@ -118,7 +104,7 @@ $socials = array_filter([
             <ul><?php foreach ([['slug' => '', 'name' => t('Shop all')], ...$nav] as $item): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul>
         </nav>
         <nav aria-labelledby="footer-help"><h2 id="footer-help" class="mb-3 font-display text-xl"><?= e(t('Help')) ?></h2>
-            <ul><?php foreach (['contact' => t('Contact'), 'journal' => t('Journal'), 'cart' => t('Your cart')] as $path => $label): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ul>
+            <ul><?php foreach (['contact' => t('Contact'), 'account' => t('My orders'), 'journal' => t('Journal'), 'cart' => t('Your cart')] as $path => $label): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ul>
         </nav>
         <div class="sm:col-span-2 lg:col-span-1">
             <?php if ($socials): ?>

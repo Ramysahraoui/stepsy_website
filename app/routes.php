@@ -8,6 +8,7 @@ use App\Controllers\Admin\OrderController;
 use App\Controllers\Admin\PostController;
 use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\SettingsController;
+use App\Controllers\AccountController;
 use App\Controllers\AdminController;
 use App\Controllers\CartController;
 use App\Controllers\CheckoutController;
@@ -30,6 +31,8 @@ return static function (Router $r): void {
     $r->get('/checkout', [CheckoutController::class, 'index']);
     $r->post('/checkout', [CheckoutController::class, 'store']);
     $r->get('/order/{token}', [CheckoutController::class, 'confirmation']);
+    $r->get('/account', [AccountController::class, 'index']);
+    $r->post('/account', [AccountController::class, 'find']);
     $r->get('/contact', [ContactController::class, 'index']);
     $r->post('/contact', [ContactController::class, 'store']);
     $r->get('/journal', [JournalController::class, 'index']);

@@ -210,4 +210,13 @@ return [
     'October' => 'أكتوبر',
     'November' => 'نوفمبر',
     'December' => 'ديسمبر',
+    'My orders' => 'طلباتي',
+    'the order number' => 'رقم الطلب',
+    'Too many tries. Wait an hour, or contact us.' => 'محاولات كثيرة. انتظري ساعة أو تواصلي معنا.',
+    'No order has this number and this phone. Check both, or contact us.' => 'لا يوجد طلب بهذا الرقم وهذا الهاتف. تحققي منهما أو تواصلي معنا.',
+    'Enter your order number and the phone number you ordered with to see where it is.' => 'أدخلي رقم الطلب ورقم الهاتف الذي طلبتِ به لمعرفة أين وصل طلبك.',
+    'See your latest order, :number' => 'عرض آخر طلب لك، :number',
+    'Order number' => 'رقم الطلب',
+    'Find my order' => 'ابحثي عن طلبي',
+    'The Stepsy shop front' => 'واجهة محل ستيبسي',
 ];

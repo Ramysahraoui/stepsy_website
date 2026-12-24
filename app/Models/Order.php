@@ -16,6 +16,11 @@ final class Order extends Model
         return Database::first('SELECT * FROM orders WHERE public_token = ?', [$token]);
     }
 
+    public static function findForCustomer(int $id, string $phone): ?array
+    {
+        return Database::first('SELECT * FROM orders WHERE id = ? AND phone = ?', [$id, $phone]);
+    }
+
     /** Create the order row and give it a readable number such as SP-00042. */
     public static function place(array $data): array
     {
