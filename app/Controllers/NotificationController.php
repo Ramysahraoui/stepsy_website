@@ -33,7 +33,7 @@ final class NotificationController extends Controller
 
     public function read(int $id): void
     {
-        $notification = $this->findOr404(Notification::find($id));
+        $notification = $this->findOr404(Notification::findVisible($id));
         Notification::markRead($id);
         if ($this->isFetch()) {
             Session::reflash();

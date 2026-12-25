@@ -29,6 +29,12 @@ final class Mailer
         ));
     }
 
+    /** A sign-in worth knowing about. */
+    public static function security(string $title, string $address): void
+    {
+        self::afterResponse(static fn () => self::send($title, View::partial('emails/security', ['title' => $title, 'address' => $address])));
+    }
+
     /** Send once the customer already has their page, so a slow mail server costs them nothing. */
     private static function afterResponse(callable $send): void
     {

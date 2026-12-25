@@ -54,7 +54,8 @@ final class AccountController extends Controller
         $ip = RateLimiter::ip();
         // Per phone and address together, so a stranger cannot lock a customer out.
         $pair = "$phone|$ip";
-        if (RateLimiter::tooMany('customer_login', $pair, 5, 15) || RateLimiter::tooMany('customer_login', $ip, 40, 15)) {
+        // The last limit is per account: it stops someone trying from many addresses at once.
+        if (!RateLimiter::attempt('customer_login', $ip, 40, 15) || !RateLimiter::attempt('customer_login', $pair, 5, 15) || !RateLimiter::attempt('customer_login', $phone, 20, 15)) {
             $v->fail('phone', t('Too many attempts. Wait 15 minutes and try again.'));
             $this->backWithErrors($back, $v);
         }
@@ -62,12 +63,12 @@ final class AccountController extends Controller
         // Always verify something, so response time does not reveal which numbers have an account.
         $valid = password_verify($password, $customer['password_hash'] ?? '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
         if (!$customer || !$valid) {
-            RateLimiter::hit('customer_login', $pair);
-            RateLimiter::hit('customer_login', $ip);
             $v->fail('phone', t('Phone number or password is wrong.'));
             $this->backWithErrors($back, $v);
         }
         RateLimiter::clear('customer_login', $pair);
+        RateLimiter::forgive('customer_login', $ip);
+        RateLimiter::forgive('customer_login', $phone);
         $data = ['last_login_at' => date('Y-m-d H:i:s')];
         if (password_needs_rehash($customer['password_hash'], PASSWORD_DEFAULT)) {
             $data['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
@@ -132,11 +133,12 @@ final class AccountController extends Controller
         $v = new Validator($_POST);
         $data = ['name' => $v->text('name', t('your full name'), 120, true, 3), 'phone' => $v->phone('phone')];
 
-        if (RateLimiter::tooMany('customer_password', (string) $id, 5, 15)) {
+        if (!RateLimiter::attempt('customer_password', (string) $id, 5, 15)) {
             $v->fail('current_password', t('Too many attempts. Wait 15 minutes and try again.'));
         } elseif (!password_verify($this->password('current_password'), $customer['password_hash'])) {
-            RateLimiter::hit('customer_password', (string) $id);
             $v->fail('current_password', t('That is not your current password.'));
+        } else {
+            RateLimiter::clear('customer_password', (string) $id);
         }
         if ($this->password('password') !== '' || $customer['must_change_password']) {
             $new = $this->newPassword($v);

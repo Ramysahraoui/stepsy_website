@@ -7,12 +7,7 @@ use App\Models\Setting;
     <?php if (!empty($hero['image'])): ?>
         <img src="<?= e(image_url($hero['image'])) ?>" alt="" class="absolute inset-0 size-full object-cover object-top" fetchpriority="high">
     <?php else: ?>
-        <?php /* The letters strike on one by one: each <i> shows one letter of the same picture. */ ?>
-        <div class="sign" style="--lit:url('<?= e(asset('brand/sign-lit.webp')) ?>')">
-            <img src="<?= e(asset('brand/sign-glow.webp')) ?>" alt="" width="900" height="533" class="sign-glow" fetchpriority="high">
-            <img src="<?= e(asset('brand/sign-lit.webp')) ?>" alt="<?= e(t('The pink and blue Stepsy sign, lit up in the dark')) ?>" width="2400" height="618" class="sign-letters" fetchpriority="high" data-sign>
-            <?php foreach ([[-5, 26.5, 150], [26.5, 38.9, 700], [38.9, 51.4, 420], [51.4, 64.8, 950], [64.8, 76.6, 1150], [76.6, 105, 800]] as [$from, $to, $delay]): ?><i style="--from:<?= $from ?>%;--to:<?= $to ?>%;animation-delay:<?= $delay ?>ms"></i><?php endforeach; ?>
-        </div>
+        <?= View::partial('partials/sign') ?>
     <?php endif; ?>
     <?php if (empty($hero['image'])): ?><canvas class="hero-drops" aria-hidden="true"></canvas><?php endif; ?>
     <h1 class="hero-title font-display"><?php foreach (headline($hero['title'] ?? t('Pyjamas for women')) as $i => $line): ?><?= $i ? ' ' : '' ?><span class="hero-line"><span style="animation-delay:<?= 1300 + $i * 260 ?>ms"><?= e($line) ?></span></span><?php endforeach; ?></h1>

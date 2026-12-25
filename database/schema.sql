@@ -10,10 +10,27 @@ CREATE TABLE users (
     name VARCHAR(100) NOT NULL,
     email VARCHAR(190) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    role ENUM('admin') NOT NULL DEFAULT 'admin',
+    role ENUM('admin','staff') NOT NULL DEFAULT 'admin', -- admin is the owner
+    areas VARCHAR(100) NOT NULL DEFAULT '', -- what a member of staff can open
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
     must_change_password TINYINT(1) NOT NULL DEFAULT 0,
     last_login_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Who did what in the dashboard. The name is copied, so it survives a deleted account.
+CREATE TABLE admin_log (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NULL,
+    user_name VARCHAR(100) NOT NULL,
+    action VARCHAR(80) NOT NULL,
+    detail VARCHAR(190) NOT NULL DEFAULT '',
+    link VARCHAR(190) NOT NULL DEFAULT '',
+    ip VARCHAR(45) NOT NULL DEFAULT '',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_admin_log_user (user_id, id),
+    INDEX idx_admin_log_created (created_at),
+    CONSTRAINT fk_admin_log_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE rate_limits (
@@ -234,7 +251,7 @@ CREATE TABLE order_status_history (
 
 CREATE TABLE notifications (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    type ENUM('order','low_stock','message') NOT NULL,
+    type ENUM('order','low_stock','message','security') NOT NULL,
     title VARCHAR(150) NOT NULL,
     body VARCHAR(255) NOT NULL DEFAULT '',
     link VARCHAR(255) NOT NULL DEFAULT '/admin',

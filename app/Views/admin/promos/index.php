@@ -1,5 +1,5 @@
 <?php /** @var array $rows */ ?>
-<div class="mb-5 flex items-center justify-between gap-3"><h1 class="text-2xl font-bold"><?= e(t('Promo codes')) ?></h1><a class="btn-main" href="<?= e(url('/admin/promos/new')) ?>"><?= e(t('New promo code')) ?></a></div>
+<div class="mb-5 flex items-center justify-between gap-3"><h1><?= e(t('Promo codes')) ?></h1><a class="btn-main" href="<?= e(url('/admin/promos/new')) ?>"><?= e(t('New promo code')) ?></a></div>
 <div class="panel"><?php if ($rows): ?><div class="relative overflow-x-auto"><table class="table"><thead><tr><th><?= e(t('Code')) ?></th><th><?= e(t('Gives')) ?></th><th><?= e(t('Used')) ?></th><th><?= e(t('Discounts given')) ?></th><th><?= e(t('Status')) ?></th><th><span class="sr-only"><?= e(t('Actions')) ?></span></th></tr></thead><tbody>
 <?php foreach ($rows as $row):
     $state = match (true) {

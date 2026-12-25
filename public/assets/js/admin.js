@@ -48,7 +48,7 @@
       return res.json();
     };
     const toast = (item) => {
-      const a = el('a', 'block rounded-2xl bg-ink px-5 py-4 text-white shadow-xl');
+      const a = el('a', 'office-toast');
       a.href = item.url;
       a.append(el('strong', 'block', item.title), el('span', '', item.body));
       $('[data-toast]').replaceChildren(a);
@@ -248,7 +248,7 @@
   $$('[data-preview]').forEach((input) => input.addEventListener('change', () => {
     const list = $('[data-preview-list]', input.closest('section, form'));
     list.replaceChildren(...[...input.files].map((file) => {
-      const img = el('img', 'h-28 rounded-lg object-cover');
+      const img = el('img', 'h-28 rounded-sm object-cover');
       img.src = URL.createObjectURL(file);
       img.alt = file.name;
       img.onload = () => URL.revokeObjectURL(img.src);

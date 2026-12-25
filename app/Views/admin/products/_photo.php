@@ -1,8 +1,8 @@
 <?php /** One photo in the product form. @var array $image @var list<string> $colors @var string $n field name */ ?>
 <li class="photo relative space-y-2" data-photo>
     <div class="relative">
-        <img src="<?= e($image['src']) ?>" alt="" class="aspect-4/5 w-full rounded-lg bg-blush object-cover" draggable="false">
-        <span class="absolute top-2 start-2 rounded-md bg-ink px-2 py-0.5 text-sm font-semibold text-white" data-cover hidden><?= e(t('Cover')) ?></span>
+        <img src="<?= e($image['src']) ?>" alt="" class="aspect-4/5 w-full rounded-sm bg-tile object-cover" draggable="false">
+        <span class="absolute top-2 start-2 rounded-md bg-ink px-2 py-0.5 text-sm font-semibold text-black" data-cover hidden><?= e(t('Cover')) ?></span>
         <button type="button" class="photo-grip" data-grip data-js-only hidden aria-label="<?= e(t('Move this photo: drag it, or use the arrow keys')) ?>"><?= icon('move', 'size-5') ?></button>
     </div>
     <label class="flex items-center gap-2 text-sm" data-no-js><?= e(t('Position')) ?> <input class="input min-h-10 px-2 py-1" type="number" min="0" name="<?= $n ?>[sort_order]" value="<?= (int) $image['sort_order'] ?>"></label>

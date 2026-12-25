@@ -8,10 +8,13 @@ use App\Core\Controller;
 use App\Core\RateLimiter;
 use App\Core\Session;
 use App\Core\Validator;
+use App\Models\ActivityLog;
 use App\Models\ContactMessage;
+use App\Models\Notification;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Mailer;
 
 final class AdminController extends Controller
 {
@@ -31,33 +34,61 @@ final class AdminController extends Controller
         $email = $this->input('email');
         $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
         $ip = RateLimiter::ip();
-        // Per email and address together, so a stranger cannot lock the owner out.
-        $pair = "$email|$ip";
         $v = new Validator($_POST);
+        $user = $email === '' ? null : User::findByEmail($email);
+        // Count per account, not per spelling: MySQL finds the same person under "ADMIN" and "àdmin".
+        $who = $user ? 'user-' . $user['id'] : $email;
+        $pair = "$who|$ip";
 
-        if (RateLimiter::tooMany('login', $pair, 5, 15) || RateLimiter::tooMany('login', $ip, 20, 15)) {
+        $allowed = RateLimiter::attempt('login', $ip, 20, 15) && RateLimiter::attempt('login', $pair, 5, 15);
+        // Someone trying from many addresses at once. A device that already signed in is not held up by it.
+        if ($allowed && !($user && Auth::knowsDevice($user))) {
+            $allowed = RateLimiter::attempt('login_account', $who, 10, 15);
+            if (!$allowed && $user) {
+                $this->warnOwner($user);
+            }
+        }
+        if (!$allowed) {
             $v->fail('email', t('Too many attempts. Wait 15 minutes and try again.'));
             $this->backWithErrors('/admin/login', $v);
         }
-        $user = User::findByEmail($email);
         // Always verify something, so response time does not reveal which emails exist.
         $valid = password_verify($password, $user['password_hash'] ?? '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
-        if (!$user || !$valid) {
-            RateLimiter::hit('login', $pair);
-            RateLimiter::hit('login', $ip);
+        if (!$user || !$valid || !Auth::allowed($user)) {
             $v->fail('email', t('Email or password is wrong.'));
             $this->backWithErrors('/admin/login', $v);
         }
+        RateLimiter::clear('login', $pair);
+        RateLimiter::forgive('login', $ip);
+        $newDevice = !Auth::knowsDevice($user);
+        if ($newDevice) {
+            RateLimiter::forgive('login_account', $who);
+        }
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
             User::update((int) $user['id'], ['password_hash' => password_hash($password, PASSWORD_DEFAULT)]);
-            $user = User::find((int) $user['id']);
         }
-        RateLimiter::clear('login', $pair);
         User::update((int) $user['id'], ['last_login_at' => date('Y-m-d H:i:s')]);
+        ActivityLog::add($user, $newDevice ? 'Signed in on a new device' : 'Signed in');
+        if ($newDevice && $user['last_login_at'] && User::staffInstalled()) {
+            $title = t('New device: :name', ['name' => $user['name']]);
+            Notification::push('security', $title, t('Signed in from :address. If nobody recognises it, change the password.', ['address' => RateLimiter::address()]), '/admin/log');
+            Mailer::security($title, RateLimiter::address());
+        }
         $intended = Session::get('intended', '/admin');
         Session::forget('intended');
-        Auth::login($user);
+        Auth::login(User::find((int) $user['id']));
         self::redirect($intended);
+    }
+
+    /** One alert an hour while someone is guessing a password. */
+    private function warnOwner(array $user): void
+    {
+        if (User::staffInstalled() && RateLimiter::attempt('login_alert', (string) $user['id'], 1, 60)) {
+            $title = t('Someone is trying passwords for :name', ['name' => $user['name']]);
+            Notification::push('security', $title, t('Sign-in is held for this account on unknown devices. Nobody got in.'), '/admin/log');
+            ActivityLog::add(null, 'Too many wrong passwords', $user['name']);
+            Mailer::security($title, RateLimiter::address());
+        }
     }
 
     public function logout(): void
@@ -71,11 +102,13 @@ final class AdminController extends Controller
     {
         $this->view('admin/dashboard', [
             'title' => t('Dashboard'),
-            'summary' => Order::summary(),
-            'counts' => Order::countsByStatus(),
-            'orders' => Order::adminList('', '', 1, 6)['items'],
-            'lowStock' => Product::lowStock(6),
-            'unreadMessages' => ContactMessage::unreadCount(),
+            'user' => Auth::user(),
+            // Nothing is even read for someone who may not see it.
+            'summary' => Auth::can('orders') || Auth::can('sales') ? Order::summary() : null,
+            'counts' => Auth::can('orders') ? Order::countsByStatus() : null,
+            'orders' => Auth::can('orders') ? Order::adminList('', '', 1, 6)['items'] : [],
+            'lowStock' => Auth::can('products') ? Product::lowStock(6) : [],
+            'unreadMessages' => Auth::can('orders') ? ContactMessage::unreadCount() : 0,
         ]);
     }
 
@@ -91,15 +124,9 @@ final class AdminController extends Controller
         $v = new Validator($_POST);
         $name = $v->text('name', t('your name'), 100);
         $email = $v->email('email', true);
-        $current = is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '';
         $new = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
-        if (RateLimiter::tooMany('password', (string) $id, 5, 15)) {
-            $v->fail('current_password', t('Too many attempts. Wait 15 minutes and try again.'));
-        } elseif (!password_verify($current, $user['password_hash'])) {
-            RateLimiter::hit('password', (string) $id);
-            $v->fail('current_password', t('That is not your current password.'));
-        }
+        Auth::confirmPassword($v);
         $owner = User::findByEmail($email);
         if ($owner && (int) $owner['id'] !== $id) {
             $v->fail('email', t('Another account uses this email.'));
@@ -108,10 +135,8 @@ final class AdminController extends Controller
             $v->fail('password', t('Choose a new password.'));
         }
         if ($new !== '') {
-            if (mb_strlen($new) < 10) {
-                $v->fail('password', t('Use at least 10 characters.'));
-            } elseif (strlen($new) > 72) {
-                $v->fail('password', t('Use a shorter password (72 characters at most).'));
+            if ($problem = User::passwordProblem($new, $name, $email)) {
+                $v->fail('password', $problem);
             } elseif (password_verify($new, $user['password_hash'])) {
                 $v->fail('password', t('Choose a password you are not using now.'));
             }

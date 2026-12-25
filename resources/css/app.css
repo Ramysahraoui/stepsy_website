@@ -14,7 +14,7 @@
 @font-face { font-family: "Plex Arabic"; src: url("../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2"); font-weight: 600 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
 
 /* BRAND: taken from the logo (#e61f62 on black). Change these, then `npm run build`.
-   @theme is the light dashboard; .night below is the storefront. */
+   @theme is paper (the delivery slips); .night below is the shop and its back office. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -29,6 +29,7 @@
   --color-lamp: #f9c3d3;
   --color-sky: #f6e4ea;
   --color-rose: #f9c3d3;
+  --color-glow: #fbe3b8;        /* a lamp left on: something to look at soon */
   --color-berry: #dc1b5b;       /* actions: logo pink, a touch deeper so white text is readable */
   --color-berry-dark: #b80f47;
   --color-link: #c01450;        /* pink text */
@@ -52,6 +53,7 @@
     --color-blush: #141011;
     --color-tile: #e9e1d8;
     --color-sky: #211a1b;
+    --color-glow: #4a3413;
     --color-link: #f3b3c7;        /* a breath of pink, for hovering */
     --color-leaf: #9be3ba;
     --color-leaf-soft: #0e2a1b;
@@ -104,16 +106,16 @@
   input:checked + .swatch { box-shadow: 0 0 0 3px var(--color-sheet), 0 0 0 5px var(--color-link); }
 
   /* Admin */
-  .panel { @apply rounded-2xl border border-line bg-white p-4 sm:p-6; }
+  .panel { @apply border border-line bg-panel p-5 sm:p-7; }
   .panel-title { @apply text-lg font-bold; }
   .table { @apply w-full text-left; }
   .table th { @apply border-b border-line px-3 py-2.5 text-sm font-semibold whitespace-nowrap text-soft; }
   .table td { @apply border-b border-line px-3 py-3 align-middle; }
   .table tr:last-child td { @apply border-b-0; }
-  .btn-sm { @apply inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-ink/20 bg-white px-3.5 text-sm font-semibold hover:border-ink; }
+  .btn-sm { @apply inline-flex min-h-10 items-center justify-center gap-1.5 rounded-sm border border-ink/25 bg-transparent px-3.5 text-sm font-semibold hover:border-ink; }
   .btn-danger { @apply border-alarm/40 text-alarm hover:border-alarm; }
-  .btn-main { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-berry px-5 font-semibold text-white hover:bg-berry-dark; }
-  .tag { @apply inline-block rounded-md px-2 py-0.5 text-sm font-semibold whitespace-nowrap; }
+  .btn-main { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-berry px-5 font-semibold text-white hover:bg-berry-dark; }
+  .tag { @apply inline-block rounded-sm px-2 py-0.5 text-sm font-semibold whitespace-nowrap; }
 }
 
 /* Header: black, or clear while it sits on the hero. */
@@ -233,10 +235,46 @@ html:has(.bag[open], .zoom[open]) { overflow: hidden; }
 ::view-transition-group(piece) { animation-duration: .8s; animation-timing-function: cubic-bezier(.22,.8,.2,1); }
 ::view-transition-old(piece), ::view-transition-new(piece) { width: 100%; height: 100%; object-fit: cover; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
-:root:not(:has(.night))::view-transition-group(*), :root:not(:has(.night))::view-transition-old(*), :root:not(:has(.night))::view-transition-new(*) { animation: none; } /* the dashboard stays instant */
+:root:has(.office)::view-transition-group(*), :root:has(.office)::view-transition-old(*), :root:has(.office)::view-transition-new(*) { animation: none; } /* the dashboard stays instant */
+
+/* BACK OFFICE: the same house, behind the window. Black, ivory, the sign's letters; pink only where you stand and what waits for you. */
+.office h1 { font: 400 clamp(2.1rem, 4.2vw, 3.1rem) / 1.08 var(--font-display); font-variation-settings: "opsz" 26; letter-spacing: -.015em; }
+.office .panel-title { font: 400 1.5rem / 1.2 var(--font-display); font-variation-settings: "opsz" 20; }
+.office .btn-main { background: var(--color-ink); color: #120b0d; font-weight: 500; }
+.office .btn-main:hover { background: #fff; }
+.office .chip.chip-on { border-color: var(--color-ink); background: var(--color-ink); color: #120b0d; }
+.office .table tbody tr { transition: background-color .3s; }
+.office .check input { accent-color: var(--color-berry); }
+.office .input { background: #000; }
+.office .link { font-weight: 400; }
+.office-group + .office-group { margin-top: 1.5rem; }
+.office-group > p { margin-bottom: .15rem; color: var(--color-soft); font: 400 1rem / 1.5 var(--font-display); font-variation-settings: "opsz" 11; }
+.office-group a { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 2.5rem; color: rgb(247 241 236 / .8); transition: color .3s, translate .5s var(--silk); }
+.office-group a:hover { color: #fff; translate: .25rem 0; }
+.office-group a[aria-current] { color: #fff; font-weight: 500; }
+.office-group a[aria-current]::before { content: ""; position: absolute; inset: .55rem auto .55rem -1.5rem; width: 3px; border-radius: 0 3px 3px 0; background: #ff8db4; box-shadow: 0 0 4px #ff5c93, 0 0 14px 2px var(--color-berry); animation: ignite .6s both; } /* a small neon tube */
+.office-count { min-width: 1.5rem; padding: 0 .4rem; border-radius: 1rem; background: var(--color-berry); color: #fff; font-size: .8rem; font-weight: 600; text-align: center; }
+.office-menu[open] { animation: menu-in .5s var(--silk); }
+.office-menu::backdrop { background: rgb(0 0 0 / .72); }
+@keyframes menu-in { from { transform: translateX(-100%); } }
+.office-hello { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-bottom: 2.25rem; }
+.office-sign { width: min(22rem, 38%); height: auto; }
+@media (max-width: 47.99rem) { .office-sign { display: none; } }
+.office-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 45%), 1fr)); border-block: 1px solid var(--color-line); }
+.office-figures > div { padding: 1.4rem 1.25rem 1.5rem 0; }
+.office-figures dt { color: var(--color-soft); }
+.office-figures dd { margin-top: .35rem; font: 400 clamp(2rem, 3.6vw, 2.9rem) / 1 var(--font-display); font-variation-settings: "opsz" 26; white-space: nowrap; }
+.office-figures > div:hover dt, .office-figures > div:hover dd { color: var(--color-link); }
+.office-toast { display: block; padding: 1rem 1.25rem; background: var(--color-ink); color: #120b0d; box-shadow: 0 0 2.5rem rgb(220 27 91 / .5); animation: strike .6s; }
+
+/* The staff door: total darkness, the sign lights up, then the form. */
+.gate-room { display: grid; align-content: center; justify-items: center; min-height: 100dvh; padding: 1.5rem 1rem 2.5rem; overflow: hidden; }
+.gate .sign { width: min(100vw, 40rem); margin: 0; padding: 0; }
+.gate-form h1 { font-size: 2.4rem; white-space: nowrap; }
+.gate-form { position: relative; z-index: 1; width: min(24rem, 100%); margin-top: 3.5rem; animation: strike 1.2s .9s both; }
 
 /* Dashboard: photos you can reorder */
-.photo-grip { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .6rem; background: #fff; color: var(--color-ink); box-shadow: 0 1px 4px rgb(0 0 0 / .25); cursor: grab; touch-action: none; }
+.photo-grip { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 2px; background: #000; color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .25); cursor: grab; touch-action: none; }
 .photo.is-moving { opacity: .55; }
 .photo.is-moving img { outline: 3px solid var(--color-berry); outline-offset: 2px; }
 .photo:has([name$="[delete]"]:checked) img { opacity: .3; }

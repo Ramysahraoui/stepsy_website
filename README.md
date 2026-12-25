@@ -86,6 +86,12 @@ Customers can create an account with a phone number and a password to see all th
 
 If you installed the shop before it had accounts, back up the database and import `database/upgrade-accounts.sql` once, **before** deploying the new files.
 
+## Staff
+
+**Personnel** in the dashboard adds people who work in the shop. Each has their own email and temporary password, and only opens the areas ticked for them: orders and customers, products and stock, shop window, sales and promo codes. Settings, staff and the activity log stay with the owner, and changing someone's access asks for the owner's password. **Journal d'activité** keeps every sign-in and change for one year.
+
+If you installed the shop before it had staff, import `database/upgrade-staff.sql` once. Until then the dashboard works as before, for the owner only.
+
 ## Service
 
 **Settings > Service** in the dashboard holds the WhatsApp number, the gift wrapping price, the discreet parcel, the exchange rules and the size guide. Each one stays out of the shop until it is filled in.
@@ -186,4 +192,8 @@ database/          schema.sql, seed.sql, upgrade-*.sql
 
 ## Security
 
-Prepared statements throughout, escaped output, a CSRF check on every POST in the router, hashed passwords, a new session ID at sign-in, two-hour idle sign-out, limits on login attempts, sign-ups, order look-ups, orders and messages, and a strict Content-Security-Policy. Uploads are checked by real content type and size, then re-encoded to WebP under a random name, which also removes GPS data from photos.
+Prepared statements throughout, escaped output, a CSRF check on every POST in the router, hashed passwords, a new session ID at sign-in, and a strict Content-Security-Policy that blocks inline scripts.
+
+**The dashboard.** Every route under `/admin` names the area it belongs to in `app/routes.php`, and the router checks it before the controller runs. Sessions end after two idle hours, twelve hours in all, or as soon as the account is paused, removed or given a new password. Wrong passwords are counted before they are checked: 5 per account and address, 20 per address (a whole IPv6 /64 counts as one) and 10 per account from unknown devices, every 15 minutes. A sign-in on a new device and a guessing attempt both alert the owner. Weak passwords are refused.
+
+**The shop.** Sign-ins, sign-ups, order look-ups, orders, promo codes and messages are limited too. Uploads are checked by real content type and size, then re-encoded to WebP under a random name, which also removes GPS data from photos.

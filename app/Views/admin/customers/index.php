@@ -1,5 +1,5 @@
 <?php use App\Core\View; /** @var array $results @var string $q */ ?>
-<h1 class="text-2xl font-bold"><?= e(t('Customers')) ?></h1>
+<h1><?= e(t('Customers')) ?></h1>
 <p class="mt-1 mb-5 max-w-2xl text-soft"><?= e(t('Every woman who ordered, with or without an account. Open one to see her orders and write a private note.')) ?></p>
 <form method="get" action="<?= e(url('/admin/customers')) ?>" class="mb-5 flex max-w-md gap-2" role="search"><input class="input" type="search" name="q" value="<?= e($q) ?>" maxlength="80" placeholder="<?= e(t('Name or phone')) ?>" aria-label="<?= e(t('Name or phone')) ?>"><button class="btn-main shrink-0"><?= e(t('Search')) ?></button></form>
 <div class="panel"><?php if ($results['items']): ?><div class="relative overflow-x-auto"><table class="table"><thead><tr><th><?= e(t('Name')) ?></th><th><?= e(t('Phone')) ?></th><th><?= e(t('Orders')) ?></th><th><?= e(t('Paid in total')) ?></th><th><?= e(t('Last seen')) ?></th></tr></thead><tbody>

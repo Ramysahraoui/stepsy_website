@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Core\Auth;
 use App\Core\Database;
 use App\Core\Model;
 
@@ -33,21 +34,37 @@ final class Notification extends Model
         self::push('low_stock', $title, $body, "/admin/products/$productId");
     }
 
+    /** Each member of staff only gets the news of the areas they can open. Fixed text, nothing from the visitor. */
+    private static function visible(): string
+    {
+        if (Auth::isOwner()) {
+            return '1 = 1';
+        }
+        $types = [...(Auth::can('orders') ? ["'order'", "'message'"] : []), ...(Auth::can('products') ? ["'low_stock'"] : [])];
+        return $types ? 'type IN (' . implode(',', $types) . ')' : '1 = 0';
+    }
+
+    /** One of the notifications this person can see. */
+    public static function findVisible(int $id): ?array
+    {
+        return Database::first('SELECT * FROM notifications WHERE id = ? AND ' . self::visible(), [$id]);
+    }
+
     public static function unreadCount(): int
     {
-        return (int) Database::value('SELECT COUNT(*) FROM notifications WHERE is_read = 0');
+        return (int) Database::value('SELECT COUNT(*) FROM notifications WHERE is_read = 0 AND ' . self::visible());
     }
 
     public static function latest(int $limit = 8, int $offset = 0): array
     {
-        return Database::all('SELECT * FROM notifications ORDER BY id DESC LIMIT ? OFFSET ?', [$limit, $offset]);
+        return Database::all('SELECT * FROM notifications WHERE ' . self::visible() . ' ORDER BY id DESC LIMIT ? OFFSET ?', [$limit, $offset]);
     }
 
     public static function markRead(?int $id = null): void
     {
         $id === null
-            ? Database::run('UPDATE notifications SET is_read = 1 WHERE is_read = 0')
-            : Database::run('UPDATE notifications SET is_read = 1 WHERE id = ?', [$id]);
+            ? Database::run('UPDATE notifications SET is_read = 1 WHERE is_read = 0 AND ' . self::visible())
+            : Database::run('UPDATE notifications SET is_read = 1 WHERE id = ? AND ' . self::visible(), [$id]);
     }
 
     /** Opening the order or message itself also clears its alert. */

@@ -14,6 +14,9 @@ final class App
             if ($base !== '' && str_starts_with($path . '/', $base . '/')) {
                 $path = substr($path, strlen($base));
             }
+            if (preg_match('#^/admin(/|$)#', $path)) {
+                header('X-Robots-Tag: noindex, nofollow');
+            }
             $path = Lang::boot($path);
             Session::start();
             $router = new Router();
@@ -33,6 +36,8 @@ final class App
         header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: DENY');
+        header('Cross-Origin-Opener-Policy: same-origin');
+        header('Cross-Origin-Resource-Policy: same-origin');
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
         if (str_starts_with((string) Env::get('APP_URL', ''), 'https://')) {

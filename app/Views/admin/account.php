@@ -1,4 +1,4 @@
-<h1 class="mb-6 text-2xl font-bold"><?= e(t('Account')) ?></h1>
+<h1 class="mb-6"><?= e(t('Account')) ?></h1>
 <form method="post" action="<?= e(url('/admin/account')) ?>" class="panel max-w-xl space-y-5"><?= csrf_field() ?>
     <?= field('name', t('Name'), $user['name'], ['required' => true, 'maxlength' => 100]) ?>
     <?= field('email', t('Email for signing in'), $user['email'], ['type' => 'email', 'required' => true, 'autocomplete' => 'username']) ?>

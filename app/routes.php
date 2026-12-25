@@ -12,6 +12,7 @@ use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\PromoController;
 use App\Controllers\Admin\SalesController;
 use App\Controllers\Admin\SettingsController;
+use App\Controllers\Admin\StaffController;
 use App\Controllers\Admin\WaitingController;
 use App\Controllers\AccountController;
 use App\Controllers\AdminController;
@@ -64,50 +65,29 @@ return static function (Router $r): void {
     $r->get('/admin/login', [AdminController::class, 'loginForm']);
     $r->post('/admin/login', [AdminController::class, 'login']);
 
-    // Everything below needs a signed-in admin
-    $r->admin(static function (Router $r): void {
+    // The dashboard. Each group names who can open it; the router checks it before anything runs.
+    $r->admin('any', static function (Router $r): void {
         $r->get('/admin', [AdminController::class, 'dashboard']);
         $r->post('/admin/logout', [AdminController::class, 'logout']);
         $r->get('/admin/account', [AdminController::class, 'account']);
         $r->post('/admin/account', [AdminController::class, 'updateAccount']);
 
+        $r->get('/admin/notifications', [NotificationController::class, 'index']);
+        $r->get('/admin/notifications/poll', [NotificationController::class, 'poll']);
+        $r->post('/admin/notifications/read-all', [NotificationController::class, 'readAll']);
+        $r->post('/admin/notifications/{id:int}/read', [NotificationController::class, 'read']);
+    });
+
+    $r->admin('orders', static function (Router $r): void {
         $r->get('/admin/orders', [OrderController::class, 'index']);
         $r->get('/admin/orders/slips', [OrderController::class, 'confirmedSlips']);
         $r->get('/admin/orders/{id:int}/slip', [OrderController::class, 'slip']);
         $r->get('/admin/orders/{id:int}', [OrderController::class, 'show']);
         $r->post('/admin/orders/{id:int}/status', [OrderController::class, 'updateStatus']);
 
-        $r->get('/admin/products', [ProductController::class, 'index']);
-        $r->get('/admin/products/new', [ProductController::class, 'create']);
-        $r->post('/admin/products', [ProductController::class, 'store']);
-        $r->get('/admin/products/{id:int}', [ProductController::class, 'edit']);
-        $r->post('/admin/products/{id:int}', [ProductController::class, 'update']);
-        $r->post('/admin/products/{id:int}/publish', [ProductController::class, 'togglePublish']);
-        $r->post('/admin/products/{id:int}/delete', [ProductController::class, 'destroy']);
-
-        foreach (['categories' => CategoryController::class, 'collections' => AdminCollectionController::class, 'banners' => BannerController::class, 'posts' => PostController::class] as $name => $class) {
-            $r->get("/admin/$name", [$class, 'index']);
-            $r->get("/admin/$name/new", [$class, 'create']);
-            $r->post("/admin/$name", [$class, 'store']);
-            $r->get("/admin/$name/{id:int}", [$class, 'edit']);
-            $r->post("/admin/$name/{id:int}", [$class, 'update']);
-            $r->post("/admin/$name/{id:int}/delete", [$class, 'destroy']);
-        }
-
         $r->get('/admin/customers', [CustomerController::class, 'index']);
         $r->get('/admin/customers/{phone}', [CustomerController::class, 'show']);
         $r->post('/admin/customers/{phone}/note', [CustomerController::class, 'saveNote']);
-        $r->post('/admin/customers/{id:int}/password', [CustomerController::class, 'resetPassword']);
-        $r->post('/admin/customers/{id:int}/delete', [CustomerController::class, 'destroy']);
-
-        $r->get('/admin/sales', [SalesController::class, 'index']);
-
-        $r->get('/admin/promos', [PromoController::class, 'index']);
-        $r->get('/admin/promos/new', [PromoController::class, 'create']);
-        $r->post('/admin/promos', [PromoController::class, 'store']);
-        $r->get('/admin/promos/{id:int}', [PromoController::class, 'edit']);
-        $r->post('/admin/promos/{id:int}', [PromoController::class, 'update']);
-        $r->post('/admin/promos/{id:int}/delete', [PromoController::class, 'destroy']);
 
         $r->get('/admin/waiting', [WaitingController::class, 'index']);
         $r->post('/admin/waiting/{id:int}/delete', [WaitingController::class, 'destroy']);
@@ -115,15 +95,62 @@ return static function (Router $r): void {
         $r->get('/admin/messages', [MessageController::class, 'index']);
         $r->get('/admin/messages/{id:int}', [MessageController::class, 'show']);
         $r->post('/admin/messages/{id:int}/delete', [MessageController::class, 'destroy']);
+    });
+
+    $r->admin('products', static function (Router $r): void {
+        foreach (['products' => ProductController::class, 'categories' => CategoryController::class] as $name => $class) {
+            $r->get("/admin/$name", [$class, 'index']);
+            $r->get("/admin/$name/new", [$class, 'create']);
+            $r->post("/admin/$name", [$class, 'store']);
+            $r->get("/admin/$name/{id:int}", [$class, 'edit']);
+            $r->post("/admin/$name/{id:int}", [$class, 'update']);
+            $r->post("/admin/$name/{id:int}/delete", [$class, 'destroy']);
+        }
+        $r->post('/admin/products/{id:int}/publish', [ProductController::class, 'togglePublish']);
+    });
+
+    $r->admin('content', static function (Router $r): void {
+        foreach (['collections' => AdminCollectionController::class, 'banners' => BannerController::class, 'posts' => PostController::class] as $name => $class) {
+            $r->get("/admin/$name", [$class, 'index']);
+            $r->get("/admin/$name/new", [$class, 'create']);
+            $r->post("/admin/$name", [$class, 'store']);
+            $r->get("/admin/$name/{id:int}", [$class, 'edit']);
+            $r->post("/admin/$name/{id:int}", [$class, 'update']);
+            $r->post("/admin/$name/{id:int}/delete", [$class, 'destroy']);
+        }
+    });
+
+    $r->admin('sales', static function (Router $r): void {
+        $r->get('/admin/sales', [SalesController::class, 'index']);
+
+        foreach (['promos' => PromoController::class] as $name => $class) {
+            $r->get("/admin/$name", [$class, 'index']);
+            $r->get("/admin/$name/new", [$class, 'create']);
+            $r->post("/admin/$name", [$class, 'store']);
+            $r->get("/admin/$name/{id:int}", [$class, 'edit']);
+            $r->post("/admin/$name/{id:int}", [$class, 'update']);
+            $r->post("/admin/$name/{id:int}/delete", [$class, 'destroy']);
+        }
+    });
+
+    $r->admin('owner', static function (Router $r): void {
+        foreach (['staff' => StaffController::class] as $name => $class) {
+            $r->get("/admin/$name", [$class, 'index']);
+            $r->get("/admin/$name/new", [$class, 'create']);
+            $r->post("/admin/$name", [$class, 'store']);
+            $r->get("/admin/$name/{id:int}", [$class, 'edit']);
+            $r->post("/admin/$name/{id:int}", [$class, 'update']);
+            $r->post("/admin/$name/{id:int}/delete", [$class, 'destroy']);
+        }
+        $r->post('/admin/staff/{id:int}/password', [StaffController::class, 'resetPassword']);
+        $r->get('/admin/log', [StaffController::class, 'log']);
+
+        $r->post('/admin/customers/{id:int}/password', [CustomerController::class, 'resetPassword']);
+        $r->post('/admin/customers/{id:int}/delete', [CustomerController::class, 'destroy']);
 
         $r->get('/admin/settings', [SettingsController::class, 'index']);
         $r->post('/admin/settings', [SettingsController::class, 'update']);
         $r->post('/admin/settings/services', [SettingsController::class, 'updateServices']);
         $r->post('/admin/settings/delivery', [SettingsController::class, 'updateDelivery']);
-
-        $r->get('/admin/notifications', [NotificationController::class, 'index']);
-        $r->get('/admin/notifications/poll', [NotificationController::class, 'poll']);
-        $r->post('/admin/notifications/read-all', [NotificationController::class, 'readAll']);
-        $r->post('/admin/notifications/{id:int}/read', [NotificationController::class, 'read']);
     });
 };

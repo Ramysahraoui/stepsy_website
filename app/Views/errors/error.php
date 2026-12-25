@@ -2,6 +2,7 @@
 /** Standalone on purpose: works even when the database is down. @var int $status @var string $detail */
 [$heading, $text] = match ($status) {
     404, 405 => [t('This page is not here'), t('It may have moved, or the pyjama is no longer sold.')],
+    403 => [t('This door is closed'), $detail],
     419 => [t('This page expired'), $detail],
     413, 422 => [t('That did not work'), $detail],
     default => [t('Something broke on our side'), t('Your cart is safe. Try again in a minute.')],
@@ -21,7 +22,7 @@
         <h1 class="mt-6 font-display text-4xl leading-tight  sm:text-5xl"><?= e($heading) ?></h1>
         <p class="mt-4 text-lg"><?= e($text) ?></p>
         <?php if ($status >= 500 && $detail): ?><pre class="mt-4 overflow-auto rounded-xl bg-panel p-4 text-sm"><?= e($detail) ?></pre><?php endif; ?>
-        <a class="btn mt-6" href="<?= e(url('shop')) ?>"><?= e(t('Shop pyjamas')) ?></a>
+        <?php if ($status === 403): ?><a class="btn mt-6" href="<?= e(url('/admin')) ?>"><?= e(t('Dashboard')) ?></a><?php else: ?><a class="btn mt-6" href="<?= e(url('shop')) ?>"><?= e(t('Shop pyjamas')) ?></a><?php endif; ?>
     </main>
 </body>
 </html>

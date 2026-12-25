@@ -1,5 +1,5 @@
 <?php use App\Core\Env; use App\Models\Setting; $s = static fn (string $k) => Setting::get($k); $driver = Env::get('MAIL_DRIVER', 'none'); $to = Env::get('MAIL_TO'); ?>
-<h1 class="mb-6 text-2xl font-bold"><?= e(t('Settings')) ?></h1>
+<h1 class="mb-6"><?= e(t('Settings')) ?></h1>
 <p class="notice <?= in_array($driver, ['mail', 'smtp'], true) && $to ? 'notice-success' : 'notice-info' ?> mb-6"><?= in_array($driver, ['mail', 'smtp'], true) && $to ? e(t('Order alerts are emailed to :email.', ['email' => $to])) : e(t('Email alerts are off. Set MAIL_DRIVER and MAIL_TO in the .env file to receive new orders by email.')) ?></p>
 <form method="post" action="<?= e(url('/admin/settings')) ?>" class="panel space-y-5"><?= csrf_field() ?><h2 class="panel-title"><?= e(t('Shop details')) ?></h2>
     <p class="hint"><?= e(t('Empty fields stay hidden in the shop.')) ?></p>

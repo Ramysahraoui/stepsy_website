@@ -1,5 +1,5 @@
 <?php use App\Core\View; ?>
-<h1 class="mb-6 text-2xl font-bold"><?= e($title) ?></h1>
+<h1 class="mb-6"><?= e($title) ?></h1>
 <form method="post" enctype="multipart/form-data" action="<?= e(url('/admin/categories' . ($row ? '/' . $row['id'] : ''))) ?>" class="panel max-w-4xl space-y-5" data-submit-once><?= csrf_field() ?>
     <?= field('name', t('Name'), $row['name'] ?? '', ['required' => true, 'maxlength' => 80]) ?>
     <?= field('description', t('Short description'), $row['description'] ?? '', ['maxlength' => 255]) ?>

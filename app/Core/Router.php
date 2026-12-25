@@ -3,11 +3,13 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Models\ActivityLog;
+
 final class Router
 {
     /** @var list<array{string,string,array{class-string,string},?string}> */
     private array $routes = [];
-    private ?string $guard = null;
+    private ?string $guard = null; // which area of the dashboard, null for the shop
 
     /** @param array{class-string,string} $handler */
     public function get(string $pattern, array $handler): void
@@ -21,10 +23,10 @@ final class Router
         $this->add('POST', $pattern, $handler);
     }
 
-    /** Routes registered inside $define need a signed-in admin. */
-    public function admin(callable $define): void
+    /** Routes registered inside $define need someone signed in who can open $area (see Auth::can). */
+    public function admin(string $area, callable $define): void
     {
-        $this->guard = 'admin';
+        $this->guard = $area;
         $define($this);
         $this->guard = null;
     }
@@ -50,8 +52,8 @@ final class Router
                 continue;
             }
             // Authenticate before anything else so a signed-out form post goes to the login page.
-            if ($guard === 'admin') {
-                Auth::requireAdmin($path);
+            if ($guard !== null) {
+                Auth::requireAdmin($path, $guard);
             }
             // A shop page without a language in its address: send the visitor to theirs.
             if ($method === 'GET' && Lang::prefix() === '' && !preg_match('#^/admin(/|$)#', $path)) {
@@ -63,6 +65,9 @@ final class Router
             if ($method === 'POST') {
                 $this->rejectOversizedPost();
                 CSRF::verify();
+                if ($guard !== null) {
+                    ActivityLog::watch(Auth::user(), $class, $action, $path);
+                }
             }
             $args = [];
             foreach ((new \ReflectionMethod($class, $action))->getParameters() as $parameter) {

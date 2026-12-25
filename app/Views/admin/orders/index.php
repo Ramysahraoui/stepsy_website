@@ -1,4 +1,4 @@
-<div class="mb-5 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold"><?= e(t('Orders')) ?></h1><?php if ($counts['Confirmed']): ?><a class="btn-sm" href="<?= e(url('/admin/orders/slips')) ?>" target="_blank"><?= e(t('Print the slips of confirmed orders')) ?></a><?php endif; ?></div>
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3"><h1><?= e(t('Orders')) ?></h1><?php if ($counts['Confirmed']): ?><a class="btn-sm" href="<?= e(url('/admin/orders/slips')) ?>" target="_blank"><?= e(t('Print the slips of confirmed orders')) ?></a><?php endif; ?></div>
 <nav class="no-bar mb-4 flex gap-2 overflow-x-auto" aria-label="<?= e(t('Order status')) ?>">
     <?php foreach (['' => array_sum($counts)] + $counts as $name => $count): ?>
         <a class="chip shrink-0 <?= $status === $name ? 'chip-on' : '' ?>" <?= $status === $name ? 'aria-current="page"' : '' ?> href="<?= e(url('/admin/orders', array_filter(['status' => $name, 'q' => $q]))) ?>"><?= e($name ? t($name) : t('All')) ?>&nbsp;<span class="opacity-75"><?= $count ?></span></a>

@@ -1,0 +1,9 @@
+<?php /** @var array $results @var array $team @var int $user */ use App\Core\View; ?>
+<h1><?= e(t('Activity log')) ?></h1>
+<p class="mt-2 mb-6 max-w-2xl text-soft"><?= e(t('Every sign-in and every change made in the dashboard, for one year.')) ?></p>
+<nav class="mb-6 flex flex-wrap gap-2" aria-label="<?= e(t('Staff')) ?>"><a class="chip <?= $user ? '' : 'chip-on' ?>" href="<?= e(url('/admin/log')) ?>"><?= e(t('Everyone')) ?></a><?php foreach ($team as $person): ?><a class="chip <?= $user === (int) $person['id'] ? 'chip-on' : '' ?>" href="<?= e(url('/admin/log', ['user' => $person['id']])) ?>"><?= e($person['name']) ?></a><?php endforeach; ?></nav>
+<div class="panel"><?php if ($results['items']): ?><div class="relative overflow-x-auto"><table class="table"><thead><tr><th><?= e(t('When')) ?></th><th><?= e(t('Who')) ?></th><th><?= e(t('What')) ?></th><th><?= e(t('Internet address')) ?></th></tr></thead><tbody>
+<?php foreach ($results['items'] as $row): ?><tr><td class="whitespace-nowrap text-soft"><?= e(format_date($row['created_at'], 'd/m/Y H:i')) ?></td><td class="whitespace-nowrap"><?= e($row['user_name'] ?: t('Unknown')) ?></td>
+    <td class="min-w-56 <?= $row['user_name'] === '' ? 'text-alarm' : '' ?>"><?= e(t($row['action'])) ?><?php if ($row['detail'] !== ''): ?>: <?= e(t($row['detail'])) ?><?php endif; ?><?php if ($row['link'] !== ''): ?> <a class="link whitespace-nowrap" href="<?= e(url($row['link'])) ?>"><?= e($row['order_number'] ?? t('Open')) ?></a><?php endif; ?></td><td class="text-sm text-soft"><?= e($row['ip']) ?></td></tr><?php endforeach; ?>
+</tbody></table></div><?php else: ?><p class="text-soft"><?= e(t('Nothing here yet.')) ?></p><?php endif; ?></div>
+<?= View::partial('partials/pagination', ['results' => $results, 'path' => '/admin/log', 'query' => ['user' => $user ?: '']]) ?>

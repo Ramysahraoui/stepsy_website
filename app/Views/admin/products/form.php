@@ -4,7 +4,7 @@ $checked = static fn (string $key, int $default) => (Session::hasOld() ? old($ke
 $number = static fn ($n) => $n === null ? '' : rtrim(rtrim((string) $n, '0'), '.');
 $plain = static fn ($n) => $n === null ? '' : (fmod((float) $n, 1.0) == 0.0 ? (string) (int) $n : $number($n));
 ?>
-<div class="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold"><?= e($title) ?></h1><?php if ($product && $product['is_published']): ?><a class="link" target="_blank" href="<?= e(url('product/' . $product['slug'])) ?>"><?= e(t('See it in the shop')) ?></a><?php endif; ?></div>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3"><h1><?= e($title) ?></h1><?php if ($product && $product['is_published']): ?><a class="link" target="_blank" href="<?= e(url('product/' . $product['slug'])) ?>"><?= e(t('See it in the shop')) ?></a><?php endif; ?></div>
 <form method="post" enctype="multipart/form-data" action="<?= e(url('/admin/products' . ($product ? '/' . $product['id'] : ''))) ?>" class="space-y-6" data-submit-once><?= csrf_field() ?>
 <div class="grid gap-6 lg:grid-cols-[3fr_2fr]">
     <section class="panel space-y-5"><h2 class="panel-title"><?= e(t('Details')) ?></h2>
@@ -26,7 +26,7 @@ $plain = static fn ($n) => $n === null ? '' : (fmod((float) $n, 1.0) == 0.0 ? (s
     <div class="mt-3 relative overflow-x-auto"><table class="table"><thead><tr><th><?= e(t('Colour')) ?></th><th><?= e(t('Size')) ?></th><th><?= e(t('In stock')) ?></th><th><span class="sr-only"><?= e(t('Remove')) ?></span></th></tr></thead><tbody data-variants><?php foreach ($variants ?: [[]] as $i => $row) { echo View::partial('admin/products/_variant', compact('i', 'row')); } ?></tbody></table></div>
     <template data-variant-template><?= View::partial('admin/products/_variant', ['i' => '__i__', 'row' => []]) ?></template>
     <div class="mt-4 flex flex-wrap items-end gap-3 rounded-xl bg-blush p-4" data-variant-builder>
-        <div class="field"><label for="b-color"><?= e(t('New colour')) ?></label><div class="flex gap-2"><input type="color" class="h-12 w-12 shrink-0 rounded-lg border-2 border-line bg-white p-1" value="#f7c9d4" data-b="hex" aria-label="<?= e(t('Swatch')) ?>"><input class="input w-36" id="b-color" data-b="color" list="colors" maxlength="40" placeholder="Rose"></div></div>
+        <div class="field"><label for="b-color"><?= e(t('New colour')) ?></label><div class="flex gap-2"><input type="color" class="h-12 w-12 shrink-0 rounded-sm border-2 border-line bg-panel p-1" value="#f7c9d4" data-b="hex" aria-label="<?= e(t('Swatch')) ?>"><input class="input w-36" id="b-color" data-b="color" list="colors" maxlength="40" placeholder="Rose"></div></div>
         <div class="field"><label for="b-sizes"><?= e(t('Sizes')) ?></label><input class="input w-44" id="b-sizes" data-b="sizes" value="S, M, L, XL"></div>
         <div class="field"><label for="b-stock"><?= e(t('Stock of each')) ?></label><input class="input w-28" id="b-stock" type="number" min="0" data-b="stock" value="5"></div>
         <button type="button" class="btn-sm min-h-12" data-build><?= e(t('Add these sizes')) ?></button><button type="button" class="btn-sm min-h-12" data-add-row><?= e(t('Add one empty row')) ?></button>

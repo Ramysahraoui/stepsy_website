@@ -1,5 +1,5 @@
 <?php /** @var array $results */ use App\Core\View; use App\Models\StockRequest; ?>
-<h1 class="text-2xl font-bold"><?= e(t('Waiting list')) ?></h1>
+<h1><?= e(t('Waiting list')) ?></h1>
 <p class="mt-1 mb-5 max-w-2xl text-soft"><?= e(t('Women who want a sold-out size. When you put it back in stock, the bell rings and they move to the top. Write to each one, then press “Told her”: her number is erased.')) ?></p>
 <div class="panel"><?php if ($results['items']): ?><div class="relative overflow-x-auto"><table class="table"><thead><tr><th><?= e(t('Product')) ?></th><th><?= e(t('Phone')) ?></th><th><?= e(t('Stock')) ?></th><th><?= e(t('Asked on')) ?></th><th><span class="sr-only"><?= e(t('Actions')) ?></span></th></tr></thead><tbody>
 <?php foreach ($results['items'] as $row): $ready = $row['stock'] > 0 && $row['is_published']; ?><tr>
