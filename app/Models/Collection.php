@@ -5,6 +5,7 @@ namespace App\Models;
 
 use App\Core\Database;
 use App\Core\Model;
+use App\Services\Veil;
 
 /** A chapter of the shop: a name, a full-screen photo, a short story and the pieces that belong to it. */
 final class Collection extends Model
@@ -15,17 +16,14 @@ final class Collection extends Model
     /** False on a shop that was updated before importing database/upgrade-collections.sql: it then simply has no collections. */
     public static function installed(): bool
     {
-        static $installed = null;
-        return $installed ??= (bool) Database::value(
-            "SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'collection_product'"
-        );
+        return Database::has('collection_product', 'product_id');
     }
 
     /** Shown in the shop: switched on, with at least one piece for sale. */
     public static function active(): array
     {
         static $rows = null;
-        return $rows ??= !self::installed() ? [] : array_map(self::localize(...), Database::all(
+        return $rows ??= !self::installed() ? [] : array_map(static fn ($c) => Veil::collection(self::localize($c)), Database::all(
             'SELECT * FROM collections c WHERE is_active = 1 AND EXISTS (
                 SELECT 1 FROM collection_product cp JOIN products p ON p.id = cp.product_id
                 WHERE cp.collection_id = c.id AND p.is_published = 1)

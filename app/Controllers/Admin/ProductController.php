@@ -9,6 +9,7 @@ use App\Core\Session;
 use App\Core\Validator;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\StockRequest;
 use App\Services\ImageUploader;
 use App\Services\UploadException;
 
@@ -185,6 +186,9 @@ final class ProductController extends Controller
             // Apply the owner's change to today's stock: orders placed while the form was open still count.
             $stock = max(0, (int) $existing[$id]['stock'] + (int) $row['stock'] - (int) $row['stock_was']);
             Database::run('UPDATE product_variants SET size = ?, color = ?, color_hex = ?, stock = ? WHERE id = ?', [...$values, $stock, $id]);
+            if ($stock > 0 && (int) $existing[$id]['stock'] === 0) {
+                StockRequest::restocked($id);
+            }
         }
     }
 

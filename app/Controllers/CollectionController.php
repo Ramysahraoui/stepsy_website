@@ -26,7 +26,7 @@ final class CollectionController extends Controller
         $this->view('collections/show', [
             'title' => $collection['name'],
             'description' => mb_strimwidth($collection['tagline'] ?: $collection['story'], 0, 155, '…'),
-            'ogImage' => $collection['image'],
+            'ogImage' => empty($collection['is_private']) ? $collection['image'] : null,
             'overPhoto' => true,
             'collection' => $collection,
             'products' => Product::inCollection((int) $collection['id']),

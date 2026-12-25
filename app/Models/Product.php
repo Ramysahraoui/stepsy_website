@@ -5,6 +5,7 @@ namespace App\Models;
 
 use App\Core\Database;
 use App\Core\Model;
+use App\Services\Veil;
 
 final class Product extends Model
 {
@@ -12,11 +13,22 @@ final class Product extends Model
     public const TRANSLATABLE = ['name' => ['Name', 150], 'description' => ['Description', 5000], 'fabric' => ['Fabric', 255], 'care' => ['Care', 255]];
     public const PER_PAGE = 12;
 
-    private const CARD = 'SELECT p.*,
-        (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort_order, i.id LIMIT 1) AS image,
-        (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort_order, i.id LIMIT 1 OFFSET 1) AS second_image,
-        (SELECT COALESCE(SUM(stock), 0) FROM product_variants v WHERE v.product_id = p.id) AS stock
-        FROM products p';
+    private static function card(): string
+    {
+        return 'SELECT p.*,
+            (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort_order, i.id LIMIT 1) AS image,
+            (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort_order, i.id LIMIT 1 OFFSET 1) AS second_image,
+            (SELECT COALESCE(SUM(stock), 0) FROM product_variants v WHERE v.product_id = p.id) AS stock, ' . self::isPrivate('p.id') . '
+            FROM products p';
+    }
+
+    /** SQL: does this product belong to a private collection? Its photos are then covered everywhere in the shop. */
+    public static function isPrivate(string $productId): string
+    {
+        return (Database::has('collections', 'is_private')
+            ? "EXISTS (SELECT 1 FROM collection_product pcp JOIN collections pc ON pc.id = pcp.collection_id WHERE pcp.product_id = $productId AND pc.is_private = 1)"
+            : '0') . ' AS is_private';
+    }
 
     /**
      * Storefront listing.
@@ -66,7 +78,7 @@ final class Product extends Model
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = min($page, $pages);
         $items = Database::all(
-            self::CARD . $sqlWhere . " ORDER BY $order LIMIT ? OFFSET ?",
+            self::card() . $sqlWhere . " ORDER BY $order LIMIT ? OFFSET ?",
             [...$params, self::PER_PAGE, ($page - 1) * self::PER_PAGE]
         );
         return ['items' => self::withColors($items), 'total' => $total, 'pages' => $pages, 'page' => $page];
@@ -75,14 +87,14 @@ final class Product extends Model
     public static function featured(int $limit = 4): array
     {
         return self::withColors(Database::all(
-            self::CARD . ' WHERE p.is_published = 1 AND p.is_featured = 1 ORDER BY p.updated_at DESC, p.id LIMIT ?', [$limit]
+            self::card() . ' WHERE p.is_published = 1 AND p.is_featured = 1 ORDER BY p.updated_at DESC, p.id LIMIT ?', [$limit]
         ));
     }
 
     public static function newest(int $limit = 8): array
     {
         return self::withColors(Database::all(
-            self::CARD . ' WHERE p.is_published = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT ?', [$limit]
+            self::card() . ' WHERE p.is_published = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT ?', [$limit]
         ));
     }
 
@@ -90,21 +102,34 @@ final class Product extends Model
     public static function inCollection(int $collectionId): array
     {
         return self::withColors(Database::all(
-            self::CARD . ' JOIN collection_product cp ON cp.product_id = p.id
+            self::card() . ' JOIN collection_product cp ON cp.product_id = p.id
              WHERE cp.collection_id = ? AND p.is_published = 1 ORDER BY p.is_featured DESC, p.created_at DESC, p.id DESC', [$collectionId]
         ));
+    }
+
+    /** The published products among these ids, in the same order. @param list<int> $ids */
+    public static function pick(array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+        $rows = Database::all(self::card() . " WHERE p.is_published = 1 AND p.id IN ($marks)", $ids);
+        $place = array_flip($ids);
+        usort($rows, static fn ($a, $b) => $place[$a['id']] <=> $place[$b['id']]);
+        return self::withColors($rows);
     }
 
     /** Every product with its cover, for the dashboard's pickers. */
     public static function choices(): array
     {
-        return Database::all(self::CARD . ' ORDER BY p.name');
+        return Database::all(self::card() . ' ORDER BY p.name');
     }
 
     public static function related(int $productId, int $limit = 4): array
     {
         return self::withColors(Database::all(
-            self::CARD . ' WHERE p.is_published = 1 AND p.id <> ? AND EXISTS (
+            self::card() . ' WHERE p.is_published = 1 AND p.id <> ? AND EXISTS (
                 SELECT 1 FROM category_product a JOIN category_product b ON a.category_id = b.category_id
                 WHERE a.product_id = p.id AND b.product_id = ?) ORDER BY p.is_featured DESC, p.created_at DESC LIMIT ?',
             [$productId, $productId, $limit]
@@ -113,7 +138,7 @@ final class Product extends Model
 
     public static function findPublished(string $slug): ?array
     {
-        return self::localize(Database::first('SELECT * FROM products WHERE slug = ? AND is_published = 1', [$slug]));
+        return self::localize(Database::first('SELECT p.*, ' . self::isPrivate('p.id') . ' FROM products p WHERE p.slug = ? AND p.is_published = 1', [$slug]));
     }
 
     /** Stored (French) colours whose name in any language contains this word. @return list<string> */
@@ -136,7 +161,7 @@ final class Product extends Model
         $pages = max(1, (int) ceil($total / $perPage));
         $page = min($page, $pages);
         return [
-            'items' => Database::all(self::CARD . ' WHERE p.name LIKE ? ORDER BY p.created_at DESC, p.id DESC LIMIT ? OFFSET ?', [$like, $perPage, ($page - 1) * $perPage]),
+            'items' => Database::all(self::card() . ' WHERE p.name LIKE ? ORDER BY p.created_at DESC, p.id DESC LIMIT ? OFFSET ?', [$like, $perPage, ($page - 1) * $perPage]),
             'total' => $total, 'pages' => $pages, 'page' => $page,
         ];
     }
@@ -169,6 +194,12 @@ final class Product extends Model
         }
     }
 
+    /** Every size used by a product, sold out or not. @return list<string> */
+    public static function sizes(): array
+    {
+        return array_column(Database::all('SELECT DISTINCT size FROM product_variants'), 'size');
+    }
+
     /** @return list<string> */
     public static function availableSizes(): array
     {
@@ -187,7 +218,7 @@ final class Product extends Model
         }
         $marks = implode(',', array_fill(0, count($variantIds), '?'));
         $rows = Database::all(
-            "SELECT v.id AS variant_id, v.product_id, v.size, v.color, v.stock, p.name, p.translations, p.slug, p.price, p.low_stock_threshold,
+            "SELECT v.id AS variant_id, v.product_id, v.size, v.color, v.stock, p.name, p.translations, p.slug, p.price, p.low_stock_threshold, " . self::isPrivate('p.id') . ",
                 COALESCE((SELECT path FROM product_images i WHERE i.product_id = p.id AND i.color = v.color ORDER BY i.sort_order, i.id LIMIT 1),
                          (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort_order, i.id LIMIT 1)) AS image
              FROM product_variants v JOIN products p ON p.id = v.product_id
@@ -221,6 +252,6 @@ final class Product extends Model
             $product['colors'] = $colors[$product['id']] ?? [];
         }
         unset($product);
-        return array_map(self::localize(...), $products);
+        return array_map(static fn ($p) => Veil::cover(self::localize($p)), $products);
     }
 }

@@ -13,9 +13,11 @@ use App\Models\OrderItem;
 use App\Models\Setting;
 use App\Models\Wilaya;
 use App\Services\Cart;
+use App\Services\Extras;
 use App\Services\Mailer;
 use App\Services\OrderService;
 use App\Services\StockException;
+use App\Services\Veil;
 
 final class CheckoutController extends Controller
 {
@@ -39,6 +41,8 @@ final class CheckoutController extends Controller
             'title' => t('Checkout'),
             'cart' => $cart,
             'wilayas' => Wilaya::active(),
+            'giftPrice' => Extras::giftPrice(),
+            'discreet' => Extras::discreet(),
             'freeFrom' => (float) Setting::get('free_delivery_from', '0'),
         ]);
     }
@@ -64,6 +68,10 @@ final class CheckoutController extends Controller
             'address' => $v->text('address', t('your address'), 255, true, 5),
             'notes' => $v->text('notes', t('delivery notes'), 500, false),
         ];
+        $giftPrice = Extras::giftPrice();
+        if ($gift = $this->input('gift_wrap') === '1') {
+            $message = $v->text('gift_message', t('the card'), 300, false);
+        }
         // Only when signed in: orders without an account leave the column empty.
         if ($account = CustomerAuth::user()) {
             $customer['customer_id'] = (int) $account['id'];
@@ -78,6 +86,16 @@ final class CheckoutController extends Controller
         if ($cart['changed']) {
             Session::flash('error', t('Something in your cart sold out or has fewer left. We updated it: check it before ordering.'));
             $this->keepInput();
+        }
+        if ($gift && ($giftPrice === null || abs((float) $this->input('gift_price') - $giftPrice) > 0.009)) {
+            Session::flash('error', t('Gift wrapping changed while you were ordering. Check the new total, then place your order.'));
+            $this->keepInput();
+        }
+        if ($gift) {
+            $customer += ['gift_wrap' => 1, 'gift_message' => $message, 'gift_fee' => $giftPrice];
+        }
+        if ($this->input('discreet') === '1' && Extras::discreet()) {
+            $customer['discreet'] = 1;
         }
         // Generous limit: many customers share one mobile network address.
         if ($this->input('website') !== '' || RateLimiter::tooMany('order', RateLimiter::ip(), 30, 60)) {
@@ -107,7 +125,7 @@ final class CheckoutController extends Controller
         $this->view('checkout/confirmation', [
             'title' => t('Order :number', ['number' => $order['order_number']]),
             'order' => $order,
-            'items' => OrderItem::forOrder((int) $order['id']),
+            'items' => array_map(Veil::cover(...), OrderItem::forOrder((int) $order['id'])),
         ]);
     }
 

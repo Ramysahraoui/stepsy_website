@@ -29,6 +29,19 @@ abstract class Controller
         exit;
     }
 
+    /** Return to the page the form was on, as long as it is one of ours. */
+    protected function redirectBack(string $fallback = '/'): never
+    {
+        $from = parse_url($_SERVER['HTTP_REFERER'] ?? '') ?: [];
+        $host = ($from['host'] ?? '') . (isset($from['port']) ? ':' . $from['port'] : '');
+        $path = $from['path'] ?? '';
+        if ($host === '' || $host !== ($_SERVER['HTTP_HOST'] ?? '') || !str_starts_with($path, '/') || str_starts_with($path, '//')) {
+            self::redirect($fallback);
+        }
+        header('Location: ' . $path . (isset($from['query']) ? '?' . $from['query'] : ''), true, 303);
+        exit;
+    }
+
     /** Send the visitor back to the form with their input and the messages. */
     protected function backWithErrors(string $path, Validator $validator): never
     {

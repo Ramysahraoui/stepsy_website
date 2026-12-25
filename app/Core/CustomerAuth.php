@@ -5,6 +5,7 @@ namespace App\Core;
 
 use App\Models\Customer;
 use App\Models\Order;
+use App\Services\Wishlist;
 
 /** Shop customers. Kept apart from Auth, so a customer session can never open the dashboard. */
 final class CustomerAuth
@@ -19,6 +20,7 @@ final class CustomerAuth
             // Changing the password signs out every other session.
             'fingerprint' => hash('sha256', $customer['password_hash']),
         ]);
+        Wishlist::adopt((int) $customer['id']);
     }
 
     public static function logout(): void

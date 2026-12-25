@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS collections (
     image VARCHAR(255) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
+    is_private TINYINT(1) NOT NULL DEFAULT 0,
     translations MEDIUMTEXT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

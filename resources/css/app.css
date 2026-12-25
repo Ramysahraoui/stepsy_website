@@ -122,6 +122,7 @@
 .header-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
 .header-icon:hover { color: var(--color-link); }
 @media (max-width: 24rem) { .header-icon { width: 2.5rem; } }
+@media (max-width: 39.99rem) { .header-icon.is-extra { display: none; } } /* in the menu instead */
 @media (scripting: none) { .site-header.over-photo { position: absolute; } }
 
 /* Hero: total darkness and the lit sign. It stays pinned while the page slides over it.
@@ -276,6 +277,35 @@ input:focus-visible + .tab { outline: 3px solid var(--color-link); outline-offse
 .buy-bar { position: fixed; z-index: 20; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); background: #000; border-top: 1px solid var(--color-line); translate: 0 101%; visibility: hidden; transition: translate .6s var(--silk), visibility .6s; }
 .buy-bar.is-up { translate: 0; visibility: visible; }
 @media (min-width: 64rem) { .buy-bar { display: none; } }
+
+/* Favourites: a heart that fills with ivory */
+.heart { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; transition: scale .3s var(--silk); }
+.heart:hover { color: var(--color-link); }
+.heart:active { scale: .92; }
+.heart svg { fill: transparent; transition: fill .5s var(--silk); }
+.heart[aria-pressed="true"] svg { fill: currentColor; }
+.card .heart-form { position: relative; z-index: 1; margin: -.6rem -.6rem -.6rem 0; }
+[dir="rtl"] .card .heart-form { margin: -.6rem 0 -.6rem -.6rem; }
+
+/* Private photos lie under satin. Asking to see them slides it off. */
+.is-covered [data-veil] { z-index: 1; }
+.card-ask, .piece-ask { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; padding: 1rem; text-align: center; color: #fff; }
+.card-ask { pointer-events: none; }
+.card-ask form { pointer-events: auto; }
+.piece-ask { place-content: start center; padding-top: min(38%, 34svh); }
+.veil-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .5rem 1.25rem; border: 1px solid rgb(255 255 255 / .7); background: rgb(20 6 12 / .55); color: #fff; font-weight: 500; transition: background-color .3s, color .3s; }
+.veil-button:hover { background: #fff; color: #120b0d; }
+@media (max-width: 40rem) { .card-ask .veil-button { padding-inline: .8rem; } }
+.is-lifting [data-private]::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: url("../collections/veil.webp") center / cover; box-shadow: 0 0 2rem rgb(0 0 0 / .8); translate: 0 -100%; clip-path: inset(100% 0 0); animation: lift 1.7s .15s cubic-bezier(.65,0,.2,1) both; }
+@keyframes lift { from { translate: 0; clip-path: inset(0 0 0); } } /* pulled up and out, never over what is above */
+
+/* Size guide */
+.sheet { width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); margin: auto; padding: 1.5rem; overflow-y: auto; border: 1px solid var(--color-line); background: var(--color-panel); color: var(--color-ink); }
+@media (min-width: 40rem) { .sheet { padding: 2.5rem; } }
+.sheet[open] { animation: strike .5s; }
+.waiting summary { list-style: none; }
+.waiting summary::-webkit-details-marker { display: none; }
+@supports selector(:has(a)) { .extra:not(:has(:checked)) .extra-more { display: none; } }
 
 /* Collections: one photo fills the screen, the name waits at its foot. */
 .cover { position: relative; display: flex; min-height: 100svh; overflow: hidden; background: #000; color: #fff; }

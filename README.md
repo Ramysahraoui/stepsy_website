@@ -86,6 +86,16 @@ Customers can create an account with a phone number and a password to see all th
 
 If you installed the shop before it had accounts, back up the database and import `database/upgrade-accounts.sql` once, **before** deploying the new files.
 
+## Service
+
+**Settings > Service** in the dashboard holds the WhatsApp number, the gift wrapping price, the discreet parcel, the exchange rules and the size guide. Each one stays out of the shop until it is filled in.
+
+- **Favourites**: kept in a cookie for guests, in the account once signed in.
+- **Waiting list**: on a sold-out size a customer can leave her phone number. Putting the size back in stock rings the bell; the list has a ready WhatsApp message in her language. Her number is erased when you press “Told her”. The shop does not send messages by itself.
+- **Private collection**: a switch on each collection. The photos of its pieces are replaced by satin on the server, everywhere in the shop, until the visitor asks to see them.
+
+If you installed the shop before it had these, import `database/upgrade-service.sql` once, after `upgrade-collections.sql`. Until then the shop works as before.
+
 ## Collections
 
 A collection is a full-screen photo, a short story and a few chosen pieces (**Collections** in the dashboard). The first one also opens the homepage. A collection without a published product stays out of the shop.
@@ -154,7 +164,7 @@ app/Models/        one class per table
 app/Services/      Cart, OrderService (stock and orders), ImageUploader, Mailer
 app/Controllers/   storefront, AdminController, NotificationController; Admin/ for dashboard sections
 app/Views/         layouts/main.php (shop), layouts/admin.php (dashboard)
-database/          schema.sql, seed.sql, upgrade-languages.sql, upgrade-accounts.sql
+database/          schema.sql, seed.sql, upgrade-*.sql
 ```
 
 ## How a few things work

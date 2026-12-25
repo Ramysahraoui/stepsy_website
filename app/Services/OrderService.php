@@ -9,6 +9,7 @@ use App\Models\Notification;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\StockRequest;
 
 final class OrderService
 {
@@ -16,7 +17,7 @@ final class OrderService
      * Turn a cart into an order: lock stock, copy prices, take stock, alert the owner.
      * All or nothing, so two shoppers can never buy the same last piece.
      * @param array<int,int> $cart
-     * @param array{customer_name:string,phone:string,city:string,address:string,notes:string} $customer
+     * @param array{customer_name:string,phone:string,city:string,address:string,notes:string,gift_fee?:float} $customer who, where, and the wrapping she chose
      * @param array<string,mixed> $wilaya
      */
     public static function place(array $cart, array $customer, array $wilaya, float $expectedSubtotal): array
@@ -38,7 +39,7 @@ final class OrderService
                 'wilaya' => $wilaya['name'],
                 'subtotal' => $subtotal,
                 'delivery_fee' => $fee,
-                'total' => $subtotal + $fee,
+                'total' => $subtotal + $fee + ($customer['gift_fee'] ?? 0),
             ]);
             foreach ($cart as $id => $quantity) {
                 $v = $variants[$id];
@@ -79,6 +80,9 @@ final class OrderService
                     }
                     if ($status === 'Cancelled') {
                         Database::run('UPDATE product_variants SET stock = stock + ? WHERE id = ?', [$item['quantity'], $item['variant_id']]);
+                        if ((int) Database::value('SELECT stock FROM product_variants WHERE id = ?', [$item['variant_id']]) === (int) $item['quantity']) {
+                            StockRequest::restocked((int) $item['variant_id']); // it was sold out
+                        }
                         continue;
                     }
                     $variant = Database::first(

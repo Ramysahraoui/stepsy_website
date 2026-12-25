@@ -17,8 +17,12 @@
     <dl class="mt-4 space-y-1.5">
         <div class="flex justify-between"><dt><?= e(t('Subtotal')) ?></dt><dd><?= e(money($order['subtotal'])) ?></dd></div>
         <div class="flex justify-between"><dt><?= e(t('Delivery to :wilaya', ['wilaya' => wilaya_name($order['wilaya'])])) ?></dt><dd><?= $order['delivery_fee'] > 0 ? e(money($order['delivery_fee'])) : e(t('Free')) ?></dd></div>
+        <?php if (!empty($order['gift_wrap'])): ?><div class="flex justify-between"><dt><?= e(t('Gift wrapping')) ?></dt><dd><?= $order['gift_fee'] > 0 ? e(money($order['gift_fee'])) : e(t('Free')) ?></dd></div><?php endif; ?>
         <div class="flex justify-between text-xl font-bold"><dt><?= e(t('To pay on delivery')) ?></dt><dd><?= e(money($order['total'])) ?></dd></div>
     </dl>
     <p class="mt-6"><strong><?= e(t('Delivering to:')) ?></strong> <bdi><?= e($order['customer_name']) ?></bdi><?= e(t(',')) ?> <bdi><?= e($order['address']) ?></bdi><?= e(t(',')) ?> <bdi><?= e($order['city']) ?></bdi><?= e(t(',')) ?> <?= e(wilaya_name($order['wilaya'])) ?></p>
-    <a class="btn-quiet mt-8" href="<?= e(url('shop')) ?>"><?= e(t('Keep shopping')) ?></a>
+    <?php if (!empty($order['gift_wrap']) && $order['gift_message'] !== ''): ?><p class="mt-2"><strong><?= e(t('On the card:')) ?></strong> <bdi><?= nl2br(e($order['gift_message'])) ?></bdi></p><?php endif; ?>
+    <?php if (!empty($order['discreet'])): ?><p class="mt-2"><?= e(t('Discreet parcel: nothing outside says what is inside.')) ?></p><?php endif; ?>
+    <p class="mt-8 flex flex-wrap gap-3"><a class="btn-quiet" href="<?= e(url('shop')) ?>"><?= e(t('Keep shopping')) ?></a>
+        <?php if ($whatsapp = whatsapp_link(t('Hello, I am writing about my order :number.', ['number' => $order['order_number']]))): ?><a class="btn-quiet" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'size-5') ?><?= e(t('Ask about this order')) ?></a><?php endif; ?></p>
 </div>

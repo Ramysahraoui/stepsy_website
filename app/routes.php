@@ -10,6 +10,7 @@ use App\Controllers\Admin\OrderController;
 use App\Controllers\Admin\PostController;
 use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\SettingsController;
+use App\Controllers\Admin\WaitingController;
 use App\Controllers\AccountController;
 use App\Controllers\AdminController;
 use App\Controllers\CartController;
@@ -19,6 +20,7 @@ use App\Controllers\ContactController;
 use App\Controllers\HomeController;
 use App\Controllers\JournalController;
 use App\Controllers\NotificationController;
+use App\Controllers\ServiceController;
 use App\Controllers\ShopController;
 use App\Core\Router;
 
@@ -47,6 +49,11 @@ return static function (Router $r): void {
     $r->post('/account/order', [AccountController::class, 'findOrder']);
     $r->get('/contact', [ContactController::class, 'index']);
     $r->post('/contact', [ContactController::class, 'store']);
+    $r->get('/wishlist', [ServiceController::class, 'wishlist']);
+    $r->post('/wishlist', [ServiceController::class, 'toggleWishlist']);
+    $r->post('/waiting', [ServiceController::class, 'wait']);
+    $r->post('/private', [ServiceController::class, 'veil']);
+    $r->get('/exchanges', [ServiceController::class, 'exchanges']);
     $r->get('/journal', [JournalController::class, 'index']);
     $r->get('/journal/{slug}', [JournalController::class, 'show']);
 
@@ -86,12 +93,16 @@ return static function (Router $r): void {
         $r->post('/admin/customers/{id:int}/password', [CustomerController::class, 'resetPassword']);
         $r->post('/admin/customers/{id:int}/delete', [CustomerController::class, 'destroy']);
 
+        $r->get('/admin/waiting', [WaitingController::class, 'index']);
+        $r->post('/admin/waiting/{id:int}/delete', [WaitingController::class, 'destroy']);
+
         $r->get('/admin/messages', [MessageController::class, 'index']);
         $r->get('/admin/messages/{id:int}', [MessageController::class, 'show']);
         $r->post('/admin/messages/{id:int}/delete', [MessageController::class, 'destroy']);
 
         $r->get('/admin/settings', [SettingsController::class, 'index']);
         $r->post('/admin/settings', [SettingsController::class, 'update']);
+        $r->post('/admin/settings/services', [SettingsController::class, 'updateServices']);
         $r->post('/admin/settings/delivery', [SettingsController::class, 'updateDelivery']);
 
         $r->get('/admin/notifications', [NotificationController::class, 'index']);

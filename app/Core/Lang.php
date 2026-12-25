@@ -60,12 +60,18 @@ final class Lang
     /** Text for the shop owner (alerts, emails) must not follow the customer's language. */
     public static function forOwner(callable $build): mixed
     {
-        $locale = self::$locale;
-        self::$locale = self::OWNER;
+        return self::in(self::OWNER, $build);
+    }
+
+    /** Build a text in another language than the page, such as a message to a customer. */
+    public static function in(string $locale, callable $build): mixed
+    {
+        $current = self::$locale;
+        self::$locale = isset(self::LOCALES[$locale]) ? $locale : self::DEFAULT;
         try {
             return $build();
         } finally {
-            self::$locale = $locale;
+            self::$locale = $current;
         }
     }
 

@@ -9,6 +9,8 @@ use App\Core\View;
 use App\Models\Category;
 use App\Models\Collection;
 use App\Models\Product;
+use App\Services\Extras;
+use App\Services\Veil;
 
 final class ShopController extends Controller
 {
@@ -71,13 +73,17 @@ final class ShopController extends Controller
         $product = $this->findOr404(Product::findPublished($slug));
         $id = (int) $product['id'];
         $variants = Product::variants($id);
-        $images = Product::images($id);
+        $private = (bool) $product['is_private'];
+        $covered = $private && !Veil::lifted();
+        $images = $covered ? [] : Product::images($id);
         $this->view('shop/show', [
             'title' => $product['name'],
             'description' => mb_strimwidth($product['description'], 0, 155, '…'),
-            'ogImage' => $images[0]['path'] ?? null,
+            'ogImage' => $private ? null : $images[0]['path'] ?? null,
             'product' => $product,
             'images' => $images,
+            'covered' => $covered,
+            'guide' => Extras::guideFor(array_column($variants, 'size')),
             'variants' => $variants,
             'collection' => Collection::ofProduct($id),
             'related' => Product::related($id),

@@ -393,6 +393,19 @@
         [...quantity.options].forEach((o) => { o.disabled = o.hidden = variant ? +o.value > variant.stock : false; });
         if (variant && +quantity.value > variant.stock) quantity.value = String(variant.stock);
       };
+      /* Touching a crossed-out size opens "tell me when it is back" with that size chosen */
+      const waiting = $('#waiting', product);
+      if (waiting) {
+        form.addEventListener('click', (e) => {
+          const input = $('input[name="size"]:disabled', e.target.closest('label') ?? el('i'));
+          const v = input && variants.find((x) => x.color === picked('color').value && x.size === input.value);
+          if (!v) return;
+          waiting.open = true;
+          $('select', waiting).value = String(v.id);
+          $('input[name="phone"]', waiting).focus({ preventScroll: true });
+          waiting.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+        });
+      }
       form.addEventListener('change', (e) => {
         refresh();
         if (e.target.name === 'color') {
@@ -451,6 +464,26 @@
     }
   }
 
+  /* Hearts, and the satin over private photos */
+  document.addEventListener('submit', async (e) => {
+    const form = e.target.closest('[data-heart], [data-lift]');
+    if (!form) return;
+    e.preventDefault();
+    const button = $('button', form);
+    if (button.getAttribute('aria-busy')) return;
+    button.setAttribute('aria-busy', 'true');
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      if ('lift' in form.dataset) { location.reload(); return; } // same place on the page, photos uncovered
+      $$(`[data-heart] input[name="product_id"][value="${form.elements.product_id.value}"]`).forEach((i) => $('button', i.form).setAttribute('aria-pressed', data.on));
+    } catch (err) {
+      form.submit(); // the plain way still works, and says what is wrong
+    }
+    button.removeAttribute('aria-busy');
+  });
+
   document.addEventListener('change', (e) => e.target.closest('[data-autosubmit]')?.requestSubmit());
   $$('[data-submit-once]').forEach((f) => f.addEventListener('submit', () => { $('button:not([type=button])', f).disabled = true; }));
   addEventListener('pageshow', (e) => { if (e.persisted) $$('[data-submit-once] button').forEach((b) => { b.disabled = false; }); });
@@ -459,13 +492,15 @@
   const checkout = $('[data-checkout]');
   if (checkout) {
     const select = $('#wilaya', checkout);
+    const gift = $('[data-gift]', checkout);
     const update = () => {
       const fee = select.selectedOptions[0]?.dataset.fee;
-      if (fee === undefined) return;
-      $('[data-delivery]', checkout).textContent = +fee ? money(fee) : t('Free');
-      $('[data-total]', checkout).textContent = money(+checkout.dataset.subtotal + +fee);
+      if (fee !== undefined) $('[data-delivery]', checkout).textContent = +fee ? money(fee) : t('Free');
+      if (gift) $('[data-gift-line]', checkout).hidden = !gift.checked;
+      $('[data-total]', checkout).textContent = money(+checkout.dataset.subtotal + +(fee ?? 0) + (gift?.checked ? +gift.dataset.gift : 0));
     };
     select.addEventListener('change', update);
+    gift?.addEventListener('change', update);
     update();
   }
 })();

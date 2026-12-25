@@ -7,8 +7,10 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Session;
 use App\Core\Validator;
+use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Wilaya;
+use App\Services\Extras;
 
 final class SettingsController extends Controller
 {
@@ -16,7 +18,7 @@ final class SettingsController extends Controller
 
     public function index(): void
     {
-        $this->view('admin/settings', ['title' => t('Settings'), 'wilayas' => Wilaya::all()]);
+        $this->view('admin/settings', ['title' => t('Settings'), 'wilayas' => Wilaya::all(), 'guide' => $this->guideRows()]);
     }
 
     public function update(): void
@@ -50,6 +52,54 @@ final class SettingsController extends Controller
         }
         Session::flash('success', t('Settings saved.'));
         self::redirect('/admin/settings');
+    }
+
+    /** WhatsApp, gift wrapping, discreet parcels, exchanges and the size guide. */
+    public function updateServices(): void
+    {
+        $v = new Validator($_POST);
+        $gift = $v->number('gift_price', t('the wrapping price'), 0, 99999, false);
+        $values = [
+            'whatsapp_number' => $this->input('whatsapp_number') === '' ? '' : $v->phone('whatsapp_number'),
+            'gift_price' => $gift === null ? '' : (string) $gift,
+            'discreet_parcel' => isset($_POST['discreet_parcel']) ? '1' : '',
+            'exchange_policy' => $v->text('exchange_policy', t('the exchange rules'), 4000, false),
+        ];
+        foreach (['ar' => 'Arabic', 'en' => 'English'] as $locale => $language) {
+            $values["exchange_policy_$locale"] = $v->text("exchange_policy_$locale", t("the $language text"), 4000, false);
+        }
+        $guide = [];
+        foreach ((array) ($_POST['guide'] ?? []) as $row) {
+            $row = array_map(static fn ($x) => is_string($x) ? trim($x) : '', is_array($row) ? $row : []) + ['size' => '', 'bust' => '', 'waist' => '', 'hips' => ''];
+            $measures = array_map(static fn ($x) => preg_replace('/\s*[-–]\s*/u', '–', $x), array_intersect_key($row, Extras::MEASURES));
+            if (implode('', $measures) === '') {
+                continue; // a size without measurements is not shown
+            }
+            if ($row['size'] === '' || mb_strlen($row['size']) > 20 || preg_grep('/^(\d{2,3}([.,]\d)?(–\d{2,3}([.,]\d)?)?)?$/Du', $measures, PREG_GREP_INVERT)) {
+                $v->fail('guide', t('In the size guide, write a size and measurements in centimetres, such as 84-88.'));
+            }
+            $guide[] = ['size' => $row['size']] + $measures;
+        }
+        $values['size_guide'] = json_encode($guide, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        if (!$v->passes()) {
+            $this->backWithErrors('/admin/settings#services', $v);
+        }
+        foreach ($values as $name => $value) {
+            Setting::set($name, $value);
+        }
+        Session::flash('success', t('Settings saved.'));
+        self::redirect('/admin/settings');
+    }
+
+    /** Saved measurements, then the sizes sold in the shop that have none yet, then two free rows. */
+    private function guideRows(): array
+    {
+        $rows = Extras::sizeGuide();
+        foreach (array_diff(Product::sizes(), array_column($rows, 'size')) as $size) {
+            $rows[] = ['size' => $size];
+        }
+        usort($rows, static fn ($a, $b) => size_rank($a['size']) <=> size_rank($b['size']));
+        return [...$rows, ['size' => ''], ['size' => '']];
     }
 
     public function updateDelivery(): void

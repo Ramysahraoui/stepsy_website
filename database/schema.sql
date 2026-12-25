@@ -88,6 +88,7 @@ CREATE TABLE collections (
     image VARCHAR(255) NULL,
     sort_order INT NOT NULL DEFAULT 0,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
+    is_private TINYINT(1) NOT NULL DEFAULT 0, -- photos covered until the visitor asks to see them
     translations MEDIUMTEXT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -134,6 +135,26 @@ CREATE TABLE customers (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE wishlist_items (
+    customer_id INT UNSIGNED NOT NULL,
+    product_id INT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (customer_id, product_id),
+    CONSTRAINT fk_wish_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_wish_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Women waiting for a sold-out size. The row, and the phone number with it, is deleted once she has been told.
+CREATE TABLE stock_requests (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    variant_id INT UNSIGNED NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    locale CHAR(2) NOT NULL DEFAULT 'fr',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_stock_request (variant_id, phone),
+    CONSTRAINT fk_request_variant FOREIGN KEY (variant_id) REFERENCES product_variants (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE orders (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     customer_id INT UNSIGNED NULL, -- empty when ordered without an account
@@ -147,6 +168,10 @@ CREATE TABLE orders (
     notes VARCHAR(500) NOT NULL DEFAULT '',
     subtotal DECIMAL(10,2) NOT NULL,
     delivery_fee DECIMAL(10,2) NOT NULL,
+    gift_wrap TINYINT(1) NOT NULL DEFAULT 0,
+    gift_message VARCHAR(300) NOT NULL DEFAULT '', -- copied by hand onto the card
+    gift_fee DECIMAL(10,2) NOT NULL DEFAULT 0,
+    discreet TINYINT(1) NOT NULL DEFAULT 0, -- nothing written outside the parcel
     total DECIMAL(10,2) NOT NULL,
     payment_method VARCHAR(20) NOT NULL DEFAULT 'cod',
     status ENUM('Pending','Confirmed','Shipped','Delivered','Cancelled') NOT NULL DEFAULT 'Pending',

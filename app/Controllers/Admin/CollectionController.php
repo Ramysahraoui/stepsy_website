@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Admin;
 
+use App\Core\Database;
 use App\Core\Validator;
 use App\Models\Collection;
 
@@ -35,6 +36,9 @@ final class CollectionController extends ContentController
             'sort_order' => (int) $v->number('sort_order', t('the position'), 0, 999),
             'is_active' => (int) isset($_POST['is_active']),
         ];
+        if (Database::has('collections', 'is_private')) {
+            $data['is_private'] = (int) isset($_POST['is_private']);
+        }
         return $row ? $data : $data + ['slug' => Collection::uniqueSlug($data['name'])];
     }
 

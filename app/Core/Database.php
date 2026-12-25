@@ -56,6 +56,15 @@ final class Database
         return self::run($sql, $params)->fetchColumn();
     }
 
+    /** Does this table have this column? Lets new files run on a shop whose database upgrade is not imported yet. */
+    public static function has(string $table, string $column): bool
+    {
+        static $known = [];
+        return $known["$table.$column"] ??= (bool) self::value(
+            'SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?', [$table, $column]
+        );
+    }
+
     /** Run $work atomically; anything thrown rolls the whole thing back. */
     public static function transaction(callable $work): mixed
     {

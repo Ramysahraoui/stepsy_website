@@ -69,7 +69,7 @@ final class Cart
             $variant['quantity'] = $quantity;
             $variant['line_total'] = (float) $variant['price'] * $quantity;
             $subtotal += $variant['line_total'];
-            $lines[] = Product::localize($variant);
+            $lines[] = Veil::cover(Product::localize($variant));
         }
         if ($changed = $kept !== $cart) {
             Session::set('cart', $kept);

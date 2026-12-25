@@ -16,5 +16,6 @@ $chosen = Session::hasOld() ? array_map('intval', array_filter((array) old('prod
     <?= field('sort_order', t('Position'), $row['sort_order'] ?? 0, ['type' => 'number', 'min' => 0, 'max' => 999, 'required' => true], t('Lower numbers come first. The first collection also appears on the homepage.')) ?>
     <?= View::partial('admin/_translations', ['columns' => Collection::TRANSLATABLE, 'value' => static fn ($c, $l) => Collection::translations($row)[$l][$c] ?? '']) ?>
     <?= View::partial('admin/_toggle', ['row' => $row, 'name' => 'is_active', 'label' => t('Shown in the shop')]) ?>
+    <?php if (App\Core\Database::has('collections', 'is_private')): ?><div><?= View::partial('admin/_toggle', ['row' => $row, 'name' => 'is_private', 'default' => 0, 'label' => t('Private collection')]) ?><p class="hint"><?= e(t('The photos of these pieces are covered with satin everywhere in the shop until the visitor asks to see them.')) ?></p></div><?php endif; ?>
     <div class="flex gap-3"><button class="btn-main"><?= e(t('Save collection')) ?></button><a class="btn-sm min-h-11" href="<?= e(url('/admin/collections')) ?>"><?= e(t('Back')) ?></a></div>
 </form>

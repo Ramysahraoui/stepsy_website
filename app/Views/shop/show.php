@@ -1,5 +1,8 @@
 <?php
-/** @var array $product @var array $images @var array $variants @var array $related @var ?array $collection */
+/** @var array $product @var array $images @var array $variants @var array $related @var ?array $collection @var bool $covered @var array $guide */
+use App\Services\Extras;
+
+$gift = Extras::giftPrice();
 $colors = [];
 foreach ($variants as $variant) {
     $colors[$variant['color']] = $variant['color_hex'];
@@ -11,6 +14,7 @@ $first = null; // first colour that can still be bought
 foreach ($variants as $variant) {
     if ($variant['stock'] > 0) { $first = $variant['color']; break; }
 }
+$soldOut = App\Models\StockRequest::installed() ? array_values(array_filter($variants, static fn ($v) => (int) $v['stock'] === 0)) : [];
 $first ??= array_key_first($colors);
 usort($images, static fn ($a, $b) => ($b['color'] === $first) <=> ($a['color'] === $first)); // its photos come first
 $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'], 'color' => $v['color'], 'stock' => min(10, (int) $v['stock']), 'low' => $v['stock'] > 0 && $v['stock'] <= $product['low_stock_threshold']], $variants);
@@ -18,12 +22,13 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
 <div data-product data-variants="<?= e(json_encode($data)) ?>">
     <?= App\Core\View::partial('partials/flash') ?>
     <div class="piece">
-        <div class="relative min-w-0">
+        <div class="relative min-w-0" <?= $product['is_private'] ? 'data-private' : '' ?>>
             <div class="gallery no-bar" data-gallery tabindex="0" role="group" aria-label="<?= e(t('Product images')) ?>">
-                <?php foreach ($images ?: [['path' => null, 'color' => '']] as $i => $image): ?>
+                <?php if ($covered): ?><img src="<?= e(image_url(App\Services\Veil::COVER)) ?>" alt="" width="900" height="1125" data-color=""><?php else: foreach ($images ?: [['path' => null, 'color' => '']] as $i => $image): ?>
                     <img src="<?= e(image_url($image['path'])) ?>" data-color="<?= e($image['color']) ?>" alt="<?= e($product['name'] . ($image['color'] ? ', ' . color_name($image['color']) : '') . ', ' . t('view :n', ['n' => $i + 1])) ?>" width="900" height="1125" <?= $i ? 'loading="lazy"' : 'fetchpriority="high"' ?>>
-                <?php endforeach; ?>
+                <?php endforeach; endif; ?>
             </div>
+            <?php if ($covered): ?><div class="piece-ask"><p class="font-display text-3xl sm:text-4xl"><?= e(t('These photos are private')) ?></p><?= App\Core\View::partial('shop/_veil', ['show' => true, 'class' => 'veil-button mt-5']) ?></div><?php endif; ?>
             <div class="gallery-lines" data-lines aria-hidden="true"></div>
             <?php if ($images): ?><button type="button" class="absolute end-3 top-3 grid size-12 place-items-center rounded-full bg-black/50 text-white hover:bg-black" data-zoom data-js-only hidden aria-label="<?= e(t('View full screen')) ?>"><?= icon('expand', 'size-5') ?></button><?php endif; ?>
         </div>
@@ -49,7 +54,7 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
                         <?php endforeach; ?>
                     </div>
                 </fieldset>
-                <fieldset data-js-only hidden><legend class="label mb-2"><?= e(t('Size')) ?></legend>
+                <fieldset data-js-only hidden><legend class="mb-2 flex w-full items-baseline justify-between gap-4"><span class="label"><?= e(t('Size')) ?></span><?php if ($guide): ?><button type="button" class="link" data-open="size-guide"><?= e(t('Size guide')) ?></button><?php endif; ?></legend>
                     <div class="flex flex-wrap gap-2">
                         <?php foreach ($sizes as $size): ?>
                             <label><input class="sr-only" type="radio" name="size" value="<?= e($size) ?>"><span class="chip min-w-14"><?= e($size) ?></span></label>
@@ -64,16 +69,24 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
                 </div>
             </form>
             <?php else: ?>
-                <p class="notice notice-info mt-6"><?= e(t('Sold out for now.')) ?> <a class="link" href="<?= e(url('contact')) ?>"><?= e(t('Ask us when it is back')) ?></a></p>
+                <p class="notice notice-info mt-6"><?= e(t('Sold out for now.')) ?> <?php if (!$soldOut): ?><a class="link" href="<?= e(url('contact')) ?>"><?= e(t('Ask us when it is back')) ?></a><?php endif; ?></p>
             <?php endif; ?>
+            <?php if ($soldOut) { echo App\Core\View::partial('shop/_waiting', ['soldOut' => $soldOut, 'open' => !$inStock]); } ?>
+            <div class="mt-6 flex flex-wrap items-center gap-x-7 gap-y-1">
+                <?= App\Core\View::partial('shop/_heart', ['product' => $product, 'label' => true]) ?>
+                <?php if ($whatsapp = whatsapp_link(t('Hello, I have a question about :name: :link', ['name' => $product['name'], 'link' => full_url(App\Core\Lang::prefix() . '/product/' . $product['slug'])]))): ?><a class="heart gap-3" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?><span><?= e(t('Ask on WhatsApp')) ?></span></a><?php endif; ?>
+                <?php if ($product['is_private'] && !$covered) { echo App\Core\View::partial('shop/_veil', ['show' => false, 'class' => 'heart underline underline-offset-4']); } ?>
+            </div>
 
             <dl class="mt-10 divide-y divide-line border-y border-line">
-                <?php foreach ([t('Fabric') => $product['fabric'], t('Care') => $product['care'], t('Payment') => t('Cash, when your parcel arrives')] as $label => $value): if ($value): ?>
+                <?php foreach ([t('Fabric') => $product['fabric'], t('Care') => $product['care'], t('Payment') => t('Cash, when your parcel arrives'), t('Gift') => $gift === null ? '' : ($gift > 0 ? t('Wrapped, with a handwritten card, for :price', ['price' => money($gift)]) : t('Wrapped, with a handwritten card, free of charge')), t('Parcel') => Extras::discreet() ? t('Discreet if you ask: nothing outside says what is inside') : ''] as $label => $value): if ($value): ?>
                     <div class="grid grid-cols-[7rem_1fr] gap-3 py-4"><dt class="text-soft"><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
                 <?php endif; endforeach; ?>
+                <?php if (App\Models\Setting::translated('exchange_policy') !== ''): ?><div class="grid grid-cols-[7rem_1fr] gap-3 py-4"><dt class="text-soft"><?= e(t('Exchanges')) ?></dt><dd><a class="link" href="<?= e(url('exchanges')) ?>"><?= e(t('Read the rules')) ?></a></dd></div><?php endif; ?>
             </dl>
         </div>
     </div>
+    <?php if ($guide) { echo App\Core\View::partial('shop/_guide', compact('guide')); } ?>
     <?php if ($images): ?>
     <dialog id="zoom" class="zoom" aria-label="<?= e(t('Product images')) ?>">
         <div class="zoom-stage no-bar" data-zoom-stage><img alt="" data-zoom-image></div>

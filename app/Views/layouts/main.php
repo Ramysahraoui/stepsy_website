@@ -12,6 +12,8 @@ $cartCount = Cart::count();
 $nav = Category::active();
 $collections = App\Models\Collection::active();
 // Account pages are lit by a bedside lamp. It switches on when you arrive, not at every click inside.
+$whatsapp = whatsapp_link();
+$exchanges = Setting::translated('exchange_policy') !== '';
 $inAccount = static fn (string $path): bool => (bool) preg_match('#/account(/|$)#', $path);
 $lamp = !$inAccount(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '') ? '' : ($inAccount(parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH) ?: '') ? 'lamp' : 'lamp lamp-on');
 $scriptTexts = [];
@@ -41,7 +43,7 @@ foreach (['Nothing for “:q”. Try a colour or a print.', 'See all :n results'
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
     <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </head>
-<body class="night flex min-h-dvh flex-col">
+<body class="<?= App\Core\Session::flashed('veil_lifting') ? 'is-lifting' : '' ?> night flex min-h-dvh flex-col">
 <a href="#main" class="sr-only z-50 rounded-full bg-panel px-4 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:start-2"><?= e(t('Skip to content')) ?></a>
 <header class="site-header top-0 z-30 <?= !empty($overPhoto) ? 'over-photo is-clear fixed inset-x-0' : 'sticky' ?>" data-header>
     <div class="wrap flex h-18 max-w-none items-center justify-between gap-3 sm:h-20 lg:h-24 lg:px-10">
@@ -56,6 +58,7 @@ foreach (['Nothing for “:q”. Try a colour or a print.', 'See all :n results'
                 <?= icon('bag') ?>
                 <span data-cart-count class="absolute top-0.5 end-0 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white" <?= $cartCount ? '' : 'hidden' ?>><?= $cartCount ?></span>
             </a>
+            <a class="header-icon is-extra" href="<?= e(url('wishlist')) ?>" aria-label="<?= e(t('Favourites')) ?>"><?= icon('heart') ?></a>
             <a class="header-icon" href="<?= e(url('account')) ?>" aria-label="<?= e(t('My account')) ?>"><?= icon('user') ?></a>
             <button type="button" class="header-icon -me-2.5" data-open="menu" aria-label="<?= e(t('Open menu')) ?>"><?= icon('menu', 'size-7') ?></button>
         </div>
@@ -81,7 +84,7 @@ $socials = array_filter([
             <a class="border-b border-line py-3.5" href="<?= e(url('shop', ['category' => $item['slug']])) ?>"><?= e($item['name']) ?></a>
         <?php endforeach; ?>
     </nav>
-    <p class="mt-6 flex flex-wrap gap-x-6 font-medium text-soft"><?php foreach (['account' => t('My account'), 'journal' => t('Journal'), 'contact' => t('Contact')] as $path => $label): ?><a class="py-2 hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a><?php endforeach; ?></p>
+    <p class="mt-6 flex flex-wrap gap-x-6 font-medium text-soft"><?php foreach (['wishlist' => t('Favourites'), 'account' => t('My account'), 'journal' => t('Journal'), 'contact' => t('Contact')] as $path => $label): ?><a class="py-2 hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a><?php endforeach; ?><?php if ($whatsapp): ?><a class="py-2 hover:text-ink" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?></p>
     <?php $languages = static function (string $class): void { ?><nav class="<?= $class ?>" aria-label="<?= e(t('Language')) ?>"><?php foreach (Lang::LOCALES as $locale => $name): ?><a class="py-2 <?= $locale === Lang::locale() ? 'text-link' : 'text-soft hover:text-ink' ?>" href="<?= e(base_path() . Lang::pathIn($locale)) ?>" hreflang="<?= $locale ?>" lang="<?= $locale ?>" <?= $locale === Lang::locale() ? 'aria-current="true"' : '' ?>><?= $name ?></a><?php endforeach; ?></nav><?php }; $languages('mt-3 flex gap-5 font-medium'); ?>
     <?php if ($socials): ?><div class="mt-6 flex gap-3"><?php foreach ($socials as $name => [$label, $link]): ?>
         <a class="grid size-12 place-items-center rounded-full border border-line hover:border-link hover:text-link" href="<?= e(safe_link($link)) ?>" target="_blank" rel="noopener" aria-label="<?= $label ?>"><?= icon($name) ?></a>
@@ -117,7 +120,7 @@ $socials = array_filter([
             <ul><?php if ($collections): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('collections')) ?>"><?= e(t('Collections')) ?></a></li><?php endif; ?><?php foreach ([['slug' => '', 'name' => t('Shop all')], ...$nav] as $item): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul>
         </nav>
         <nav aria-labelledby="footer-help"><h2 id="footer-help" class="mb-3 font-display text-2xl"><?= e(t('Help')) ?></h2>
-            <ul><?php foreach (['contact' => t('Contact'), 'account' => t('My account'), 'journal' => t('Journal'), 'cart' => t('Your cart')] as $path => $label): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ul>
+            <ul><?php foreach (array_filter(['contact' => t('Contact'), 'exchanges' => $exchanges ? t('Exchanges') : '', 'account' => t('My account'), 'wishlist' => t('Favourites'), 'journal' => t('Journal'), 'cart' => t('Your cart')]) as $path => $label): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ul>
         </nav>
         <div class="sm:col-span-2 lg:col-span-1">
             <?php if ($socials): ?>
@@ -127,6 +130,7 @@ $socials = array_filter([
                 <?php endforeach; ?></ul>
             <?php endif; ?>
             <address class="mt-6 flex flex-col items-start text-soft not-italic">
+                <?php if ($whatsapp): ?><a class="flex items-center gap-2.5 py-1.5 hover:text-ink" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'size-5') ?><?= e(t('Write on WhatsApp')) ?></a><?php endif; ?>
                 <?php if ($phone): ?><a class="py-1.5 hover:text-ink" dir="ltr" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a><?php endif; ?>
                 <?php if ($email): ?><a class="py-1.5 hover:text-ink" href="mailto:<?= e($email) ?>"><?= e($email) ?></a><?php endif; ?>
                 <?php if ($address): ?><p class="py-1.5"><?= e($address) ?></p><?php endif; ?>

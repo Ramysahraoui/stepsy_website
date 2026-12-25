@@ -75,6 +75,16 @@ function safe_link(?string $link): string
     return str_starts_with($link, '/') && !str_starts_with($link, '//') ? url($link) : url('/');
 }
 
+/** Link that opens WhatsApp with a ready message: to the shop, or to the number given. Empty when there is no number. */
+function whatsapp_link(string $text = '', ?string $phone = null): string
+{
+    $phone ??= App\Models\Setting::get('whatsapp_number');
+    if ($phone === '') {
+        return '';
+    }
+    return 'https://wa.me/' . preg_replace('/^0/', '213', $phone) . ($text === '' ? '' : '?text=' . rawurlencode($text));
+}
+
 function money(float|int|string|null $amount): string
 {
     $amount = (float) $amount;
@@ -212,6 +222,8 @@ function icon(string $name, string $class = 'size-6'): string
         'tiktok' => '<path d="M16.200 3h-3.100v12.300a2.500 2.500 0 1 1-1.800-2.400V9.700a5.700 5.700 0 1 0 4.900 5.600V9.100A7 7 0 0 0 20 10.200V7.100a3.900 3.900 0 0 1-3.800-4.100Z" fill="currentColor" stroke="none"/>',
         'expand' => '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
         'move' => '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+        'heart' => '<path d="M12 20.500S3.500 15.600 3.500 9.400A4.700 4.700 0 0 1 12 6.700a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.100-8.500 11.100Z"/>',
+        'whatsapp' => '<path d="M4 20l1.200-4.100A8.300 8.300 0 1 1 8.300 19L4 20Z"/><path d="M9 8.200c-.5.4-.8 1-.7 1.700.3 2.700 3 5.500 5.700 5.900.8.1 1.500-.3 1.900-.9l-1.900-1.400-1 .7c-1.100-.5-1.900-1.300-2.400-2.400l.7-1L10 8.500 9 8.200Z" fill="currentColor" stroke="none"/>',
         'plus' => '<path d="M12 5v14M5 12h14"/>',
     ];
     return '<svg class="' . e($class) . ' shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';
