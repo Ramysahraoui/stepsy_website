@@ -10,7 +10,7 @@
     <section class="panel min-w-0"><div class="mb-2 flex justify-between"><h2 class="panel-title"><?= e(t('Latest orders')) ?></h2><a class="link" href="<?= e(url('/admin/orders')) ?>"><?= e(t('See all')) ?></a></div>
         <?php if ($orders): ?><?= App\Core\View::partial('admin/orders/_table', compact('orders')) ?><?php else: ?><p class="text-soft"><?= e(t('No orders yet. You will see an alert on the bell when the first one arrives.')) ?></p><?php endif; ?>
     </section>
-    <section class="panel min-w-0"><h2 class="panel-title mb-2"><?= e(t('Running low')) ?></h2>
+    <section class="panel min-w-0"><div class="mb-2 flex justify-between"><h2 class="panel-title"><?= e(t('Running low')) ?></h2><a class="link" href="<?= e(url('/admin/sales')) ?>"><?= e(t('See all')) ?></a></div>
         <?php if ($lowStock): ?><ul class="divide-y divide-line"><?php foreach ($lowStock as $row): ?>
             <li class="flex items-center justify-between gap-3 py-2.5"><a class="hover:text-link" href="<?= e(url('/admin/products/' . $row['product_id'])) ?>"><span class="font-semibold"><?= e($row['name']) ?></span><span class="block text-sm text-soft"><?= e($row['color'] . ', ' . t('size :size', ['size' => $row['size']])) ?></span></a>
             <span class="tag <?= $row['stock'] ? 'bg-lamp/60' : 'bg-alarm-soft text-alarm' ?>"><?= e($row['stock'] ? t(':n left', ['n' => (int) $row['stock']]) : t('Sold out')) ?></span></li>

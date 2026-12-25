@@ -9,7 +9,20 @@ use App\Core\Model;
 final class Order extends Model
 {
     protected const TABLE = 'orders';
-    public const STATUSES = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
+    /** The parcel stays with the shop, or came back to it: its pieces are in stock again. */
+    public const CLOSED = ['Cancelled', 'Refused'];
+
+    /** "Refused" arrives with database/upgrade-dashboard.sql. @return list<string> */
+    public static function statuses(): array
+    {
+        return ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled', ...(PromoCode::installed() ? ['Refused'] : [])];
+    }
+
+    /** Parcels this phone number refused, not counting one order. */
+    public static function refusedBy(string $phone, int $except = 0): int
+    {
+        return (int) Database::value("SELECT COUNT(*) FROM orders WHERE phone = ? AND status = 'Refused' AND id <> ?", [$phone, $except]);
+    }
 
     public static function findByToken(string $token): ?array
     {
@@ -68,7 +81,7 @@ final class Order extends Model
     {
         $where = ['1 = 1'];
         $params = [];
-        if (in_array($status, self::STATUSES, true)) {
+        if (in_array($status, self::statuses(), true)) {
             $where[] = 'o.status = ?';
             $params[] = $status;
         }
@@ -83,27 +96,43 @@ final class Order extends Model
         $page = min($page, $pages);
         return [
             'items' => Database::all(
-                'SELECT o.*, (SELECT COALESCE(SUM(quantity), 0) FROM order_items i WHERE i.order_id = o.id) AS item_count' . $sql
+                'SELECT o.*, (SELECT COALESCE(SUM(quantity), 0) FROM order_items i WHERE i.order_id = o.id) AS item_count,
+                    (SELECT COUNT(*) FROM orders r WHERE r.phone = o.phone AND r.status = \'Refused\' AND r.id <> o.id) AS refused_before' . $sql
                 . ' ORDER BY o.id DESC LIMIT ? OFFSET ?', [...$params, $perPage, ($page - 1) * $perPage]
             ),
             'total' => $total, 'pages' => $pages, 'page' => $page,
         ];
     }
 
+    /** Everything ordered with this phone number, or from the account that has it now. */
+    public static function ofPhone(string $phone, ?int $customerId): array
+    {
+        return Database::all(
+            'SELECT o.*, (SELECT COALESCE(SUM(quantity), 0) FROM order_items i WHERE i.order_id = o.id) AS item_count, 0 AS refused_before
+             FROM orders o WHERE o.phone = ? OR o.customer_id = ? ORDER BY o.id DESC LIMIT 200', [$phone, $customerId ?? 0]
+        );
+    }
+
+    /** Full rows for the delivery slips, oldest first. */
+    public static function withStatus(string $status, int $limit): array
+    {
+        return Database::all('SELECT * FROM orders WHERE status = ? ORDER BY id LIMIT ?', [$status, $limit]);
+    }
+
     /** @return array<string,int> */
     public static function countsByStatus(): array
     {
         $counts = array_column(Database::all('SELECT status, COUNT(*) AS n FROM orders GROUP BY status'), 'n', 'status');
-        return array_map('intval', array_replace(array_fill_keys(self::STATUSES, 0), $counts));
+        return array_map('intval', array_replace(array_fill_keys(self::statuses(), 0), $counts));
     }
 
-    /** Figures for the dashboard. Cancelled orders do not count as sales. */
+    /** Figures for the dashboard. Cancelled orders and refused parcels do not count as sales. */
     public static function summary(): array
     {
         return Database::first(
             "SELECT COALESCE(SUM(created_at >= CURDATE()), 0) AS orders_today,
                     COUNT(*) AS orders_month,
-                    COALESCE(SUM(IF(status <> 'Cancelled', total, 0)), 0) AS sales_month
+                    COALESCE(SUM(IF(status NOT IN ('Cancelled', 'Refused'), total, 0)), 0) AS sales_month
              FROM orders WHERE created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')"
         );
     }

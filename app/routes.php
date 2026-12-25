@@ -9,6 +9,8 @@ use App\Controllers\Admin\MessageController;
 use App\Controllers\Admin\OrderController;
 use App\Controllers\Admin\PostController;
 use App\Controllers\Admin\ProductController;
+use App\Controllers\Admin\PromoController;
+use App\Controllers\Admin\SalesController;
 use App\Controllers\Admin\SettingsController;
 use App\Controllers\Admin\WaitingController;
 use App\Controllers\AccountController;
@@ -37,6 +39,7 @@ return static function (Router $r): void {
     $r->post('/cart/update', [CartController::class, 'update']);
     $r->get('/checkout', [CheckoutController::class, 'index']);
     $r->post('/checkout', [CheckoutController::class, 'store']);
+    $r->post('/checkout/promo', [CheckoutController::class, 'promo']);
     $r->get('/order/{token}', [CheckoutController::class, 'confirmation']);
     $r->get('/account', [AccountController::class, 'index']);
     $r->post('/account/login', [AccountController::class, 'login']);
@@ -69,6 +72,8 @@ return static function (Router $r): void {
         $r->post('/admin/account', [AdminController::class, 'updateAccount']);
 
         $r->get('/admin/orders', [OrderController::class, 'index']);
+        $r->get('/admin/orders/slips', [OrderController::class, 'confirmedSlips']);
+        $r->get('/admin/orders/{id:int}/slip', [OrderController::class, 'slip']);
         $r->get('/admin/orders/{id:int}', [OrderController::class, 'show']);
         $r->post('/admin/orders/{id:int}/status', [OrderController::class, 'updateStatus']);
 
@@ -90,8 +95,19 @@ return static function (Router $r): void {
         }
 
         $r->get('/admin/customers', [CustomerController::class, 'index']);
+        $r->get('/admin/customers/{phone}', [CustomerController::class, 'show']);
+        $r->post('/admin/customers/{phone}/note', [CustomerController::class, 'saveNote']);
         $r->post('/admin/customers/{id:int}/password', [CustomerController::class, 'resetPassword']);
         $r->post('/admin/customers/{id:int}/delete', [CustomerController::class, 'destroy']);
+
+        $r->get('/admin/sales', [SalesController::class, 'index']);
+
+        $r->get('/admin/promos', [PromoController::class, 'index']);
+        $r->get('/admin/promos/new', [PromoController::class, 'create']);
+        $r->post('/admin/promos', [PromoController::class, 'store']);
+        $r->get('/admin/promos/{id:int}', [PromoController::class, 'edit']);
+        $r->post('/admin/promos/{id:int}', [PromoController::class, 'update']);
+        $r->post('/admin/promos/{id:int}/delete', [PromoController::class, 'destroy']);
 
         $r->get('/admin/waiting', [WaitingController::class, 'index']);
         $r->post('/admin/waiting/{id:int}/delete', [WaitingController::class, 'destroy']);

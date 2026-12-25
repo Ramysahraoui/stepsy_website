@@ -155,6 +155,26 @@ CREATE TABLE stock_requests (
     CONSTRAINT fk_request_variant FOREIGN KEY (variant_id) REFERENCES product_variants (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Notes belong to a phone number, so they also work for women who order without an account.
+CREATE TABLE customer_notes (
+    phone VARCHAR(20) PRIMARY KEY,
+    note TEXT NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE promo_codes (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(20) NOT NULL UNIQUE,
+    kind ENUM('percent','amount','delivery') NOT NULL,
+    value DECIMAL(10,2) NOT NULL DEFAULT 0,
+    min_subtotal DECIMAL(10,2) NOT NULL DEFAULT 0,
+    max_uses INT UNSIGNED NULL,
+    once_per_phone TINYINT(1) NOT NULL DEFAULT 1,
+    ends_on DATE NULL, -- last day it works
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE orders (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     customer_id INT UNSIGNED NULL, -- empty when ordered without an account
@@ -168,13 +188,15 @@ CREATE TABLE orders (
     notes VARCHAR(500) NOT NULL DEFAULT '',
     subtotal DECIMAL(10,2) NOT NULL,
     delivery_fee DECIMAL(10,2) NOT NULL,
+    promo_code VARCHAR(20) NOT NULL DEFAULT '', -- copied, so old orders survive a deleted code
+    discount DECIMAL(10,2) NOT NULL DEFAULT 0,
     gift_wrap TINYINT(1) NOT NULL DEFAULT 0,
     gift_message VARCHAR(300) NOT NULL DEFAULT '', -- copied by hand onto the card
     gift_fee DECIMAL(10,2) NOT NULL DEFAULT 0,
     discreet TINYINT(1) NOT NULL DEFAULT 0, -- nothing written outside the parcel
     total DECIMAL(10,2) NOT NULL,
     payment_method VARCHAR(20) NOT NULL DEFAULT 'cod',
-    status ENUM('Pending','Confirmed','Shipped','Delivered','Cancelled') NOT NULL DEFAULT 'Pending',
+    status ENUM('Pending','Confirmed','Shipped','Delivered','Cancelled','Refused') NOT NULL DEFAULT 'Pending',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_orders_status (status, created_at),

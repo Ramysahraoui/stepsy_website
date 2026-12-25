@@ -10,6 +10,7 @@ use App\Core\Session;
 use App\Core\Validator;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PromoCode;
 use App\Models\Setting;
 use App\Models\Wilaya;
 use App\Services\Cart;
@@ -35,7 +36,14 @@ final class CheckoutController extends Controller
             self::redirect('/cart');
         }
         $account = CustomerAuth::user();
+        $promo = null;
+        if ($code = (string) Session::get('promo', '')) {
+            [$promo, $promoError] = PromoCode::check($code, $cart['subtotal']);
+        }
         $this->view('checkout/index', [
+            'promo' => $promo,
+            'promoError' => $promoError ?? '',
+            'promoOpen' => PromoCode::anyOpen(),
             'account' => $account,
             'known' => $account ? (Order::latestFor((int) $account['id']) ?? []) + ['customer_name' => $account['name'], 'phone' => $account['phone']] : [],
             'title' => t('Checkout'),
@@ -91,6 +99,22 @@ final class CheckoutController extends Controller
             Session::flash('error', t('Gift wrapping changed while you were ordering. Check the new total, then place your order.'));
             $this->keepInput();
         }
+        $code = (string) Session::get('promo', '');
+        // Typed but never applied: apply it now, and let her see the new total first.
+        $typed = PromoCode::normalize($this->input('promo_code'));
+        if ($typed !== '' && $typed !== $code) {
+            $this->promo();
+        }
+        if ($code !== '') {
+            [$promo, $error] = PromoCode::check($code, $cart['subtotal'], $customer['phone']);
+            if (!$promo || PromoCode::terms($promo) !== $this->input('promo_terms')) {
+                if (!$promo) {
+                    Session::forget('promo');
+                }
+                Session::flash('error', $promo ? t('The promo code changed while you were ordering. Check the new total, then place your order.') : $error);
+                $this->keepInput();
+            }
+        }
         if ($gift) {
             $customer += ['gift_wrap' => 1, 'gift_message' => $message, 'gift_fee' => $giftPrice];
         }
@@ -104,16 +128,36 @@ final class CheckoutController extends Controller
         }
 
         try {
-            $order = OrderService::place(Cart::raw(), $customer, $wilaya, (float) $this->input('subtotal'));
+            $order = OrderService::place(Cart::raw(), $customer, $wilaya, (float) $this->input('subtotal'), $code);
         } catch (StockException $e) {
             Session::flash('error', $e->getMessage());
             $this->keepInput();
         }
         Cart::clear();
+        Session::forget('promo');
         Session::set('last_order', $order['public_token']);
         RateLimiter::hit('order', RateLimiter::ip());
         Mailer::newOrder($order);
         self::redirect('/order/' . $order['public_token']);
+    }
+
+    /** Apply the promo code typed in the summary; without one, take the current code off. Everything else she typed is kept. */
+    public function promo(): void
+    {
+        $code = PromoCode::normalize($this->input('promo_code'));
+        Session::forget('promo');
+        if ($code !== '') {
+            [$promo, $error] = RateLimiter::tooMany('promo', RateLimiter::ip(), 30, 60)
+                ? [null, t('Too many tries. Wait an hour, or contact us.')]
+                : PromoCode::check($code, Cart::contents()['subtotal']);
+            if ($promo) {
+                Session::set('promo', $promo['code']);
+            } else {
+                RateLimiter::hit('promo', RateLimiter::ip());
+                Session::flash('errors', ['promo_code' => $error]);
+            }
+        }
+        $this->keepInput('/checkout#summary');
     }
 
     /** The long random token in the link is what keeps this page private. */
@@ -129,9 +173,9 @@ final class CheckoutController extends Controller
         ]);
     }
 
-    private function keepInput(): never
+    private function keepInput(string $to = '/checkout'): never
     {
         Session::flash('old', array_diff_key($_POST, ['_token' => 1]));
-        self::redirect('/checkout');
+        self::redirect($to);
     }
 }

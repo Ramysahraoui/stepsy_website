@@ -9,6 +9,7 @@ use App\Models\Notification;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\PromoCode;
 use App\Models\StockRequest;
 
 final class OrderService
@@ -20,9 +21,12 @@ final class OrderService
      * @param array{customer_name:string,phone:string,city:string,address:string,notes:string,gift_fee?:float} $customer who, where, and the wrapping she chose
      * @param array<string,mixed> $wilaya
      */
-    public static function place(array $cart, array $customer, array $wilaya, float $expectedSubtotal): array
+    public static function place(array $cart, array $customer, array $wilaya, float $expectedSubtotal, string $promoCode = ''): array
     {
-        return Database::transaction(static function () use ($cart, $customer, $wilaya, $expectedSubtotal): array {
+        return Database::transaction(static function () use ($cart, $customer, $wilaya, $expectedSubtotal, $promoCode): array {
+            if ($promoCode !== '') {
+                PromoCode::lock($promoCode); // before anything is read, so the uses counted below are up to date
+            }
             $variants = Product::purchasable(array_keys($cart), true);
             $subtotal = 0.0;
             foreach ($cart as $id => $quantity) {
@@ -35,11 +39,20 @@ final class OrderService
                 throw new StockException(t('A price changed while you were ordering. Check the new total, then place your order.'));
             }
             $fee = Cart::deliveryFee($subtotal, (float) $wilaya['delivery_fee']);
+            $discount = 0.0;
+            if ($promoCode !== '') {
+                [$promo, $error] = PromoCode::check($promoCode, $subtotal, $customer['phone']);
+                if (!$promo) {
+                    throw new StockException($error);
+                }
+                $discount = PromoCode::discount($promo, $subtotal, $fee);
+                $customer += ['promo_code' => $promo['code'], 'discount' => $discount];
+            }
             $order = Order::place($customer + [
                 'wilaya' => $wilaya['name'],
                 'subtotal' => $subtotal,
                 'delivery_fee' => $fee,
-                'total' => $subtotal + $fee + ($customer['gift_fee'] ?? 0),
+                'total' => $subtotal + $fee + ($customer['gift_fee'] ?? 0) - $discount,
             ]);
             foreach ($cart as $id => $quantity) {
                 $v = $variants[$id];
@@ -55,17 +68,18 @@ final class OrderService
                 ]);
                 self::take($v, $quantity);
             }
+            $refused = Order::refusedBy($order['phone']);
             Lang::forOwner(static fn () => Notification::push(
                 'order',
                 t('New order :number', ['number' => $order['order_number']]),
-                "{$order['customer_name']}, {$order['wilaya']}, " . money($order['total']),
+                "{$order['customer_name']}, {$order['wilaya']}, " . money($order['total']) . ($refused ? '. ' . t('Careful: this number already refused :n.', ['n' => $refused]) : ''),
                 "/admin/orders/{$order['id']}"
             ));
             return $order;
         });
     }
 
-    /** Cancelling gives stock back; reopening a cancelled order takes it again. */
+    /** Cancelling, or a refused parcel, gives stock back; reopening the order takes it again. */
     public static function changeStatus(int $orderId, string $status, int $userId): void
     {
         Database::transaction(static function () use ($orderId, $status, $userId): void {
@@ -73,12 +87,13 @@ final class OrderService
             if ($current === $status) {
                 return;
             }
-            if ($status === 'Cancelled' || $current === 'Cancelled') {
+            $closing = in_array($status, Order::CLOSED, true);
+            if ($closing !== in_array($current, Order::CLOSED, true)) {
                 foreach (OrderItem::forOrder($orderId) as $item) {
                     if (!$item['variant_id']) {
                         continue; // variant was deleted since
                     }
-                    if ($status === 'Cancelled') {
+                    if ($closing) {
                         Database::run('UPDATE product_variants SET stock = stock + ? WHERE id = ?', [$item['quantity'], $item['variant_id']]);
                         if ((int) Database::value('SELECT stock FROM product_variants WHERE id = ?', [$item['variant_id']]) === (int) $item['quantity']) {
                             StockRequest::restocked((int) $item['variant_id']); // it was sold out

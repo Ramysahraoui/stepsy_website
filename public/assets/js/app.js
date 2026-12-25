@@ -7,8 +7,9 @@
   const t = (key, values = {}) => Object.entries(values).reduce((s, [k, v]) => s.replace(`:${k}`, () => v), texts[key] ?? key);
   const el = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
   const money = (n) => {
-    const [whole, cents] = Number(n).toFixed(2).split('.');
-    return whole.replace(/\B(?=(\d{3})+$)/g, '\u202F') + (cents === '00' ? '' : ',' + cents) + '\u00A0' + t('DA');
+    const [whole, cents] = Math.abs(n).toFixed(2).split('.');
+    const number = whole.replace(/\B(?=(\d{3})+$)/g, '\u202F') + (cents === '00' ? '' : ',' + cents);
+    return (n < 0 ? `\u2066−${number}\u2069` : number) + '\u00A0' + t('DA');
   };
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
@@ -485,7 +486,7 @@
   });
 
   document.addEventListener('change', (e) => e.target.closest('[data-autosubmit]')?.requestSubmit());
-  $$('[data-submit-once]').forEach((f) => f.addEventListener('submit', () => { $('button:not([type=button])', f).disabled = true; }));
+  $$('[data-submit-once]').forEach((f) => f.addEventListener('submit', () => { $$('button:not([type=button])', f).forEach((b) => { b.disabled = true; }); }));
   addEventListener('pageshow', (e) => { if (e.persisted) $$('[data-submit-once] button').forEach((b) => { b.disabled = false; }); });
 
   /* Checkout total follows the wilaya */
@@ -497,7 +498,9 @@
       const fee = select.selectedOptions[0]?.dataset.fee;
       if (fee !== undefined) $('[data-delivery]', checkout).textContent = +fee ? money(fee) : t('Free');
       if (gift) $('[data-gift-line]', checkout).hidden = !gift.checked;
-      $('[data-total]', checkout).textContent = money(+checkout.dataset.subtotal + +(fee ?? 0) + (gift?.checked ? +gift.dataset.gift : 0));
+      const off = checkout.dataset.promo === 'delivery' ? +(fee ?? 0) : +checkout.dataset.discount;
+      if (checkout.dataset.promo === 'delivery' && off) $('[data-discount-line]', checkout).textContent = money(-off);
+      $('[data-total]', checkout).textContent = money(+checkout.dataset.subtotal + +(fee ?? 0) + (gift?.checked ? +gift.dataset.gift : 0) - off);
     };
     select.addEventListener('change', update);
     gift?.addEventListener('change', update);

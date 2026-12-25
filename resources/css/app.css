@@ -336,6 +336,34 @@ input:focus-visible + .tab { outline: 3px solid var(--color-link); outline-offse
   .lookbook > :nth-child(4n + 3):last-child { grid-column: 4 / span 6; }
 }
 
+/* Delivery slips: one A4 page per order, cut in the middle */
+.paper { background: #ddd6d8; color: #000; }
+.paper-bar { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; padding: .75rem 1.25rem; background: #fff; border-bottom: 1px solid var(--color-line); }
+.slip { display: grid; grid-template-rows: 1fr 1fr; width: 190mm; max-width: 100%; min-height: 275mm; margin: 1.5rem auto; background: #fff; font-size: 13pt; line-height: 1.4; }
+.slip > section { display: flex; flex-direction: column; padding: 8mm; }
+.slip-in { border-top: 1px dashed #000; }
+.slip-row, .slip dl > div, .slip-cash { display: flex; justify-content: space-between; gap: 1rem; }
+.slip-end { margin-inline-start: auto; text-align: end; white-space: nowrap; }
+.slip-to { margin-block: 5mm; padding: 5mm; border: 2px solid #000; overflow-wrap: anywhere; }
+.slip-name { font-size: 20pt; font-weight: 700; line-height: 1.2; }
+.slip-phone { font-size: 18pt; font-weight: 700; }
+.slip-wilaya { margin-top: 2mm; font-size: 18pt; font-weight: 700; }
+.slip-notes { margin-top: 3mm; padding-top: 3mm; border-top: 1px solid #000; }
+.slip-cash { align-items: baseline; margin-top: auto; font-size: 16pt; }
+.slip-cash strong { font-size: 22pt; }
+.slip-shop { font-size: 24pt; }
+.slip ul { margin-block: 5mm; }
+.slip li { display: flex; align-items: baseline; gap: 3mm; padding-block: 2mm; border-bottom: 1px solid #bbb; break-inside: avoid; }
+.slip-box { flex: none; width: 4mm; height: 4mm; border: 1px solid #000; }
+.slip-total { margin-top: 1mm; font-size: 15pt; font-weight: 700; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  .paper { background: #fff; }
+  .paper-bar { display: none; }
+  .slip { margin: 0; break-after: page; }
+  .slip:last-child { break-after: auto; }
+}
+
 /* Dashboard: picking the pieces of a collection */
 .pick { position: relative; cursor: pointer; }
 .pick input { position: absolute; top: .5rem; left: .5rem; width: 1.5rem; height: 1.5rem; accent-color: var(--color-berry); }

@@ -15,6 +15,8 @@
   $$('[data-no-js]').forEach((n) => { n.hidden = true; });
   $$('[data-js-only]').forEach((n) => { n.hidden = false; });
 
+  $('[data-print]')?.addEventListener('click', () => print());
+
   /* Ask before deleting */
   const confirmBox = $('#confirm');
   $$('form[data-confirm]').forEach((form) => form.addEventListener('submit', (e) => {

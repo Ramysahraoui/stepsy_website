@@ -88,7 +88,9 @@ function whatsapp_link(string $text = '', ?string $phone = null): string
 function money(float|int|string|null $amount): string
 {
     $amount = (float) $amount;
-    return number_format($amount, fmod($amount, 1.0) == 0.0 ? 0 : 2, ',', "\u{202F}") . "\u{00A0}" . t('DA');
+    $number = number_format(abs($amount), fmod($amount, 1.0) == 0.0 ? 0 : 2, ',', "\u{202F}");
+    // The invisible marks keep the minus sign in front of the number in Arabic too.
+    return ($amount < 0 ? "\u{2066}−$number\u{2069}" : $number) . "\u{00A0}" . t('DA');
 }
 
 function csrf_field(): string

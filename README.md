@@ -96,6 +96,16 @@ If you installed the shop before it had accounts, back up the database and impor
 
 If you installed the shop before it had these, import `database/upgrade-service.sql` once, after `upgrade-collections.sql`. Until then the shop works as before.
 
+## Running the shop
+
+- **Customers** lists everyone who ordered, by phone number, with or without an account: orders, refused parcels, usual sizes and a private note.
+- When a parcel comes back, set its order to **Refused**. The pieces return to stock, and the next order from that number carries a warning on the bell, in the list, on the order and in the email.
+- **Sales** shows best sellers and the sizes to restock over 30 days, 90 days or 12 months.
+- **Promo codes** give a percentage, an amount or free delivery, with an optional minimum, last day and number of uses. The field at checkout only appears while a code is open.
+- **Delivery slips** print one A4 page per order: a label for the outside and a note for the inside. A discreet order has no shop name on its label, and a gift has no prices inside.
+
+If you installed the shop before it had these, import `database/upgrade-dashboard.sql` once. Until then the shop works as before.
+
 ## Collections
 
 A collection is a full-screen photo, a short story and a few chosen pieces (**Collections** in the dashboard). The first one also opens the homepage. A collection without a published product stays out of the shop.

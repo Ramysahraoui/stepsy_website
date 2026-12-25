@@ -17,6 +17,7 @@
     <dl class="mt-4 space-y-1.5">
         <div class="flex justify-between"><dt><?= e(t('Subtotal')) ?></dt><dd><?= e(money($order['subtotal'])) ?></dd></div>
         <div class="flex justify-between"><dt><?= e(t('Delivery to :wilaya', ['wilaya' => wilaya_name($order['wilaya'])])) ?></dt><dd><?= $order['delivery_fee'] > 0 ? e(money($order['delivery_fee'])) : e(t('Free')) ?></dd></div>
+        <?php if (($order['promo_code'] ?? '') !== ''): ?><div class="flex justify-between"><dt><?= e(t('Code :code', ['code' => $order['promo_code']])) ?></dt><dd><?= e(money(-$order['discount'])) ?></dd></div><?php endif; ?>
         <?php if (!empty($order['gift_wrap'])): ?><div class="flex justify-between"><dt><?= e(t('Gift wrapping')) ?></dt><dd><?= $order['gift_fee'] > 0 ? e(money($order['gift_fee'])) : e(t('Free')) ?></dd></div><?php endif; ?>
         <div class="flex justify-between text-xl font-bold"><dt><?= e(t('To pay on delivery')) ?></dt><dd><?= e(money($order['total'])) ?></dd></div>
     </dl>
