@@ -254,4 +254,9 @@ return [
     'Current password' => 'كلمة المرور الحالية',
     'New password' => 'كلمة المرور الجديدة',
     'New password again' => 'كلمة المرور الجديدة مرة أخرى',
+    'Close cart' => 'إغلاق السلة',
+    'View full screen' => 'عرض بملء الشاشة',
+    'Previous image' => 'الصورة السابقة',
+    'Next image' => 'الصورة التالية',
+    'Close' => 'إغلاق',
 ];

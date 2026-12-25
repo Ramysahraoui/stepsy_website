@@ -211,8 +211,12 @@ final class ProductController extends Controller
         }
         $next = (int) Database::value('SELECT COALESCE(MAX(sort_order), -1) + 1 FROM product_images WHERE product_id = ?', [$productId]);
         $color = mb_substr($this->input('images_color'), 0, 40);
-        foreach ($uploads as $path) {
-            Database::run('INSERT INTO product_images (product_id, path, color, sort_order) VALUES (?, ?, ?, ?)', [$productId, $path, $color, $next++]);
+        $new = (array) ($_POST['new'] ?? []); // place and colour chosen for each new photo, in upload order
+        foreach ($uploads as $i => $path) {
+            $row = is_array($new[$i] ?? null) ? $new[$i] : [];
+            $order = is_string($row['sort_order'] ?? null) && ctype_digit($row['sort_order']) ? min(9999, (int) $row['sort_order']) : $next++;
+            $own = is_string($row['color'] ?? null) ? mb_substr(trim($row['color']), 0, 40) : $color;
+            Database::run('INSERT INTO product_images (product_id, path, color, sort_order) VALUES (?, ?, ?, ?)', [$productId, $path, $own, $order]);
         }
         return $removed;
     }

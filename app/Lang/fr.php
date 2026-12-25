@@ -236,4 +236,9 @@ return [
     'Temporary password' => 'Mot de passe provisoire',
     'Save' => 'Enregistrer',
     'Create an account to find this order again' => 'Créer un compte pour retrouver cette commande',
+    'Close cart' => 'Fermer le panier',
+    'View full screen' => 'Voir en plein écran',
+    'Previous image' => 'Image précédente',
+    'Next image' => 'Image suivante',
+    'Close' => 'Fermer',
 ];

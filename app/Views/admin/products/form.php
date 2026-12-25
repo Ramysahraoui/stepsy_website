@@ -33,14 +33,12 @@ $plain = static fn ($n) => $n === null ? '' : (fmod((float) $n, 1.0) == 0.0 ? (s
     </div>
 </section>
 <section class="panel"><h2 class="panel-title"><?= e(t('Images')) ?></h2>
-    <?php if ($images): ?><p class="hint mt-1"><?= e(t('The lowest position comes first and is the cover. Name a colour to show that image when it is picked.')) ?></p>
-    <ul class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6"><?php foreach ($images as $image): $n = "image[{$image['id']}]"; ?><li class="space-y-2">
-        <img src="<?= e(image_url($image['path'], true)) ?>" alt="" class="aspect-4/5 w-full rounded-lg bg-blush object-cover">
-        <label class="flex items-center gap-2 text-sm"><?= e(t('Position')) ?> <input class="input min-h-10 px-2 py-1" type="number" min="0" name="<?= $n ?>[sort_order]" value="<?= (int) $image['sort_order'] ?>"></label>
-        <input class="input min-h-10 px-2 py-1" name="<?= $n ?>[color]" value="<?= e($image['color']) ?>" maxlength="40" placeholder="<?= e(t('Colour')) ?>" aria-label="<?= e(t('Colour of this image')) ?>">
-        <label class="check"><input type="checkbox" name="<?= $n ?>[delete]" value="1"> <?= e(t('Delete')) ?></label></li><?php endforeach; ?></ul><?php endif; ?>
-    <div class="mt-5 grid gap-5 sm:grid-cols-2"><div class="field"><label for="images"><?= e(t('Add images')) ?></label><input class="input" id="images" type="file" name="images[]" multiple accept="image/jpeg,image/png,image/webp" data-preview<?= invalid('images') ?>><p class="hint"><?= e(t('JPG, PNG or WebP, up to 8 MB each and 12 at a time. Tall 4:5 photos look best.')) ?></p><?= field_error('images') ?></div>
-    <?= field('images_color', t('Colour of the new images'), '', ['maxlength' => 40]) ?></div><div class="mt-3 flex flex-wrap gap-2" data-preview-list></div>
+    <p class="hint mt-1"><?= e(t('The first photo is the cover, and the second appears when a customer passes over the product. Choose a colour to show that photo when it is picked.')) ?></p>
+    <?php $colors = array_values(array_unique(array_column($variants, 'color'))); ?>
+    <ul class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6" data-photos><?php foreach ($images as $image) { echo View::partial('admin/products/_photo', ['image' => ['src' => image_url($image['path'], true)] + $image, 'colors' => $colors, 'n' => "image[{$image['id']}]"]); } ?></ul>
+    <template data-photo-template><?= View::partial('admin/products/_photo', ['image' => ['id' => 0, 'src' => '', 'color' => '', 'sort_order' => 0], 'colors' => $colors, 'n' => 'new[__n__]']) ?></template>
+    <div class="photo-drop mt-5" data-photo-drop><div class="field"><label for="images"><?= e(t('Add photos')) ?></label><input class="input" id="images" type="file" name="images[]" multiple accept="image/*"<?= invalid('images') ?>><p class="hint"><?= e(t('Choose several at once, up to 12 at a time. Tall 4:5 photos look best. Large photos are made lighter before sending.')) ?></p><?= field_error('images') ?><p class="hint" role="status" data-photo-status></p></div>
+    <div class="mt-4" data-no-js><?= field('images_color', t('Colour of the new images'), '', ['maxlength' => 40]) ?></div></div>
 </section>
 <div class="sticky bottom-0 -mx-4 flex gap-3 border-t border-line bg-sheet px-4 py-3 sm:mx-0 sm:px-0"><button class="btn-main"><?= e(t('Save product')) ?></button><a class="btn-sm min-h-11" href="<?= e(url('/admin/products')) ?>"><?= e(t('Back to products')) ?></a></div>
 </form>

@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Session;
+use App\Core\View;
 use App\Models\Product;
 use App\Services\Cart;
 
@@ -12,6 +13,11 @@ final class CartController extends Controller
 {
     public function index(): void
     {
+        if ($this->isFetch()) {
+            header('Cache-Control: no-store');
+            echo $this->bag();
+            return;
+        }
         $this->view('cart/index', ['title' => t('Your cart'), 'cart' => Cart::contents()]);
     }
 
@@ -32,7 +38,7 @@ final class CartController extends Controller
             default => [true, t(':name is in your cart.', ['name' => Product::localize($variant)['name']])],
         };
         if ($this->isFetch()) {
-            $this->json(['ok' => $ok, 'message' => $message, 'count' => Cart::count()], $ok ? 200 : 422);
+            $this->json(['ok' => $ok, 'message' => $message, 'count' => Cart::count(), 'bag' => $ok ? $this->bag($kept < $before + $wanted ? $message : '') : null], $ok ? 200 : 422);
             return;
         }
         Session::flash($ok ? 'success' : 'error', $message);
@@ -41,14 +47,29 @@ final class CartController extends Controller
 
     public function update(): void
     {
+        $notice = '';
         $variantId = (int) $this->input('variant_id');
         if (isset(Cart::raw()[$variantId])) {
             $wanted = (int) $this->input('quantity');
             $kept = Cart::set($variantId, $wanted);
             if ($wanted > 0 && $kept < $wanted) {
-                Session::flash('info', $kept ? t('Only :n available for that item.', ['n' => $kept]) : t('That item just sold out, so we removed it.'));
+                $notice = $kept ? t('Only :n available for that item.', ['n' => $kept]) : t('That item just sold out, so we removed it.');
             }
         }
+        if ($this->isFetch()) {
+            header('Cache-Control: no-store');
+            echo $this->bag($notice);
+            return;
+        }
+        if ($notice !== '') {
+            Session::flash('info', $notice);
+        }
         self::redirect('/cart');
+    }
+
+    /** The side panel, ready to drop into the page. */
+    private function bag(string $notice = ''): string
+    {
+        return View::partial('cart/_bag', ['cart' => Cart::contents(), 'notice' => $notice]);
     }
 }

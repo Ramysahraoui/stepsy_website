@@ -19,11 +19,12 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
     <?= App\Core\View::partial('partials/flash') ?>
     <div class="grid gap-8 lg:grid-cols-[7fr_5fr] lg:gap-14">
         <div class="min-w-0">
-            <div class="no-bar -mx-4 flex snap-x snap-mandatory overflow-x-auto bg-tile sm:mx-0" data-gallery tabindex="0" role="group" aria-label="<?= e(t('Product images')) ?>">
+            <div class="gallery relative -mx-4 sm:mx-0"><div class="no-bar flex snap-x snap-mandatory overflow-x-auto bg-tile" data-gallery tabindex="0" role="group" aria-label="<?= e(t('Product images')) ?>">
                 <?php foreach ($images ?: [['path' => null, 'color' => '']] as $i => $image): ?>
                     <img src="<?= e(image_url($image['path'])) ?>" data-color="<?= e($image['color']) ?>" alt="<?= e($product['name'] . ($image['color'] ? ', ' . color_name($image['color']) : '') . ', ' . t('view :n', ['n' => $i + 1])) ?>" width="900" height="1125" class="aspect-4/5 max-h-[46rem] w-full shrink-0 snap-center object-cover" <?= $i ? 'loading="lazy"' : 'fetchpriority="high"' ?>>
                 <?php endforeach; ?>
             </div>
+            <?php if ($images): ?><button type="button" class="absolute end-3 bottom-3 grid size-12 place-items-center rounded-full bg-black/70 text-white hover:bg-black" data-zoom data-js-only hidden aria-label="<?= e(t('View full screen')) ?>"><?= icon('expand', 'size-5') ?></button><?php endif; ?></div>
             <?php if (count($images) > 1): ?>
             <div class="no-bar mt-3 flex gap-2 overflow-x-auto p-1" data-thumbs>
                 <?php foreach ($images as $i => $image): ?>
@@ -78,8 +79,19 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
             </dl>
         </div>
     </div>
+    <?php if ($images): ?>
+    <dialog id="zoom" class="zoom" aria-label="<?= e(t('Product images')) ?>">
+        <div class="zoom-stage no-bar" data-zoom-stage><img alt="" data-zoom-image></div>
+        <button type="button" class="zoom-button top-3 end-3" data-close aria-label="<?= e(t('Close')) ?>"><?= icon('close') ?></button>
+        <?php if (count($images) > 1): ?>
+            <button type="button" class="zoom-button top-1/2 start-3" data-zoom-step="-1" aria-label="<?= e(t('Previous image')) ?>"><?= icon('chevron', 'size-6 rotate-180 rtl:rotate-0') ?></button>
+            <button type="button" class="zoom-button top-1/2 end-3" data-zoom-step="1" aria-label="<?= e(t('Next image')) ?>"><?= icon('chevron', 'size-6 rtl:rotate-180') ?></button>
+            <p class="absolute inset-x-0 bottom-4 text-center" data-zoom-count aria-live="polite" dir="ltr"></p>
+        <?php endif; ?>
+    </dialog>
+    <?php endif; ?>
     <?php if ($related): ?>
-    <section class="pt-16 sm:pt-24"><h2 class="title"><?= e(t('You may also like')) ?></h2>
+    <section class="pt-16 sm:pt-24"><h2 class="title" data-light><?= e(t('You may also like')) ?></h2>
         <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6"><?php foreach ($related as $product) { echo App\Core\View::partial('shop/_card', compact('product')); } ?></div>
     </section>
     <?php endif; ?>

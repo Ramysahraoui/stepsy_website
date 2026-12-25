@@ -66,7 +66,7 @@
   button, summary, label[for], select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
 }
 
@@ -116,7 +116,7 @@
 }
 
 /* Header: black, or clear while it sits on the hero. */
-.site-header { background: #000; color: var(--color-ink); border-bottom: 1px solid var(--color-line); transition: background-color .3s, color .3s, border-color .3s; }
+.site-header { background: #000; color: var(--color-ink); border-bottom: 1px solid var(--color-line); }
 .site-header.is-clear { background: transparent; border-color: transparent; }
 .header-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
 .header-icon:hover { color: var(--color-link); }
@@ -147,6 +147,96 @@
 .hero-foot .btn { padding-inline: 1.25rem; }
 @media (min-width: 40rem) { .hero-foot { padding: 1.5rem 1.5rem 2rem; } .hero-foot .btn { padding-inline: 2rem; } }
 @media (min-width: 64rem) { .hero-foot { padding: 1.5rem 2.5rem 2.5rem; } }
+
+/* MOTION: light and fabric. Slow, quiet, and off when the device asks for less motion. */
+@property --light { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+:root { --silk: cubic-bezier(.22,.8,.2,1); --toward: 1; --sweep: 90deg; }
+[dir="rtl"] { --toward: -1; --sweep: -90deg; }
+
+/* Scrolling down: a sheet is lifted off each photo, and light passes along each heading. */
+[data-veil] { --lift: 0%; clip-path: inset(var(--lift) 0 0 0); transition: clip-path 1.3s var(--silk) var(--wait, 0ms); }
+[data-veil] img { transition: scale 1.9s var(--silk) var(--wait, 0ms); }
+.is-veiled [data-veil] { clip-path: inset(100% 0 0 0); }
+.is-veiled [data-veil] img { scale: 1.16; }
+[data-light].is-dark { mask-image: linear-gradient(var(--sweep), #000 calc(var(--light) - 45%), transparent var(--light)); --light: 0%; }
+[data-light].is-lit { mask-image: linear-gradient(var(--sweep), #000 calc(var(--light) - 45%), transparent var(--light)); animation: light-up 1.7s var(--silk) both; }
+@keyframes light-up { from { --light: 0%; } to { --light: 145%; } }
+
+/* Scrolling up: the menu glides back. */
+.site-header { translate: 0; transition: translate .7s var(--silk), background-color .3s, color .3s, border-color .3s; }
+.site-header.is-away { translate: 0 -101%; transition-duration: .5s, .3s, .3s, .3s; }
+
+/* Cards: the second photo melts in from below, while a satin shine crosses once. */
+.card-photos { display: grid; aspect-ratio: 4 / 5; }
+.card-photos img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
+.card-dots { display: none; }
+@media (hover: hover) {
+  .card-photos img + img { --light: 0%; mask-image: linear-gradient(to top, #000 calc(var(--light) - 40%), transparent var(--light)); transition: --light 1s var(--silk), scale 1.9s var(--silk) var(--wait, 0ms); }
+  .card:hover .card-photos img + img, .card:focus-within .card-photos img + img { --light: 140%; }
+  .card [data-veil]::after { content: ""; position: absolute; inset: -20% -60%; pointer-events: none; background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .1) 46%, rgb(255 240 246 / .5) 50%, rgb(255 255 255 / .1) 54%, transparent 58%); translate: -75% 0; opacity: 0; }
+  .card:hover [data-veil]::after { translate: 75% 0; opacity: 1; transition: translate 1.5s var(--silk); }
+}
+@media (hover: none) { /* phones: swipe from one photo to the next */
+  .card [data-veil] { z-index: 1; } /* above the link that covers the card, so fingers reach the photos */
+  .card-photos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+  .card-photos img { flex: none; scroll-snap-align: center; scroll-snap-stop: always; }
+  .card-dots { position: absolute; z-index: 2; inset: auto .75rem .8rem; display: flex; justify-content: flex-end; gap: .3rem; pointer-events: none; }
+  .card-dots i { width: 1.1rem; height: 2px; background: #1c0a12; opacity: .25; transition: opacity .3s; }
+  .card-dots i:first-child, .card-dots.is-second i:last-child { opacity: .85; }
+  .card-dots.is-second i:first-child { opacity: .25; }
+  .card [data-veil] > span:not(.card-dots) { z-index: 2; pointer-events: none; }
+}
+
+/* Cart: a panel closed by a satin curtain, which gathers to the side. */
+.bag { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; background: transparent; color: var(--color-ink); }
+.bag-panel { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; flex-direction: column; width: min(27rem, 100%); overflow: hidden; background: #0a0407; border-inline-start: 1px solid var(--color-line); }
+.bag-silk { position: absolute; inset: 0; pointer-events: none; transform: scaleX(0); transform-origin: calc(50% + 50% * var(--toward)) 0;
+  background: linear-gradient(rgb(255 255 255 / .1), transparent 30%, rgb(0 0 0 / .45)), repeating-linear-gradient(90deg, #4d0a23 0, #a3164a 2.2%, #f0789f 4.4%, #c01d57 6.2%, #6d0f33 9.5%, #3a071a 12.5%); }
+.bag[open] .bag-panel { animation: panel-in .6s var(--silk); }
+.bag[open] .bag-silk { animation: curtain 1.15s .22s cubic-bezier(.7,0,.2,1) both; }
+.bag.is-closing .bag-panel { animation: panel-in .38s cubic-bezier(.5,0,.8,.4) reverse both; }
+.bag.is-closing .bag-silk { animation: none; }
+@keyframes panel-in { from { transform: translateX(calc(100% * var(--toward))); } }
+@keyframes curtain { from { transform: scaleX(1); } 82% { opacity: 1; } to { transform: scaleX(0); opacity: .9; } }
+.bag::backdrop { background: rgb(0 0 0 / .72); }
+.bag[open]::backdrop { animation: strike .6s; }
+.bag.is-closing::backdrop { opacity: 0; transition: opacity .38s; }
+html:has(.bag[open], .zoom[open]) { overflow: hidden; }
+
+/* Account: dark, then a bedside lamp is switched on. */
+.lamp { position: relative; isolation: isolate; }
+.lamp::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: min(46rem, 100%); pointer-events: none; background: radial-gradient(58% 78% at 50% -8%, rgb(255 196 150 / .38), rgb(230 110 120 / .13) 48%, transparent 78%); }
+.lamp-on::before { animation: lamp 1.5s .15s both; }
+.lamp-on > * { animation: lamp-room 1.5s .15s var(--silk) both; }
+@keyframes lamp { 0% { opacity: 0; } 14% { opacity: .55; } 24% { opacity: .2; } 100% { opacity: 1; } }
+@keyframes lamp-room { 0% { opacity: .04; } 14% { opacity: .5; } 24% { opacity: .22; } 100% { opacity: 1; } }
+
+/* Product photo, full screen */
+.zoom { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; background: #000; color: #fff; }
+.zoom[open] { animation: strike .4s; }
+.zoom-stage { display: grid; width: 100%; height: 100%; overflow: auto; cursor: zoom-in; }
+.zoom-stage img { width: 100%; height: 100dvh; object-fit: contain; }
+.zoom-stage.is-close { display: block; cursor: zoom-out; }
+.zoom-stage.is-close img { width: max(240vw, 100rem); max-width: none; height: auto; }
+@media (min-width: 64rem) { .zoom-stage.is-close img { width: 130vw; } }
+.zoom-button { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: rgb(0 0 0 / .65); }
+.zoom-button:hover { background: var(--color-berry); }
+[data-gallery] img { cursor: zoom-in; }
+
+/* The photo you touch grows into the product page (browsers without this simply change page). */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+.site-header { view-transition-name: site-header; }
+.gallery { view-transition-name: piece; }
+::view-transition-group(piece) { animation-duration: .8s; animation-timing-function: cubic-bezier(.22,.8,.2,1); }
+::view-transition-old(piece), ::view-transition-new(piece) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
+:root:not(:has(.night))::view-transition-group(*), :root:not(:has(.night))::view-transition-old(*), :root:not(:has(.night))::view-transition-new(*) { animation: none; } /* the dashboard stays instant */
+
+/* Dashboard: photos you can reorder */
+.photo-grip { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .6rem; background: #fff; color: var(--color-ink); box-shadow: 0 1px 4px rgb(0 0 0 / .25); cursor: grab; touch-action: none; }
+.photo.is-moving { opacity: .55; }
+.photo.is-moving img { outline: 3px solid var(--color-berry); outline-offset: 2px; }
+.photo:has([name$="[delete]"]:checked) img { opacity: .3; }
 
 :lang(ar) .btn, :lang(ar) .btn-quiet { letter-spacing: 0; }
 :lang(ar) .font-display, :lang(ar) .title { letter-spacing: 0; line-height: 1.35; } /* joined letters, taller marks */

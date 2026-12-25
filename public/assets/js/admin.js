@@ -12,6 +12,9 @@
     if (e.target === e.currentTarget || e.target.closest('[data-close]')) e.currentTarget.close();
   });
 
+  $$('[data-no-js]').forEach((n) => { n.hidden = true; });
+  $$('[data-js-only]').forEach((n) => { n.hidden = false; });
+
   /* Ask before deleting */
   const confirmBox = $('#confirm');
   $$('form[data-confirm]').forEach((form) => form.addEventListener('submit', (e) => {
@@ -121,6 +124,123 @@
     $('[data-variant-builder]').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); $('[data-build]').click(); }
     });
+  }
+
+  /* Product form: photos. Their order on screen is the order in the shop, new ones included. */
+  const photos = $('[data-photos]');
+  if (photos) {
+    const input = $('#images');
+    const status = $('[data-photo-status]');
+    const save = $('button:not([type=button])', input.form);
+    const MAX = 12;
+    const files = new Map(); // tile => file still to be sent
+    const tiles = () => $$('[data-photo]', photos);
+    const refresh = () => {
+      const send = new DataTransfer();
+      tiles().forEach((tile, i) => {
+        if (files.has(tile)) {
+          // The server reads new[0], new[1]… in the order of the files.
+          const n = send.items.length;
+          $$('[name^="new["]', tile).forEach((f) => { f.name = f.name.replace(/^new\[[^\]]*\]/, `new[${n}]`); });
+          send.items.add(files.get(tile));
+        }
+        $('[name$="[sort_order]"]', tile).value = i;
+        $('[data-cover]', tile).hidden = i > 0;
+        $('[data-make-cover]', tile).hidden = i === 0;
+      });
+      input.files = send.files;
+    };
+    const colors = () => [...new Set($$('[data-variants] [name$="[color]"]').map((f) => f.value.trim()).filter(Boolean))];
+    const fillColors = () => tiles().forEach((tile) => {
+      const select = $('select', tile);
+      const now = select.value;
+      select.replaceChildren(new Option(texts['Every colour'], ''), ...[...new Set([...colors(), now])].filter(Boolean).map((c) => new Option(c, c)));
+      select.value = now;
+    });
+    /* Phone photos are often over 5 MB: make them lighter here, so they arrive fast. */
+    const lighten = async (file) => {
+      try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+        if (scale === 1 && file.size < 1.5e6 && /jpeg|png|webp/.test(file.type)) return file;
+        const canvas = Object.assign(el('canvas'), { width: Math.round(bitmap.width * scale), height: Math.round(bitmap.height * scale) });
+        const g = canvas.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+        g.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        const blob = await new Promise((done) => { canvas.toBlob(done, 'image/jpeg', .9); });
+        return blob ? new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+      } catch { return file; } // the server explains what is wrong with it
+    };
+    const addPhotos = async (chosen) => {
+      const room = MAX - files.size;
+      save.disabled = true;
+      status.textContent = texts['Preparing the photos…'];
+      for (const original of chosen.slice(0, room)) {
+        const file = await lighten(original);
+        const holder = el('ul');
+        holder.innerHTML = $('[data-photo-template]').innerHTML;
+        const tile = holder.firstElementChild;
+        $$('[data-no-js]', tile).forEach((n) => { n.hidden = true; });
+        $$('[data-js-only]', tile).forEach((n) => { n.hidden = false; });
+        $('img', tile).src = URL.createObjectURL(file);
+        files.set(tile, file);
+        photos.append(tile);
+      }
+      fillColors();
+      refresh();
+      save.disabled = false;
+      status.textContent = chosen.length > room ? texts['Only 12 photos at a time. Save, then add the others.'] : '';
+    };
+    input.addEventListener('change', () => { const chosen = [...input.files]; refresh(); addPhotos(chosen); });
+    photos.addEventListener('click', (e) => {
+      const tile = e.target.closest('[data-photo]');
+      if (e.target.closest('[data-make-cover]')) { photos.prepend(tile); refresh(); $('[data-grip]', tile).focus(); }
+      if (e.target.closest('[data-drop-photo]')) { URL.revokeObjectURL($('img', tile).src); files.delete(tile); tile.remove(); refresh(); }
+    });
+    // Pointer events, because browsers have no drag and drop for fingers.
+    let moving = null;
+    photos.addEventListener('pointerdown', (e) => {
+      const onPhoto = e.pointerType === 'mouse' && e.button === 0 && e.target.closest('.photo img');
+      if (!onPhoto && !e.target.closest('[data-grip]')) return;
+      moving = e.target.closest('[data-photo]');
+      moving.classList.add('is-moving');
+      photos.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    photos.addEventListener('pointermove', (e) => {
+      if (!moving) return;
+      const over = document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest('[data-photo]')).find((n) => n && n !== moving);
+      if (e.clientY < 90) scrollBy(0, -14); else if (e.clientY > innerHeight - 90) scrollBy(0, 14);
+      if (!over) return;
+      const list = tiles();
+      const box = over.getBoundingClientRect();
+      const forward = list.indexOf(over) > list.indexOf(moving);
+      // Swap once the pointer has passed the middle, so tiles do not flicker back and forth.
+      const past = e.clientX - box.left > box.width / 2;
+      const otherRow = Math.abs(box.top - moving.getBoundingClientRect().top) > 20;
+      if (forward && (past || otherRow)) over.after(moving);
+      else if (!forward && (!past || otherRow)) over.before(moving);
+    });
+    const drop = () => { if (moving) { moving.classList.remove('is-moving'); moving = null; refresh(); } };
+    photos.addEventListener('pointerup', drop);
+    photos.addEventListener('pointercancel', drop);
+    photos.addEventListener('keydown', (e) => {
+      const grip = e.target.closest('[data-grip]');
+      const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+      if (!grip || !step) return;
+      e.preventDefault();
+      const tile = grip.closest('[data-photo]');
+      if (step < 0) tile.previousElementSibling?.before(tile); else tile.nextElementSibling?.after(tile);
+      refresh();
+      grip.focus();
+    });
+    $('[data-variants]').addEventListener('change', fillColors);
+    $('[data-build]').addEventListener('click', () => setTimeout(fillColors));
+    const zone = $('[data-photo-drop]').closest('section');
+    zone.addEventListener('dragover', (e) => e.preventDefault());
+    zone.addEventListener('drop', (e) => { e.preventDefault(); const dropped = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/')); if (dropped.length) addPhotos(dropped); });
+    refresh();
   }
 
   $$('[data-preview]').forEach((input) => input.addEventListener('change', () => {

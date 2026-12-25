@@ -12,6 +12,8 @@
   };
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   $$('[data-no-js]').forEach((n) => { n.hidden = true; });
   $$('[data-js-only]').forEach((n) => { n.hidden = false; });
 
@@ -31,7 +33,7 @@
   if (sign) {
     const canvas = $('.hero-drops');
     const ctx = canvas.getContext('2d');
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = calm;
     let width, height, ratio, top, bottom, title, drops = [], visible = true, frame = 0;
     const lens = (r) => {
       const size = Math.ceil(r * 2 * ratio);
@@ -92,6 +94,128 @@
       addEventListener('scroll', () => { visible = $('[data-after-hero]').getBoundingClientRect().top > 0; if (visible) run(); }, { passive: true });
     }).catch(() => {});
   }
+
+  /* Scrolling down lifts a sheet off each photo. Only what starts below the screen is covered, so nothing blinks. */
+  if (!calm && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+        seen.unobserve(e.target);
+        e.target.style.setProperty('--wait', `${Math.min(i, 5) * 110}ms`);
+        if (e.target.classList.contains('is-dark')) e.target.classList.replace('is-dark', 'is-lit');
+        e.target.classList.remove('is-veiled');
+        setTimeout(() => { e.target.style.removeProperty('--wait'); e.target.classList.remove('is-lit'); }, 2600);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    $$('[data-unveil], [data-light]').forEach((n) => {
+      if (n.getBoundingClientRect().top < innerHeight) return;
+      n.classList.add(n.hasAttribute('data-light') ? 'is-dark' : 'is-veiled');
+      seen.observe(n);
+    });
+  }
+
+  /* The header leaves while you read down and glides back as soon as you scroll up */
+  {
+    const header = $('[data-header]');
+    let last = scrollY;
+    addEventListener('scroll', () => {
+      const now = Math.max(0, scrollY);
+      if (Math.abs(now - last) < 8 && now > 120) return;
+      header.classList.toggle('is-away', now > last && now > 160 && !header.contains(document.activeElement));
+      last = now;
+    }, { passive: true });
+    header.addEventListener('focusin', () => header.classList.remove('is-away'));
+  }
+
+  /* Cards on phones: the two small lines follow the swipe */
+  document.addEventListener('scroll', (e) => {
+    if (!e.target.classList?.contains('card-photos')) return;
+    e.target.parentElement.querySelector('.card-dots')?.classList.toggle('is-second', Math.abs(e.target.scrollLeft) > e.target.clientWidth / 2);
+  }, { passive: true, capture: true });
+
+  /* The photo of the card you chose grows into the product page */
+  addEventListener('pageswap', (e) => {
+    const next = e.viewTransition && e.activation?.entry?.url;
+    if (!next) return;
+    const card = $$('.card').find((c) => $('h3 a', c).href === next.split('#')[0] && c.matches(':hover, :focus-within, .is-chosen'));
+    if (!card) return;
+    $('.gallery')?.style.setProperty('view-transition-name', 'none');
+    const frame = $('[data-veil]', card);
+    frame.style.viewTransitionName = 'piece';
+    e.viewTransition.finished.finally(() => { frame.style.viewTransitionName = ''; $('.gallery')?.style.removeProperty('view-transition-name'); }).catch(() => {});
+  });
+  document.addEventListener('click', (e) => {
+    $$('.card.is-chosen').forEach((c) => c.classList.remove('is-chosen'));
+    e.target.closest('.card')?.classList.add('is-chosen');
+  });
+
+  /* Cart panel. On the cart and checkout pages the bag icon stays a normal link. */
+  const bag = $('#bag');
+  const setCount = (count) => {
+    const badge = $('[data-cart-count]');
+    badge.textContent = count;
+    badge.hidden = !count;
+    $('[data-cart-link]').setAttribute('aria-label', t('Cart, :n items', { n: count }));
+  };
+  const fillBag = (html) => {
+    const box = $('[data-bag]');
+    box.innerHTML = html; // server-rendered and escaped
+    setCount(+box.firstElementChild.dataset.count);
+  };
+  const closeBag = () => {
+    if (!bag.open || bag.classList.contains('is-closing')) return;
+    if (calm) { bag.close(); return; }
+    bag.classList.add('is-closing');
+    setTimeout(() => { bag.close(); bag.classList.remove('is-closing'); }, 370);
+  };
+  bag.addEventListener('cancel', (e) => { e.preventDefault(); closeBag(); });
+  bag.addEventListener('click', (e) => { if (e.target === bag || e.target.closest('[data-close]')) { e.stopImmediatePropagation(); closeBag(); } });
+  const openBag = (html) => { fillBag(html); if (!bag.open) bag.showModal(); };
+  const getBag = async (url, options = {}) => {
+    const res = await fetch(url, { ...options, headers: { 'X-Requested-With': 'fetch' } });
+    if (!res.ok || res.redirected) throw new Error();
+    return res.text();
+  };
+  /* The piece travels from its photo into the cart, once the curtain has opened */
+  const settle = async (from, id) => {
+    const target = $(`[data-line="${id}"] img`, bag);
+    if (calm || !from || !target?.animate) return;
+    target.scrollIntoView({ block: 'nearest' });
+    target.style.opacity = 0;
+    const a = from.getBoundingClientRect();
+    try {
+      await new Promise((done) => { setTimeout(done, 700); });
+      const b = target.getBoundingClientRect();
+      if (!bag.open || !b.width) return;
+      const copy = el('img', 'pointer-events-none fixed object-cover');
+      copy.src = from.currentSrc || from.src; copy.alt = '';
+      Object.assign(copy.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, transformOrigin: '0 0' });
+      bag.append(copy);
+      await copy.animate([
+        { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, opacity: 0 },
+        { opacity: 1, offset: .25 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: 950, easing: 'cubic-bezier(.3,.7,.1,1)' }).finished.catch(() => {});
+      copy.remove();
+    } finally { target.style.opacity = ''; }
+  };
+  const bagLink = $('[data-cart-link]');
+  if (!$('[data-checkout]') && location.pathname !== bagLink.pathname) {
+    bagLink.addEventListener('click', async (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      try { openBag(await getBag(bagLink.href)); } catch { location.href = bagLink.href; }
+    });
+  }
+  bag.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = new FormData(e.target);
+    const line = e.target.closest('[data-line]').dataset.line;
+    $('[data-bag]').classList.add('is-loading');
+    try {
+      fillBag(await getBag(e.target.action, { method: 'POST', body }));
+      ($(`[data-line="${line}"] select`, bag) ?? $('[data-close]', bag)).focus();
+    } catch { location.href = bagLink.href; } finally { $('[data-bag]').classList.remove('is-loading'); }
+  });
 
   /* Menu and search dialogs */
   $$('[data-open]').forEach((b) => b.addEventListener('click', (e) => {
@@ -194,7 +318,7 @@
     const gallery = $('[data-gallery]', product);
     const slides = $$('img', gallery);
     const thumbs = $$('[data-thumbs] button', product);
-    const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const smooth = calm ? 'auto' : 'smooth';
     const side = document.dir === 'rtl' ? -1 : 1; // browsers count scrollLeft down from 0 in Arabic
     const go = (i) => gallery.scrollTo({ left: side * i * gallery.clientWidth, behavior: smooth });
     thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => go(i)));
@@ -202,6 +326,36 @@
       const now = Math.round(Math.abs(gallery.scrollLeft) / gallery.clientWidth);
       thumbs.forEach((thumb, i) => (i === now ? thumb.setAttribute('aria-current', 'true') : thumb.removeAttribute('aria-current')));
     }, 60), { passive: true });
+
+    /* Full screen: tap to come closer, scroll to look around */
+    const zoom = $('#zoom');
+    if (zoom) {
+      const stage = $('[data-zoom-stage]', zoom);
+      const image = $('[data-zoom-image]', zoom);
+      let at = 0;
+      const show = (i) => {
+        at = (i + slides.length) % slides.length;
+        stage.classList.remove('is-close');
+        image.src = slides[at].src; image.alt = slides[at].alt;
+        const count = $('[data-zoom-count]', zoom);
+        if (count) count.textContent = `${at + 1} / ${slides.length}`;
+      };
+      const open = (i) => { show(i); zoom.showModal(); };
+      slides.forEach((slide, i) => slide.addEventListener('click', () => open(i)));
+      $('[data-zoom]', product).addEventListener('click', () => open(Math.round(Math.abs(gallery.scrollLeft) / gallery.clientWidth)));
+      $$('[data-zoom-step]', zoom).forEach((b) => b.addEventListener('click', () => show(at + +b.dataset.zoomStep)));
+      stage.addEventListener('click', (e) => {
+        const box = image.getBoundingClientRect();
+        const [x, y] = [(e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height];
+        if (!stage.classList.toggle('is-close')) return;
+        stage.scrollTo({ left: side * Math.abs(x * image.offsetWidth - stage.clientWidth / 2), top: y * image.offsetHeight - stage.clientHeight / 2, behavior: 'instant' });
+      });
+      zoom.addEventListener('keydown', (e) => {
+        const step = { ArrowLeft: -side, ArrowRight: side }[e.key];
+        if (step && slides.length > 1 && !stage.classList.contains('is-close')) { e.preventDefault(); show(at + step); }
+      });
+      zoom.addEventListener('close', () => { gallery.scrollTo({ left: side * at * gallery.clientWidth, behavior: 'instant' }); });
+    }
 
     const form = $('[data-add-form]', product);
     if (form) {
@@ -253,11 +407,14 @@
           const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } });
           const data = await res.json();
           if (data.error) throw new Error(data.error);
-          toast(data.message, data.ok, data.ok ? { text: t('View cart'), href: `${base}/cart` } : null);
-          const badge = $('[data-cart-count]');
-          badge.textContent = data.count;
-          badge.hidden = !data.count;
-          $('[data-cart-link]').setAttribute('aria-label', t('Cart, :n items', { n: data.count }));
+          if (data.ok) {
+            const shown = slides[Math.round(Math.abs(gallery.scrollLeft) / gallery.clientWidth)];
+            openBag(data.bag);
+            settle(shown, idField.value);
+          } else {
+            toast(data.message, false);
+            setCount(data.count);
+          }
         } catch (err) {
           toast(err instanceof TypeError || err instanceof SyntaxError ? t('Not added: check your connection and try again.') : err.message, false);
         } finally {
@@ -267,7 +424,7 @@
     }
   }
 
-  $$('[data-autosubmit]').forEach((f) => f.addEventListener('change', () => f.requestSubmit()));
+  document.addEventListener('change', (e) => e.target.closest('[data-autosubmit]')?.requestSubmit());
   $$('[data-submit-once]').forEach((f) => f.addEventListener('submit', () => { $('button:not([type=button])', f).disabled = true; }));
   addEventListener('pageshow', (e) => { if (e.persisted) $$('[data-submit-once] button').forEach((b) => { b.disabled = false; }); });
 

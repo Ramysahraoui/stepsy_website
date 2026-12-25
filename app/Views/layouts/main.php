@@ -10,6 +10,9 @@ $pageTitle = $title ? "$title | $shop" : t(':shop: pyjamas for women', ['shop' =
 $metaDescription = ($description ?? '') ?: t('Pyjamas, nightdresses, robes and lounge sets. Cash on delivery across Algeria.');
 $cartCount = Cart::count();
 $nav = Category::active();
+// Account pages are lit by a bedside lamp. It switches on when you arrive, not at every click inside.
+$inAccount = static fn (string $path): bool => (bool) preg_match('#/account(/|$)#', $path);
+$lamp = !$inAccount(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '') ? '' : ($inAccount(parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH) ?: '') ? 'lamp' : 'lamp lamp-on');
 $scriptTexts = [];
 foreach (['Nothing for “:q”. Try a colour or a print.', 'See all :n results', 'Search is not answering. Press Enter to try the full page.', 'Choose a size.', 'Only :n left.', 'In stock.', 'Choose a size first.', 'View cart', 'Not added: check your connection and try again.', 'Free', 'Cart, :n items', 'DA'] as $text) {
     $scriptTexts[$text] = t($text);
@@ -91,7 +94,15 @@ $socials = array_filter([
     <div data-search-results class="mt-3" aria-live="polite"></div>
 </dialog>
 
-<main id="main" class="flex-1"><?= $content ?></main>
+<dialog id="bag" class="bag" aria-labelledby="bag-title">
+    <div class="bag-panel">
+        <div class="flex items-center justify-between px-6 pt-5 pb-3"><h2 id="bag-title" class="font-display text-3xl"><?= e(t('Your cart')) ?></h2><button type="button" class="-me-2 grid size-11 place-items-center" data-close aria-label="<?= e(t('Close cart')) ?>"><?= icon('close') ?></button></div>
+        <div class="contents" data-bag aria-live="polite"></div>
+        <div class="bag-silk" aria-hidden="true"></div>
+    </div>
+</dialog>
+
+<main id="main" class="flex-1 <?= $lamp ?>"><?= $content ?></main>
 
 <?php $phone = Setting::get('shop_phone'); $email = Setting::get('shop_email'); $address = Setting::get('shop_address'); ?>
 <footer class="mt-20 border-t border-line bg-black sm:mt-28">
