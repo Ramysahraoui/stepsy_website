@@ -18,6 +18,7 @@ abstract class ContentController extends Controller
     protected string $model;
     protected string $path;      // "categories"
     protected string $singular;  // "category"
+    protected int $imageSize = 1600; // longest side kept, in pixels
 
     /** @return array<string,mixed> */
     abstract protected function validated(Validator $v, ?array $row): array;
@@ -68,7 +69,7 @@ abstract class ContentController extends Controller
         $uploaded = null;
         if ($v->passes()) {
             try {
-                $uploaded = ImageUploader::storeAll(array_slice(ImageUploader::files('image'), 0, 1))[0] ?? null;
+                $uploaded = ImageUploader::storeAll(array_slice(ImageUploader::files('image'), 0, 1), $this->imageSize)[0] ?? null;
             } catch (UploadException $e) {
                 $v->fail('image', $e->getMessage());
             }
@@ -82,7 +83,10 @@ abstract class ContentController extends Controller
             $data['image'] = null;
         }
         try {
-            $row ? $this->model::update((int) $row['id'], $data) : $this->model::create($data);
+            \App\Core\Database::transaction(function () use ($row, $data): void {
+                $row ? $this->model::update((int) $row['id'], $data) : $id = $this->model::create($data);
+                $this->saved($id ?? (int) $row['id']);
+            });
         } catch (\Throwable $e) {
             ImageUploader::delete($uploaded);
             throw $e;
@@ -92,6 +96,11 @@ abstract class ContentController extends Controller
         }
         Session::flash('success', t(ucfirst($this->singular) . ' saved.'));
         self::redirect("/admin/{$this->path}");
+    }
+
+    /** Anything stored outside the row itself. */
+    protected function saved(int $id): void
+    {
     }
 
     protected function link(Validator $v, string $key): string

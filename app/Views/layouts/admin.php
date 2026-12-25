@@ -9,7 +9,7 @@ $pending = App\Models\Order::countsByStatus()['Pending'];
 $unreadMessages = ContactMessage::unreadCount();
 $links = [
     '/admin' => ['Dashboard', 0], '/admin/orders' => ['Orders', $pending], '/admin/customers' => ['Customers', 0], '/admin/products' => ['Products', 0],
-    '/admin/categories' => ['Categories', 0], '/admin/banners' => ['Banners', 0], '/admin/posts' => ['Posts', 0],
+    '/admin/categories' => ['Categories', 0], '/admin/collections' => ['Collections', 0], '/admin/banners' => ['Banners', 0], '/admin/posts' => ['Posts', 0],
     '/admin/messages' => ['Messages', $unreadMessages], '/admin/settings' => ['Settings', 0],
 ];
 $nav = static function () use ($links, $path): void { foreach ($links as $href => [$label, $count]):

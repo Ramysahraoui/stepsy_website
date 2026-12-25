@@ -86,6 +86,21 @@ final class Product extends Model
         ));
     }
 
+    /** Pieces of one collection, the favourites first. */
+    public static function inCollection(int $collectionId): array
+    {
+        return self::withColors(Database::all(
+            self::CARD . ' JOIN collection_product cp ON cp.product_id = p.id
+             WHERE cp.collection_id = ? AND p.is_published = 1 ORDER BY p.is_featured DESC, p.created_at DESC, p.id DESC', [$collectionId]
+        ));
+    }
+
+    /** Every product with its cover, for the dashboard's pickers. */
+    public static function choices(): array
+    {
+        return Database::all(self::CARD . ' ORDER BY p.name');
+    }
+
     public static function related(int $productId, int $limit = 4): array
     {
         return self::withColors(Database::all(

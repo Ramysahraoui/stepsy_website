@@ -32,7 +32,7 @@
                 <div class="flex justify-between text-xl font-bold"><dt><?= e(t('Total')) ?></dt><dd data-total aria-live="polite"><?= e(money($cart['subtotal'])) ?></dd></div>
             </dl>
             <p class="mt-4"><?= e(t('You pay in cash when the parcel arrives.')) ?></p>
-            <button class="btn mt-5 w-full"><?= e(t('Place order')) ?></button>
+            <button class="btn btn-jewel mt-5 w-full"><?= e(t('Place order')) ?></button>
         </aside>
     </form>
 </div>

@@ -241,4 +241,8 @@ return [
     'Previous image' => 'Image précédente',
     'Next image' => 'Image suivante',
     'Close' => 'Fermer',
+    'See the collection' => 'Voir la collection',
+    'The pieces' => 'Les pièces',
+    'Collection :name' => 'Collection :name',
+    'Collections' => 'Collections',
 ];

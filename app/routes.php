@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\Admin\BannerController;
 use App\Controllers\Admin\CategoryController;
+use App\Controllers\Admin\CollectionController as AdminCollectionController;
 use App\Controllers\Admin\CustomerController;
 use App\Controllers\Admin\MessageController;
 use App\Controllers\Admin\OrderController;
@@ -13,6 +14,7 @@ use App\Controllers\AccountController;
 use App\Controllers\AdminController;
 use App\Controllers\CartController;
 use App\Controllers\CheckoutController;
+use App\Controllers\CollectionController;
 use App\Controllers\ContactController;
 use App\Controllers\HomeController;
 use App\Controllers\JournalController;
@@ -26,6 +28,8 @@ return static function (Router $r): void {
     $r->get('/shop', [ShopController::class, 'index']);
     $r->get('/search', [ShopController::class, 'search']);
     $r->get('/product/{slug}', [ShopController::class, 'show']);
+    $r->get('/collections', [CollectionController::class, 'index']);
+    $r->get('/collections/{slug}', [CollectionController::class, 'show']);
     $r->get('/cart', [CartController::class, 'index']);
     $r->post('/cart/add', [CartController::class, 'add']);
     $r->post('/cart/update', [CartController::class, 'update']);
@@ -69,7 +73,7 @@ return static function (Router $r): void {
         $r->post('/admin/products/{id:int}/publish', [ProductController::class, 'togglePublish']);
         $r->post('/admin/products/{id:int}/delete', [ProductController::class, 'destroy']);
 
-        foreach (['categories' => CategoryController::class, 'banners' => BannerController::class, 'posts' => PostController::class] as $name => $class) {
+        foreach (['categories' => CategoryController::class, 'collections' => AdminCollectionController::class, 'banners' => BannerController::class, 'posts' => PostController::class] as $name => $class) {
             $r->get("/admin/$name", [$class, 'index']);
             $r->get("/admin/$name/new", [$class, 'create']);
             $r->post("/admin/$name", [$class, 'store']);

@@ -86,6 +86,12 @@ Customers can create an account with a phone number and a password to see all th
 
 If you installed the shop before it had accounts, back up the database and import `database/upgrade-accounts.sql` once, **before** deploying the new files.
 
+## Collections
+
+A collection is a full-screen photo, a short story and a few chosen pieces (**Collections** in the dashboard). The first one also opens the homepage. A collection without a published product stays out of the shop.
+
+If you installed the shop before it had collections, import `database/upgrade-collections.sql` once. Until then the shop works as before, without them. The script adds two hidden examples you can edit or delete.
+
 ## Email alerts
 
 The owner gets an email for each new order and contact message. Set `MAIL_TO`, then choose a driver:

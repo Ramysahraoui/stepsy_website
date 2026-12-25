@@ -7,6 +7,7 @@ use App\Core\Controller;
 use App\Core\Session;
 use App\Core\View;
 use App\Models\Category;
+use App\Models\Collection;
 use App\Models\Product;
 
 final class ShopController extends Controller
@@ -78,6 +79,7 @@ final class ShopController extends Controller
             'product' => $product,
             'images' => $images,
             'variants' => $variants,
+            'collection' => Collection::ofProduct($id),
             'related' => Product::related($id),
         ]);
     }

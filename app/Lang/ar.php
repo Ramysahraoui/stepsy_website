@@ -259,4 +259,8 @@ return [
     'Previous image' => 'الصورة السابقة',
     'Next image' => 'الصورة التالية',
     'Close' => 'إغلاق',
+    'See the collection' => 'اكتشفي المجموعة',
+    'The pieces' => 'القطع',
+    'Collection :name' => 'مجموعة :name',
+    'Collections' => 'المجموعات',
 ];

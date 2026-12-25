@@ -16,7 +16,7 @@
         <aside class="self-start rounded-sm bg-blush p-6">
             <p class="flex justify-between text-lg font-semibold"><span><?= e(t('Subtotal')) ?></span><span><?= e(money($cart['subtotal'])) ?></span></p>
             <p class="mt-1"><?= e(t('Delivery is added once you choose your wilaya.')) ?></p>
-            <a class="btn mt-5 w-full" href="<?= e(url('checkout')) ?>"><?= e(t('Check out')) ?></a>
+            <a class="btn btn-jewel mt-5 w-full" href="<?= e(url('checkout')) ?>"><?= e(t('Check out')) ?></a>
             <a class="link mt-4 block text-center" href="<?= e(url('shop')) ?>"><?= e(t('Keep shopping')) ?></a>
         </aside>
     </div>

@@ -10,6 +10,7 @@ $pageTitle = $title ? "$title | $shop" : t(':shop: pyjamas for women', ['shop' =
 $metaDescription = ($description ?? '') ?: t('Pyjamas, nightdresses, robes and lounge sets. Cash on delivery across Algeria.');
 $cartCount = Cart::count();
 $nav = Category::active();
+$collections = App\Models\Collection::active();
 // Account pages are lit by a bedside lamp. It switches on when you arrive, not at every click inside.
 $inAccount = static fn (string $path): bool => (bool) preg_match('#/account(/|$)#', $path);
 $lamp = !$inAccount(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '') ? '' : ($inAccount(parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH) ?: '') ? 'lamp' : 'lamp lamp-on');
@@ -75,6 +76,7 @@ $socials = array_filter([
     </div>
     <nav class="flex flex-col font-display text-3xl" aria-label="<?= e(t('Menu')) ?>">
         <a class="border-b border-line py-3.5" href="<?= e(url('shop')) ?>"><?= e(t('Shop all')) ?></a>
+        <?php if ($collections): ?><a class="border-b border-line py-3.5" href="<?= e(url('collections')) ?>"><?= e(t('Collections')) ?></a><?php endif; ?>
         <?php foreach ($nav as $item): ?>
             <a class="border-b border-line py-3.5" href="<?= e(url('shop', ['category' => $item['slug']])) ?>"><?= e($item['name']) ?></a>
         <?php endforeach; ?>
@@ -112,7 +114,7 @@ $socials = array_filter([
             <p class="mt-5 max-w-xs leading-relaxed text-soft"><?= e(t('Pyjamas for women. Order online and pay in cash when your parcel arrives.')) ?></p>
         </div>
         <nav aria-labelledby="footer-shop"><h2 id="footer-shop" class="mb-3 font-display text-2xl"><?= e(t('Shop')) ?></h2>
-            <ul><?php foreach ([['slug' => '', 'name' => t('Shop all')], ...$nav] as $item): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul>
+            <ul><?php if ($collections): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('collections')) ?>"><?= e(t('Collections')) ?></a></li><?php endif; ?><?php foreach ([['slug' => '', 'name' => t('Shop all')], ...$nav] as $item): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul>
         </nav>
         <nav aria-labelledby="footer-help"><h2 id="footer-help" class="mb-3 font-display text-2xl"><?= e(t('Help')) ?></h2>
             <ul><?php foreach (['contact' => t('Contact'), 'account' => t('My account'), 'journal' => t('Journal'), 'cart' => t('Your cart')] as $path => $label): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ul>
@@ -121,7 +123,7 @@ $socials = array_filter([
             <?php if ($socials): ?>
                 <h2 class="mb-4 font-display text-2xl"><?= e(t('Follow us')) ?></h2>
                 <ul class="flex flex-wrap gap-3"><?php foreach ($socials as $name => [$label, $link]): ?>
-                    <li><a class="grid size-13 place-items-center rounded-full border border-soft/50 transition-colors hover:border-berry hover:bg-berry hover:text-white" href="<?= e(safe_link($link)) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('Stepsy on :network', ['network' => $label])) ?>"><?= icon($name) ?></a></li>
+                    <li><a class="grid size-13 place-items-center rounded-full border border-soft/50 transition-colors hover:border-ink" href="<?= e(safe_link($link)) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('Stepsy on :network', ['network' => $label])) ?>"><?= icon($name) ?></a></li>
                 <?php endforeach; ?></ul>
             <?php endif; ?>
             <address class="mt-6 flex flex-col items-start text-soft not-italic">

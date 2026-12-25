@@ -1,5 +1,5 @@
 <?php
-/** @var ?array $hero @var array $promos @var array $categories @var array $featured @var array $newest @var array $articles */
+/** @var ?array $hero @var array $promos @var array $categories @var ?array $collection @var array $featured @var array $newest @var array $articles */
 use App\Core\View;
 use App\Models\Setting;
 ?>
@@ -24,6 +24,8 @@ use App\Models\Setting;
 
 <?php /* Slides over the photo, which stays still behind it. */ ?>
 <div class="relative z-10 bg-sheet" data-after-hero>
+<?php if ($collection): ?><?= View::partial('collections/_cover', ['collection' => $collection, 'tag' => 'h2', 'link' => true]) ?><?php endif; ?>
+
 <?php if ($categories): ?>
 <section class="wrap max-w-[96rem] lg:px-10 pt-24 sm:pt-40" aria-labelledby="collections">
     <h2 id="collections" class="title" data-light><?= e(t('Shop by category')) ?></h2>
@@ -49,13 +51,13 @@ use App\Models\Setting;
 <?php endif; ?>
 
 <?php foreach ($promos as $promo): ?>
-<section class="mt-24 bg-berry text-white sm:mt-40">
+<section class="mt-24 border-y border-line sm:mt-40">
     <div class="<?= $promo['image'] ? 'grid lg:grid-cols-2' : '' ?>">
         <?php if ($promo['image']): ?><img src="<?= e(image_url($promo['image'])) ?>" alt="" loading="lazy" class="aspect-4/3 size-full object-cover"><?php endif; ?>
-        <div class="wrap flex max-w-[96rem] lg:px-10 flex-col items-start justify-between gap-8 py-14 sm:py-20 <?= $promo['image'] ? 'justify-center' : 'lg:flex-row lg:items-end' ?>">
+        <div class="wrap flex max-w-[96rem] lg:px-10 flex-col items-start justify-between gap-8 py-16 sm:py-28 <?= $promo['image'] ? 'justify-center' : 'lg:flex-row lg:items-end' ?>">
             <div class="max-w-2xl"><h2 class="font-display text-5xl leading-[1.02] sm:text-7xl lg:text-8xl" data-light><?= e($promo['title']) ?></h2>
             <?php if ($promo['subtitle']): ?><p class="mt-4 text-lg"><?= e($promo['subtitle']) ?></p><?php endif; ?></div>
-            <?php if ($promo['button_label']): ?><a class="inline-flex min-h-13 shrink-0 items-center rounded-sm bg-black px-8 font-semibold text-white hover:bg-white hover:text-black" href="<?= e(safe_link($promo['button_link'])) ?>"><?= e($promo['button_label']) ?></a><?php endif; ?>
+            <?php if ($promo['button_label']): ?><a class="btn shrink-0" href="<?= e(safe_link($promo['button_link'])) ?>"><?= e($promo['button_label']) ?></a><?php endif; ?>
         </div>
     </div>
 </section>

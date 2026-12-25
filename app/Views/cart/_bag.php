@@ -12,7 +12,7 @@
         <div class="border-t border-line px-6 pt-5 pb-6">
             <p class="flex justify-between text-lg font-semibold"><span><?= e(t('Subtotal')) ?></span><span><?= e(money($cart['subtotal'])) ?></span></p>
             <p class="mt-1 text-soft"><?= e(t('Delivery is added once you choose your wilaya.')) ?></p>
-            <a class="btn mt-4 w-full" href="<?= e(url('checkout')) ?>"><?= e(t('Check out')) ?></a>
+            <a class="btn btn-jewel mt-4 w-full" href="<?= e(url('checkout')) ?>"><?= e(t('Check out')) ?></a>
             <a class="link mt-4 block text-center" href="<?= e(url('cart')) ?>"><?= e(t('View cart')) ?></a>
         </div>
     <?php endif; ?>

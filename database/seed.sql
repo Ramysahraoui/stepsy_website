@@ -134,6 +134,15 @@ INSERT INTO category_product (category_id, product_id) VALUES
 (1, 12),
 (4, 12);
 
+INSERT INTO collections (name, slug, tagline, story, image, sort_order, is_active, translations) VALUES
+('Clair de lune', 'clair-de-lune', 'Bleu nuit, satin de coton et une lampe laissée allumée.', 'Trois pièces pour la dernière heure du soir. Un ensemble semé de lunes en satin de coton, un pyjama à fines rayures en popeline, et un peignoir à nouer par-dessus.\n\nLes coupes sont amples et couvrantes : manches longues et pantalon large.', 'assets/collections/satin-midnight.webp', 1, 1, '{"ar": {"name": "ضوء القمر", "tagline": "أزرق ليلي وساتان قطني ومصباح تُرك مضاءً.", "story": "ثلاث قطع لآخر ساعة من المساء. طقم من الساتان القطني تزيّنه أقمار صغيرة، وبيجامة من البوبلين بخطوط رفيعة، وروب يُربط فوقهما.\\n\\nالقصّات واسعة وساترة: أكمام طويلة وسروال واسع."}, "en": {"name": "Moonlight", "tagline": "Midnight blue, cotton satin and a lamp left on.", "story": "Three pieces for the last hour of the evening. A cotton satin set scattered with moons, a pinstripe pyjama in poplin, and a robe to tie over them.\\n\\nThe cuts are loose and covering: long sleeves and wide trousers."}}'),
+('Nuits froides', 'nuits-froides', 'Flanelle grattée et polaire épaisse pour les chambres froides.', 'Quand il fait froid dans la chambre, l’épaisseur compte plus que l’imprimé. La flanelle est grattée, la polaire est épaisse, et le peignoir croisé a deux poches et une ceinture à nouer.', 'assets/collections/satin-ivory.webp', 2, 1, '{"ar": {"name": "ليالٍ باردة", "tagline": "فلانيل ناعم وفليس سميك للغرف الباردة.", "story": "عندما تبرد الغرفة تصبح سماكة القماش أهم من نقشته. الفلانيل ناعم، والفليس سميك، وللروب الملفوف جيبان وحزام يُربط."}, "en": {"name": "Cold nights", "tagline": "Brushed flannel and thick fleece for cold bedrooms.", "story": "When the bedroom is cold, weight matters more than print. The flannel is brushed, the fleece is thick, and the wrap robe has two pockets and a tie belt."}}');
+
+INSERT INTO collection_product (collection_id, product_id)
+SELECT c.id, p.id FROM collections c JOIN products p ON p.slug IN ('moonlight', 'pinstripe', 'cloud-robe') WHERE c.slug = 'clair-de-lune';
+INSERT INTO collection_product (collection_id, product_id)
+SELECT c.id, p.id FROM collections c JOIN products p ON p.slug IN ('winter-check', 'hooded-lounge', 'cloud-robe') WHERE c.slug = 'nuits-froides';
+
 INSERT INTO product_images (product_id, path, color, sort_order) VALUES
 (1, 'assets/products/candy-stripe-rose-1.svg', 'Rose', 0),
 (1, 'assets/products/candy-stripe-rose-2.svg', 'Rose', 1),

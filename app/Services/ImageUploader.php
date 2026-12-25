@@ -39,12 +39,12 @@ final class ImageUploader
      * @return list<string> paths relative to /public
      * @throws UploadException with a message for the admin
      */
-    public static function storeAll(array $files): array
+    public static function storeAll(array $files, int $max = 1600): array
     {
         $paths = [];
         try {
             foreach ($files as $file) {
-                $paths[] = self::store($file);
+                $paths[] = self::store($file, $max);
             }
         } catch (\Throwable $e) {
             array_map(self::delete(...), $paths);
@@ -53,7 +53,7 @@ final class ImageUploader
         return $paths;
     }
 
-    private static function store(array $file): string
+    private static function store(array $file, int $max): string
     {
         $name = mb_substr(basename($file['name']), 0, 60);
         if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file['size'] > self::MAX_BYTES) {
@@ -78,7 +78,7 @@ final class ImageUploader
         if (!$image) {
             throw new UploadException(t(':file is damaged and cannot be read.', ['file' => $name]));
         }
-        $image = self::shrink($image, 1600);     // before rotating, to save memory
+        $image = self::shrink($image, $max);     // before rotating, to save memory
         $image = self::upright($image, $type === 'image/jpeg' ? $file['tmp_name'] : null);
 
         $folder = 'uploads/' . date('Y/m');

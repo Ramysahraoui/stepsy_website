@@ -138,10 +138,10 @@
     if (!next) return;
     const card = $$('.card').find((c) => $('h3 a', c).href === next.split('#')[0] && c.matches(':hover, :focus-within, .is-chosen'));
     if (!card) return;
-    $('.gallery')?.style.setProperty('view-transition-name', 'none');
+    $('.gallery')?.classList.add('is-leaving');
     const frame = $('[data-veil]', card);
     frame.style.viewTransitionName = 'piece';
-    e.viewTransition.finished.finally(() => { frame.style.viewTransitionName = ''; $('.gallery')?.style.removeProperty('view-transition-name'); }).catch(() => {});
+    e.viewTransition.finished.finally(() => { frame.style.viewTransitionName = ''; $('.gallery')?.classList.remove('is-leaving'); }).catch(() => {});
   });
   document.addEventListener('click', (e) => {
     $$('.card.is-chosen').forEach((c) => c.classList.remove('is-chosen'));
@@ -316,16 +316,27 @@
   const product = $('[data-product]');
   if (product) {
     const gallery = $('[data-gallery]', product);
-    const slides = $$('img', gallery);
-    const thumbs = $$('[data-thumbs] button', product);
-    const smooth = calm ? 'auto' : 'smooth';
+    const all = $$('img', gallery);
+    let slides = all; // the photos of the chosen colour
+    const lines = $('[data-lines]', product);
     const side = document.dir === 'rtl' ? -1 : 1; // browsers count scrollLeft down from 0 in Arabic
-    const go = (i) => gallery.scrollTo({ left: side * i * gallery.clientWidth, behavior: smooth });
-    thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => go(i)));
-    gallery.addEventListener('scroll', debounce(() => {
-      const now = Math.round(Math.abs(gallery.scrollLeft) / gallery.clientWidth);
-      thumbs.forEach((thumb, i) => (i === now ? thumb.setAttribute('aria-current', 'true') : thumb.removeAttribute('aria-current')));
-    }, 60), { passive: true });
+    // Phones swipe sideways; computers show the photos one under the other.
+    const current = () => {
+      if (gallery.scrollWidth > gallery.clientWidth + 2) return Math.round(Math.abs(gallery.scrollLeft) / gallery.clientWidth);
+      const i = slides.findIndex((s) => s.getBoundingClientRect().bottom > innerHeight / 3);
+      return Math.max(0, i);
+    };
+    const markLine = () => { const now = current(); [...lines.children].forEach((line, i) => line.classList.toggle('is-on', i === now)); };
+    const showColor = (color) => {
+      const own = all.some((s) => s.dataset.color === color);
+      all.forEach((s) => { s.hidden = own && s.dataset.color !== '' && s.dataset.color !== color; });
+      slides = all.filter((s) => !s.hidden);
+      gallery.scrollLeft = 0;
+      lines.replaceChildren(...(slides.length > 1 ? slides.map(() => el('i')) : []));
+      markLine();
+    };
+    showColor(null);
+    gallery.addEventListener('scroll', debounce(markLine, 40), { passive: true });
 
     /* Full screen: tap to come closer, scroll to look around */
     const zoom = $('#zoom');
@@ -340,9 +351,9 @@
         const count = $('[data-zoom-count]', zoom);
         if (count) count.textContent = `${at + 1} / ${slides.length}`;
       };
-      const open = (i) => { show(i); zoom.showModal(); };
-      slides.forEach((slide, i) => slide.addEventListener('click', () => open(i)));
-      $('[data-zoom]', product).addEventListener('click', () => open(Math.round(Math.abs(gallery.scrollLeft) / gallery.clientWidth)));
+      const open = (i) => { $$('[data-zoom-step], [data-zoom-count]', zoom).forEach((n) => { n.hidden = slides.length < 2; }); show(i); zoom.showModal(); };
+      all.forEach((slide) => slide.addEventListener('click', () => open(slides.indexOf(slide))));
+      $('[data-zoom]', product).addEventListener('click', () => open(current()));
       $$('[data-zoom-step]', zoom).forEach((b) => b.addEventListener('click', () => show(at + +b.dataset.zoomStep)));
       stage.addEventListener('click', (e) => {
         const box = image.getBoundingClientRect();
@@ -377,7 +388,7 @@
         if (open.length === 1) open[0].checked = true;
         const variant = variants.find((x) => x.color === color && x.size === picked('size')?.value);
         idField.value = variant?.id ?? '';
-        stock.className = `min-h-6 font-medium ${variant?.low ? 'text-link' : 'text-soft'}`;
+        stock.className = `min-h-6 font-medium ${variant?.low ? 'text-ink' : 'text-soft'}`;
         stock.textContent = !variant ? t('Choose a size.') : variant.low ? t('Only :n left.', { n: variant.stock }) : t('In stock.');
         [...quantity.options].forEach((o) => { o.disabled = o.hidden = variant ? +o.value > variant.stock : false; });
         if (variant && +quantity.value > variant.stock) quantity.value = String(variant.stock);
@@ -385,20 +396,36 @@
       form.addEventListener('change', (e) => {
         refresh();
         if (e.target.name === 'color') {
-          const i = slides.findIndex((s) => s.dataset.color === e.target.value);
-          if (i >= 0) go(i);
+          showColor(e.target.value);
+          gallery.classList.remove('is-changing');
+          void gallery.offsetWidth; // start the light again
+          gallery.classList.add('is-changing');
         }
       });
       refresh();
-      const firstSlide = slides.findIndex((s) => s.dataset.color === picked('color').value);
-      if (firstSlide > 0) gallery.scrollLeft = side * firstSlide * gallery.clientWidth;
+      showColor(picked('color').value);
+
+      /* Phones: name, price and button stay in reach until the real button is on screen */
+      const bar = $('[data-buy-bar]');
+      const add = $('[data-add]', form);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+          const up = !entry.isIntersecting && entry.boundingClientRect.top > 0;
+          bar.classList.toggle('is-up', up);
+          bar.inert = !up;
+        }).observe(add);
+      }
+      $('button', bar).addEventListener('click', () => {
+        if (!idField.value) $('input[name="size"]', form).closest('fieldset').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+        form.requestSubmit();
+      });
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!idField.value) {
           stock.className = 'min-h-6 font-medium text-alarm';
           stock.textContent = t('Choose a size first.');
-          $('input[name="size"]:not(:disabled)', form)?.focus();
+          $('input[name="size"]:not(:disabled)', form)?.focus({ preventScroll: true });
           return;
         }
         const button = $('button', form);
@@ -408,7 +435,7 @@
           const data = await res.json();
           if (data.error) throw new Error(data.error);
           if (data.ok) {
-            const shown = slides[Math.round(Math.abs(gallery.scrollLeft) / gallery.clientWidth)];
+            const shown = slides[current()];
             openBag(data.bag);
             settle(shown, idField.value);
           } else {

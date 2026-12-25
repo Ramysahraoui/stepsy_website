@@ -1,5 +1,5 @@
 <?php
-/** @var array $product @var array $images @var array $variants @var array $related */
+/** @var array $product @var array $images @var array $variants @var array $related @var ?array $collection */
 $colors = [];
 foreach ($variants as $variant) {
     $colors[$variant['color']] = $variant['color_hex'];
@@ -12,36 +12,31 @@ foreach ($variants as $variant) {
     if ($variant['stock'] > 0) { $first = $variant['color']; break; }
 }
 $first ??= array_key_first($colors);
+usort($images, static fn ($a, $b) => ($b['color'] === $first) <=> ($a['color'] === $first)); // its photos come first
 $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'], 'color' => $v['color'], 'stock' => min(10, (int) $v['stock']), 'low' => $v['stock'] > 0 && $v['stock'] <= $product['low_stock_threshold']], $variants);
 ?>
-<div class="wrap max-w-7xl pt-5 sm:pt-8" data-product data-variants="<?= e(json_encode($data)) ?>">
-    <nav class="mb-4 text-soft" aria-label="<?= e(t('Breadcrumb')) ?>"><a class="hover:text-link hover:underline" href="<?= e(url('shop')) ?>"><?= e(t('All pyjamas')) ?></a> / <span aria-current="page"><?= e($product['name']) ?></span></nav>
+<div data-product data-variants="<?= e(json_encode($data)) ?>">
     <?= App\Core\View::partial('partials/flash') ?>
-    <div class="grid gap-8 lg:grid-cols-[7fr_5fr] lg:gap-14">
-        <div class="min-w-0">
-            <div class="gallery relative -mx-4 sm:mx-0"><div class="no-bar flex snap-x snap-mandatory overflow-x-auto bg-tile" data-gallery tabindex="0" role="group" aria-label="<?= e(t('Product images')) ?>">
+    <div class="piece">
+        <div class="relative min-w-0">
+            <div class="gallery no-bar" data-gallery tabindex="0" role="group" aria-label="<?= e(t('Product images')) ?>">
                 <?php foreach ($images ?: [['path' => null, 'color' => '']] as $i => $image): ?>
-                    <img src="<?= e(image_url($image['path'])) ?>" data-color="<?= e($image['color']) ?>" alt="<?= e($product['name'] . ($image['color'] ? ', ' . color_name($image['color']) : '') . ', ' . t('view :n', ['n' => $i + 1])) ?>" width="900" height="1125" class="aspect-4/5 max-h-[46rem] w-full shrink-0 snap-center object-cover" <?= $i ? 'loading="lazy"' : 'fetchpriority="high"' ?>>
+                    <img src="<?= e(image_url($image['path'])) ?>" data-color="<?= e($image['color']) ?>" alt="<?= e($product['name'] . ($image['color'] ? ', ' . color_name($image['color']) : '') . ', ' . t('view :n', ['n' => $i + 1])) ?>" width="900" height="1125" <?= $i ? 'loading="lazy"' : 'fetchpriority="high"' ?>>
                 <?php endforeach; ?>
             </div>
-            <?php if ($images): ?><button type="button" class="absolute end-3 bottom-3 grid size-12 place-items-center rounded-full bg-black/70 text-white hover:bg-black" data-zoom data-js-only hidden aria-label="<?= e(t('View full screen')) ?>"><?= icon('expand', 'size-5') ?></button><?php endif; ?></div>
-            <?php if (count($images) > 1): ?>
-            <div class="no-bar mt-3 flex gap-2 overflow-x-auto p-1" data-thumbs>
-                <?php foreach ($images as $i => $image): ?>
-                    <button type="button" class="w-16 shrink-0 overflow-hidden rounded-sm border-2 border-transparent aria-[current=true]:border-link sm:w-20" aria-label="<?= e(t('Show image :n', ['n' => $i + 1])) ?>" <?= $i ? '' : 'aria-current="true"' ?>><img src="<?= e(image_url($image['path'], true)) ?>" alt="" class="aspect-4/5 w-full object-cover" loading="lazy"></button>
-                <?php endforeach; ?>
-            </div>
-            <?php endif; ?>
+            <div class="gallery-lines" data-lines aria-hidden="true"></div>
+            <?php if ($images): ?><button type="button" class="absolute end-3 top-3 grid size-12 place-items-center rounded-full bg-black/50 text-white hover:bg-black" data-zoom data-js-only hidden aria-label="<?= e(t('View full screen')) ?>"><?= icon('expand', 'size-5') ?></button><?php endif; ?>
         </div>
 
-        <div class="lg:sticky lg:top-28 lg:self-start">
-            <h1 class="font-display text-4xl leading-tight "><?= e($product['name']) ?></h1>
-            <p class="mt-3 text-2xl font-semibold"><?= e(money($product['price'])) ?>
-                <?php if ($product['compare_at_price']): ?><s class="ms-2 text-lg font-normal text-soft"><span class="sr-only"><?= e(t('Before:')) ?> </span><?= e(money($product['compare_at_price'])) ?></s><?php endif; ?></p>
-            <p class="mt-4 max-w-prose text-lg leading-relaxed"><?= nl2br(e($product['description'])) ?></p>
+        <div class="piece-details">
+            <?php if ($collection): ?><p class="mb-3"><a class="link" href="<?= e(url('collections/' . $collection['slug'])) ?>"><?= e(t('Collection :name', ['name' => $collection['name']])) ?></a></p>
+            <?php else: ?><nav class="mb-3" aria-label="<?= e(t('Breadcrumb')) ?>"><a class="link" href="<?= e(url('shop')) ?>"><?= e(t('All pyjamas')) ?></a></nav><?php endif; ?>
+            <h1 class="font-display text-5xl leading-[1.04] xl:text-6xl"><?= e($product['name']) ?></h1>
+            <p class="mt-4 text-xl"><?= App\Core\View::partial('shop/_price', compact('product')) ?></p>
+            <p class="mt-6 max-w-prose text-lg leading-relaxed text-soft"><?= nl2br(e($product['description'])) ?></p>
 
             <?php if ($inStock): ?>
-            <form method="post" action="<?= e(url('cart/add')) ?>" class="mt-6 space-y-5" data-add-form>
+            <form method="post" action="<?= e(url('cart/add')) ?>" class="mt-8 space-y-6" data-add-form>
                 <?= csrf_field() ?>
                 <noscript><label class="field"><span class="label"><?= e(t('Colour and size')) ?></span><select class="input" name="variant_id" required>
                     <?php foreach ($variants as $variant): if ($variant['stock'] > 0): ?><option value="<?= (int) $variant['id'] ?>"><?= e(color_name($variant['color']) . ', ' . $variant['size']) ?></option><?php endif; endforeach; ?>
@@ -65,16 +60,16 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
                 <div class="flex gap-3">
                     <div class="w-24"><label class="sr-only" for="quantity"><?= e(t('Quantity')) ?></label>
                         <select class="input" id="quantity" name="quantity"><?php for ($n = 1; $n <= 10; $n++): ?><option><?= $n ?></option><?php endfor; ?></select></div>
-                    <button class="btn flex-1"><?= e(t('Add to cart')) ?></button>
+                    <button class="btn btn-jewel flex-1" data-add><?= e(t('Add to cart')) ?></button>
                 </div>
             </form>
             <?php else: ?>
                 <p class="notice notice-info mt-6"><?= e(t('Sold out for now.')) ?> <a class="link" href="<?= e(url('contact')) ?>"><?= e(t('Ask us when it is back')) ?></a></p>
             <?php endif; ?>
 
-            <dl class="mt-8 space-y-3 border-t border-line pt-6">
+            <dl class="mt-10 divide-y divide-line border-y border-line">
                 <?php foreach ([t('Fabric') => $product['fabric'], t('Care') => $product['care'], t('Payment') => t('Cash, when your parcel arrives')] as $label => $value): if ($value): ?>
-                    <div class="grid grid-cols-[6rem_1fr] gap-3"><dt class="font-semibold"><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
+                    <div class="grid grid-cols-[7rem_1fr] gap-3 py-4"><dt class="text-soft"><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
                 <?php endif; endforeach; ?>
             </dl>
         </div>
@@ -90,9 +85,15 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
         <?php endif; ?>
     </dialog>
     <?php endif; ?>
+    <?php if ($inStock): ?>
+    <div class="buy-bar" data-buy-bar data-js-only hidden inert>
+        <div class="min-w-0"><p class="truncate font-medium"><?= e($product['name']) ?></p><p class="text-soft"><?= e(money($product['price'])) ?></p></div>
+        <button type="button" class="btn btn-jewel shrink-0 px-6"><?= e(t('Add to cart')) ?></button>
+    </div>
+    <?php endif; ?>
     <?php if ($related): ?>
-    <section class="pt-16 sm:pt-24"><h2 class="title" data-light><?= e(t('You may also like')) ?></h2>
-        <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6"><?php foreach ($related as $product) { echo App\Core\View::partial('shop/_card', compact('product')); } ?></div>
+    <section class="wrap max-w-[96rem] pt-24 sm:pt-40 lg:px-10"><h2 class="title" data-light><?= e(t('You may also like')) ?></h2>
+        <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5"><?php foreach ($related as $product) { echo App\Core\View::partial('shop/_card', compact('product')); } ?></div>
     </section>
     <?php endif; ?>
 </div>
