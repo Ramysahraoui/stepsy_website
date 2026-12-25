@@ -33,7 +33,7 @@ foreach (['Nothing for “:q”. Try a colour or a print.', 'See all :n results'
     <meta name="base-path" content="<?= e(rtrim(url('/'), '/')) ?>">
     <meta name="texts" content="<?= e(json_encode($scriptTexts, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) ?>">
     <link rel="icon" href="<?= e(asset('brand/favicon.svg')) ?>" type="image/svg+xml">
-    <link rel="preload" href="<?= e(url('assets/fonts/figtree-latin-wght-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="<?= e(url('assets/fonts/jost-latin-wght-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
     <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </head>
@@ -70,7 +70,7 @@ $socials = array_filter([
         <img src="<?= e(asset('brand/logo.svg')) ?>" alt="Stepsy" width="134" height="101" class="h-14 w-auto">
         <button type="button" class="-me-2 grid size-11 place-items-center" data-close aria-label="<?= e(t('Close menu')) ?>"><?= icon('close') ?></button>
     </div>
-    <nav class="flex flex-col font-display text-2xl" aria-label="<?= e(t('Menu')) ?>">
+    <nav class="flex flex-col font-display text-3xl" aria-label="<?= e(t('Menu')) ?>">
         <a class="border-b border-line py-3.5" href="<?= e(url('shop')) ?>"><?= e(t('Shop all')) ?></a>
         <?php foreach ($nav as $item): ?>
             <a class="border-b border-line py-3.5" href="<?= e(url('shop', ['category' => $item['slug']])) ?>"><?= e($item['name']) ?></a>
@@ -100,15 +100,15 @@ $socials = array_filter([
             <img src="<?= e(asset('brand/logo.svg')) ?>" alt="Stepsy" width="134" height="101" loading="lazy" class="h-32 w-auto lg:h-40">
             <p class="mt-5 max-w-xs leading-relaxed text-soft"><?= e(t('Pyjamas for women. Order online and pay in cash when your parcel arrives.')) ?></p>
         </div>
-        <nav aria-labelledby="footer-shop"><h2 id="footer-shop" class="mb-3 font-display text-xl"><?= e(t('Shop')) ?></h2>
+        <nav aria-labelledby="footer-shop"><h2 id="footer-shop" class="mb-3 font-display text-2xl"><?= e(t('Shop')) ?></h2>
             <ul><?php foreach ([['slug' => '', 'name' => t('Shop all')], ...$nav] as $item): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul>
         </nav>
-        <nav aria-labelledby="footer-help"><h2 id="footer-help" class="mb-3 font-display text-xl"><?= e(t('Help')) ?></h2>
+        <nav aria-labelledby="footer-help"><h2 id="footer-help" class="mb-3 font-display text-2xl"><?= e(t('Help')) ?></h2>
             <ul><?php foreach (['contact' => t('Contact'), 'account' => t('My account'), 'journal' => t('Journal'), 'cart' => t('Your cart')] as $path => $label): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ul>
         </nav>
         <div class="sm:col-span-2 lg:col-span-1">
             <?php if ($socials): ?>
-                <h2 class="mb-4 font-display text-xl"><?= e(t('Follow us')) ?></h2>
+                <h2 class="mb-4 font-display text-2xl"><?= e(t('Follow us')) ?></h2>
                 <ul class="flex flex-wrap gap-3"><?php foreach ($socials as $name => [$label, $link]): ?>
                     <li><a class="grid size-13 place-items-center rounded-full border border-soft/50 transition-colors hover:border-berry hover:bg-berry hover:text-white" href="<?= e(safe_link($link)) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('Stepsy on :network', ['network' => $label])) ?>"><?= icon($name) ?></a></li>
                 <?php endforeach; ?></ul>

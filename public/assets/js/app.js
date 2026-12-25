@@ -15,7 +15,7 @@
   $$('[data-no-js]').forEach((n) => { n.hidden = true; });
   $$('[data-js-only]').forEach((n) => { n.hidden = false; });
 
-  /* Clear header while it is on the photo, black once the page has slid past it */
+  /* Clear header while it is on the hero, black once the page has slid past it */
   const hero = $('[data-hero]');
   if (hero) {
     const header = $('[data-header]');
@@ -26,37 +26,35 @@
     paint();
   }
 
-  /* Little raindrops on the glass in front of the sign. Each one is a tiny lens: it shows the photo upside down. */
-  const photo = $('[data-rain] img');
-  if (photo) {
+  /* Little raindrops on the glass in front of the sign. Each one is a tiny lens: it holds the whole sign, upside down. */
+  const sign = $('[data-sign]');
+  if (sign) {
     const canvas = $('.hero-drops');
     const ctx = canvas.getContext('2d');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let width, height, ratio, top, bottom, drops = [], visible = true, frame = 0;
-    const lens = (x, y, r) => {
+    let width, height, ratio, top, bottom, title, drops = [], visible = true, frame = 0;
+    const lens = (r) => {
       const size = Math.ceil(r * 2 * ratio);
       const c = Object.assign(el('canvas'), { width: size, height: size });
       const g = c.getContext('2d');
       const mid = size / 2;
       g.beginPath(); g.ellipse(mid, mid, mid * .9, mid * .98, 0, 0, 7); g.clip();
-      const scale = photo.naturalWidth / width; // photo pixels per page pixel
-      const view = Math.min(r * 16, width / 2);
-      const clamp = (v, max) => Math.max(0, Math.min(v, max));
       g.translate(size, size); g.rotate(Math.PI);
-      g.drawImage(photo, clamp((x - view / 2) * scale, photo.naturalWidth - view * scale), clamp((y - view / 2) * scale, photo.naturalHeight - view * scale), view * scale, view * scale, 0, 0, size, size);
+      g.drawImage(sign, -size * .1, size * .12, size * 1.2, size * .7);
       g.setTransform(1, 0, 0, 1, 0, 0);
-      const shade = g.createRadialGradient(mid, mid * .9, mid * .35, mid, mid, mid);
-      shade.addColorStop(0, 'rgba(255,255,255,.16)'); shade.addColorStop(.7, 'rgba(255,255,255,.05)'); shade.addColorStop(1, 'rgba(0,0,0,.5)');
-      g.fillStyle = shade; g.fillRect(0, 0, size, size);
+      const rim = g.createRadialGradient(mid, mid, mid * .6, mid, mid, mid);
+      rim.addColorStop(0, 'rgba(255,200,225,.03)'); rim.addColorStop(1, 'rgba(255,200,225,.3)');
+      g.fillStyle = rim; g.fillRect(0, 0, size, size);
       g.fillStyle = 'rgba(255,255,255,.85)';
       g.beginPath(); g.ellipse(mid * .66, mid * .56, mid * .2, mid * .13, -.7, 0, 7); g.fill();
       return c;
     };
     const drop = (now, settled) => {
-      const r = 2.5 + Math.random() ** 2.2 * 7.5;
-      const x = Math.random() * width, y = top + Math.random() * (bottom - top);
-      const slides = !still && r > 5.5 && Math.random() < .6;
-      return { x, y, r, image: lens(x, y, r), born: settled ? now - 600 : now + Math.random() * 2500, life: settled ? 1500 + Math.random() * 12000 : 7000 + Math.random() * 9000, fall: slides ? Math.min(40 + Math.random() * 150, bottom - y) : 0 };
+      const r = 2 + Math.random() ** 2.4 * 6;
+      let x, y;
+      do { x = Math.random() * width; y = top + Math.random() * (bottom - top); } while (y > title.top && y < title.bottom && Math.abs(x - width / 2) < title.half);
+      const slides = !still && r > 4.5 && Math.random() < .6;
+      return { x, y, r, image: lens(r), born: settled ? now - 600 : now + Math.random() * 2500, life: settled ? 1500 + Math.random() * 12000 : 7000 + Math.random() * 9000, fall: slides ? Math.min(40 + Math.random() * 150, bottom - y) : 0 };
     };
     const draw = (now) => {
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -78,17 +76,19 @@
     const fill = () => {
       if (canvas.clientWidth === width && canvas.clientHeight === height) return;
       width = canvas.clientWidth; height = canvas.clientHeight; ratio = Math.min(devicePixelRatio, 2);
+      const lines = $$('.hero-line > span').map((l) => { const range = document.createRange(); range.selectNodeContents(l); return range.getBoundingClientRect().width; });
+      title = { top: $('.hero-title').offsetTop - 70, bottom: $('.hero-title').offsetTop + $('.hero-title').offsetHeight + 10, half: Math.max(...lines) / 2 + 24 };
       top = $('[data-header]').offsetHeight; bottom = $('.hero-foot').offsetTop - 8; // keep the menu and the text clear
       canvas.width = width * ratio; canvas.height = height * ratio;
       const now = performance.now();
-      drops = Array.from({ length: Math.min(110, Math.max(38, Math.round(width * height / 13000))) }, () => drop(now, true));
+      drops = Array.from({ length: Math.min(80, Math.max(30, Math.round(width * height / 17000))) }, () => drop(now, true));
       run();
     };
-    photo.decode().then(() => {
+    sign.decode().then(() => {
       fill();
       addEventListener('resize', debounce(fill, 200));
       document.addEventListener('visibilitychange', run);
-      // Once the page has covered the photo there is nothing to animate.
+      // Once the page has covered the sign there is nothing to animate.
       addEventListener('scroll', () => { visible = $('[data-after-hero]').getBoundingClientRect().top > 0; if (visible) run(); }, { passive: true });
     }).catch(() => {});
   }

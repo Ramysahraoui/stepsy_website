@@ -1,6 +1,6 @@
 <?php /** @var array $product */ $soldOut = (int) $product['stock'] === 0; ?>
 <article class="group relative">
-    <div class="relative overflow-hidden  bg-blush">
+    <div class="relative overflow-hidden bg-blush">
         <img src="<?= e(image_url($product['image'], true)) ?>" alt="" width="600" height="750" loading="lazy" decoding="async" class="aspect-4/5 w-full object-cover">
         <?php if ($soldOut): ?>
             <span class="absolute bottom-3 start-3 rounded-sm bg-black px-3 py-1 text-sm font-semibold text-white"><?= e(t('Sold out')) ?></span>
@@ -8,7 +8,7 @@
             <span class="absolute bottom-3 start-3 rounded-sm bg-berry px-3 py-1 text-sm font-semibold text-white" dir="ltr">−<?= (int) round(100 - 100 * $product['price'] / $product['compare_at_price']) ?>%</span>
         <?php endif; ?>
     </div>
-    <h3 class="mt-3 leading-snug font-semibold">
+    <h3 class="mt-4 text-lg leading-snug font-medium">
         <a class="group-hover:text-link after:absolute after:inset-0 " href="<?= e(url('product/' . $product['slug'])) ?>"><?= e($product['name']) ?></a>
     </h3>
     <p class="mt-0.5">
