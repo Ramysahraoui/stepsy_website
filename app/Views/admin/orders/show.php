@@ -1,5 +1,6 @@
 <div class="mb-6 flex flex-wrap items-center gap-3"><h1><?= e(t('Order :number', ['number' => $order['order_number']])) ?></h1><?= App\Core\View::partial('admin/_status', ['status' => $order['status']]) ?><span class="text-soft"><?= e(format_date($order['created_at'], 'd/m/Y H:i')) ?></span><a class="btn-sm ml-auto" href="<?= e(url("/admin/orders/{$order['id']}/slip")) ?>" target="_blank"><?= e(t('Print the slip')) ?></a></div>
 <?php if ($refused && !in_array($order['status'], App\Models\Order::CLOSED, true)): ?><p class="notice notice-error mb-6"><?= e(t($refused === 1 ? 'This number refused 1 parcel. Call to confirm before you send another.' : 'This number refused :n parcels. Call to confirm before you send another.', ['n' => $refused])) ?></p><?php endif; ?>
+<?php if ($sameOrigin): ?><p class="notice notice-info mb-6"><?= e(t($sameOrigin === 1 ? '1 other waiting order comes from the same connection.' : ':n other waiting orders come from the same connection.', ['n' => $sameOrigin])) ?> <a class="link" href="<?= e(url('/admin/orders', ['status' => 'Pending', 'origin' => $order['origin']])) ?>"><?= e(t('See them')) ?></a></p><?php endif; ?>
 <div class="grid gap-6 lg:grid-cols-[3fr_2fr]">
     <section class="panel self-start"><h2 class="panel-title"><?= e(t('Items')) ?></h2>
         <ul class="divide-y divide-line"><?php foreach ($items as $item): ?>

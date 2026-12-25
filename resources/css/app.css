@@ -91,7 +91,8 @@
   .input[aria-invalid="true"] { @apply border-alarm; }
   .field-error { @apply text-sm font-medium text-alarm; }
   .check { @apply flex min-h-11 cursor-pointer items-center gap-3; }
-  .check input { @apply size-5 shrink-0 accent-berry; }
+  .check input, .tick { @apply size-5 shrink-0 accent-berry; }
+  .tick { display: block; cursor: pointer; }
 
   .notice { @apply rounded-sm px-4 py-3 font-medium; }
   .notice-success { @apply bg-leaf-soft text-leaf; }

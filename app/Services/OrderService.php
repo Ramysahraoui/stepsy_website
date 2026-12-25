@@ -23,6 +23,23 @@ final class OrderService
      */
     public static function place(array $cart, array $customer, array $wilaya, float $expectedSubtotal, string $promoCode = ''): array
     {
+        // One order at a time, so the limits hold even for orders sent at the same moment.
+        $lock = 'orders-' . md5((string) Database::value('SELECT DATABASE()')); // the server is shared with other sites
+        if (!Database::value('SELECT GET_LOCK(?, 8)', [$lock])) {
+            throw new StockException(t('Many people are ordering right now. Press the button again.'));
+        }
+        try {
+            OrderGuard::check($customer['phone'], (int) array_sum($cart));
+            $order = self::record($cart, $customer, $wilaya, $expectedSubtotal, $promoCode);
+        } finally {
+            Database::value('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+        OrderGuard::watch();
+        return $order;
+    }
+
+    private static function record(array $cart, array $customer, array $wilaya, float $expectedSubtotal, string $promoCode): array
+    {
         return Database::transaction(static function () use ($cart, $customer, $wilaya, $expectedSubtotal, $promoCode): array {
             if ($promoCode !== '') {
                 PromoCode::lock($promoCode); // before anything is read, so the uses counted below are up to date
@@ -48,7 +65,7 @@ final class OrderService
                 $discount = PromoCode::discount($promo, $subtotal, $fee);
                 $customer += ['promo_code' => $promo['code'], 'discount' => $discount];
             }
-            $order = Order::place($customer + [
+            $order = Order::place($customer + (OrderGuard::installed() ? ['origin' => OrderGuard::origin()] : []) + [
                 'wilaya' => $wilaya['name'],
                 'subtotal' => $subtotal,
                 'delivery_fee' => $fee,
@@ -79,13 +96,16 @@ final class OrderService
         });
     }
 
-    /** Cancelling, or a refused parcel, gives stock back; reopening the order takes it again. */
-    public static function changeStatus(int $orderId, string $status, int $userId): void
+    /**
+     * Cancelling, or a refused parcel, gives stock back; reopening the order takes it again.
+     * With $only, nothing happens unless the order still has that status. Says whether it changed.
+     */
+    public static function changeStatus(int $orderId, string $status, int $userId, string $only = ''): bool
     {
-        Database::transaction(static function () use ($orderId, $status, $userId): void {
+        return Database::transaction(static function () use ($orderId, $status, $userId, $only): bool {
             $current = Database::value('SELECT status FROM orders WHERE id = ? FOR UPDATE', [$orderId]);
-            if ($current === $status) {
-                return;
+            if ($current === $status || $current === false || ($only !== '' && $current !== $only)) {
+                return false;
             }
             $closing = in_array($status, Order::CLOSED, true);
             if ($closing !== in_array($current, Order::CLOSED, true)) {
@@ -112,6 +132,7 @@ final class OrderService
             }
             Order::update($orderId, ['status' => $status]);
             Order::logStatus($orderId, $status, $userId);
+            return true;
         });
     }
 

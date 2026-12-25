@@ -328,4 +328,7 @@ return [
     'You already used this promo code.' => 'سبق أن استعملت رمز التخفيض هذا.',
     'The promo code changed while you were ordering. Check the new total, then place your order.' => 'تغيّر رمز التخفيض أثناء طلبك. راجعي المجموع الجديد ثم أكدي الطلب.',
     'Refused' => 'أُعيد الطرد',
+    'This number already has several orders waiting for our call. Contact us if you want to add one.' => 'لهذا الرقم عدة طلبات تنتظر اتصالنا. اتصلي بنا إن أردت إضافة طلب آخر.',
+    'That is a lot of pieces to order online at once. Order fewer, or contact us and we will prepare it with you.' => 'هذا عدد كبير من القطع لطلب واحد عبر الموقع. اطلبي عددا أقل، أو اتصلي بنا لنحضّر الطلب معك.',
+    'Many people are ordering right now. Press the button again.' => 'الطلبات كثيرة في هذه اللحظة. اضغطي على الزر مرة أخرى.',
 ];

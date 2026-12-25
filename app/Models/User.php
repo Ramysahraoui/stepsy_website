@@ -5,6 +5,7 @@ namespace App\Models;
 
 use App\Core\Database;
 use App\Core\Model;
+use App\Services\Totp;
 
 /** People who can open the dashboard: the owner ("admin") and the staff. */
 final class User extends Model
@@ -60,6 +61,60 @@ final class User extends Model
         $password = self::randomPassword();
         self::update($id, ['password_hash' => password_hash($password, PASSWORD_DEFAULT), 'must_change_password' => 1]);
         return $password;
+    }
+
+    /** False until database/upgrade-protection.sql is imported. */
+    public static function codeInstalled(): bool
+    {
+        return Database::has('users', 'totp_secret');
+    }
+
+    public static function hasCode(array $user): bool
+    {
+        return ($user['totp_secret'] ?? '') !== '';
+    }
+
+    /** The owner can ask everyone to turn on the code before they use the dashboard. */
+    public static function mustAddCode(array $user): bool
+    {
+        return self::codeInstalled() && Setting::get('require_code') === '1' && !self::hasCode($user);
+    }
+
+    /** @return list<string> */
+    public static function recoveryHashes(array $user): array
+    {
+        return array_values(array_filter(explode(',', $user['recovery_codes'] ?? '')));
+    }
+
+    /** Is this the code of the moment, or a recovery code? Either works once: two people sending the same one cannot both get in. */
+    public static function useCode(array $user, string $typed): bool
+    {
+        $typed = preg_replace('/[^a-z0-9]/', '', strtolower($typed));
+        if (preg_match('/^\d{6}$/D', $typed)) {
+            $step = Totp::step($user['totp_secret'], $typed);
+            return $step && Database::run('UPDATE users SET totp_step = ? WHERE id = ? AND totp_step < ?', [$step, $user['id'], $step])->rowCount() === 1;
+        }
+        $hashes = self::recoveryHashes($user);
+        $used = hash('sha256', $typed);
+        if (!in_array($used, $hashes, true)) {
+            return false;
+        }
+        return Database::run(
+            'UPDATE users SET recovery_codes = ? WHERE id = ? AND recovery_codes = ?', [implode(',', array_diff($hashes, [$used])), $user['id'], $user['recovery_codes']]
+        )->rowCount() === 1;
+    }
+
+    /** Eight codes for the day the phone is lost. Only their hashes are kept. @return list<string> */
+    public static function newRecoveryCodes(int $id): array
+    {
+        $codes = array_map(static fn () => self::randomPassword(), range(1, 8));
+        self::update($id, ['recovery_codes' => implode(',', array_map(static fn ($code) => hash('sha256', str_replace('-', '', $code)), $codes))]);
+        return $codes;
+    }
+
+    public static function removeCode(int $id): void
+    {
+        self::update($id, ['totp_secret' => '', 'totp_step' => 0, 'recovery_codes' => '']);
     }
 
     public static function randomPassword(): string

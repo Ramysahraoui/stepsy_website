@@ -309,4 +309,7 @@ return [
     'This promo code works from :amount.' => 'Ce code promo est valable à partir de :amount.',
     'You already used this promo code.' => 'Vous avez déjà utilisé ce code promo.',
     'The promo code changed while you were ordering. Check the new total, then place your order.' => 'Le code promo a changé pendant votre commande. Vérifiez le nouveau total, puis commandez.',
+    'This number already has several orders waiting for our call. Contact us if you want to add one.' => 'Ce numéro a déjà plusieurs commandes en attente de notre appel. Contactez-nous si vous voulez en ajouter une.',
+    'That is a lot of pieces to order online at once. Order fewer, or contact us and we will prepare it with you.' => 'Cela fait beaucoup de pièces à commander en ligne en une fois. Commandez-en moins, ou contactez-nous et nous la préparerons avec vous.',
+    'Many people are ordering right now. Press the button again.' => 'Beaucoup de personnes commandent en ce moment. Appuyez encore une fois sur le bouton.',
 ];

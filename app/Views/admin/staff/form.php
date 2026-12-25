@@ -20,6 +20,7 @@ $ask = static fn (string $id): string => '<div class="field"><label for="' . $id
 <?php if ($row): ?>
 <div class="mt-6 grid max-w-2xl gap-6 sm:grid-cols-2">
     <form method="post" action="<?= e(url("/admin/staff/{$row['id']}/password")) ?>" class="panel space-y-4"><?= csrf_field() ?><h2 class="panel-title"><?= e(t('Forgotten password')) ?></h2><p class="text-soft"><?= e(t('Creates a temporary one and signs this person out everywhere.')) ?></p><?= $ask('password-reset') ?><button class="btn-sm"><?= e(t('Temporary password')) ?></button></form>
+    <?php if (User::hasCode($row)): ?><form method="post" action="<?= e(url("/admin/staff/{$row['id']}/code")) ?>" class="panel space-y-4"><?= csrf_field() ?><h2 class="panel-title"><?= e(t('Lost phone')) ?></h2><p class="text-soft"><?= e(t('Turns off the sign-in code of this person, who can then set it up on a new phone. Make sure it is really them asking.')) ?></p><?= $ask('password-code') ?><button class="btn-sm"><?= e(t('Turn off the code')) ?></button></form><?php endif; ?>
     <form method="post" action="<?= e(url("/admin/staff/{$row['id']}/delete")) ?>" class="panel space-y-4" data-confirm="<?= e(t('Remove :name? Their past actions stay in the log.', ['name' => $row['name']])) ?>"><?= csrf_field() ?><h2 class="panel-title"><?= e(t('Remove from the team')) ?></h2><p class="text-soft"><?= e(t('They can no longer sign in. The orders they handled stay as they are.')) ?></p><?= $ask('password-delete') ?><button class="btn-sm btn-danger"><?= e(t('Delete')) ?></button></form>
 </div>
 <?php endif; ?>

@@ -1,10 +1,13 @@
 <div class="mb-5 flex flex-wrap items-center justify-between gap-3"><h1><?= e(t('Orders')) ?></h1><?php if ($counts['Confirmed']): ?><a class="btn-sm" href="<?= e(url('/admin/orders/slips')) ?>" target="_blank"><?= e(t('Print the slips of confirmed orders')) ?></a><?php endif; ?></div>
 <nav class="no-bar mb-4 flex gap-2 overflow-x-auto" aria-label="<?= e(t('Order status')) ?>">
     <?php foreach (['' => array_sum($counts)] + $counts as $name => $count): ?>
-        <a class="chip shrink-0 <?= $status === $name ? 'chip-on' : '' ?>" <?= $status === $name ? 'aria-current="page"' : '' ?> href="<?= e(url('/admin/orders', array_filter(['status' => $name, 'q' => $q]))) ?>"><?= e($name ? t($name) : t('All')) ?>&nbsp;<span class="opacity-75"><?= $count ?></span></a>
+        <a class="chip shrink-0 <?= $status === $name ? 'chip-on' : '' ?>" <?= $status === $name ? 'aria-current="page"' : '' ?> href="<?= e(url('/admin/orders', array_filter(['status' => $name, 'q' => $q, 'origin' => $origin]))) ?>"><?= e($name ? t($name) : t('All')) ?>&nbsp;<span class="opacity-75"><?= $count ?></span></a>
     <?php endforeach; ?>
 </nav>
-<form class="mb-4 flex max-w-md gap-2" method="get"><?php if ($status): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
+<form class="mb-4 flex max-w-md gap-2" method="get"><?php if ($origin): ?><input type="hidden" name="origin" value="<?= e($origin) ?>"><?php endif; ?><?php if ($status): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
     <input class="input" type="search" name="q" value="<?= e($q) ?>" placeholder="<?= e(t('Order number, name or phone')) ?>" aria-label="<?= e(t('Search orders')) ?>"><button class="btn-main"><?= e(t('Search')) ?></button></form>
-<div class="panel"><?php if ($results['items']): ?><?= App\Core\View::partial('admin/orders/_table', ['orders' => $results['items']]) ?><?php else: ?><p class="text-soft"><?= e(t('No orders match.')) ?></p><?php endif; ?></div>
-<?= App\Core\View::partial('partials/pagination', ['results' => $results, 'path' => '/admin/orders', 'query' => ['status' => $status, 'q' => $q]]) ?>
+<?php $tick = $status === 'Pending' && $results['items']; ?>
+<?php if ($origin): ?><p class="notice notice-info mb-4"><?= e(t('Orders placed from the same connection. On a mobile network, different customers can share one: call before you cancel.')) ?> <a class="link" href="<?= e(url('/admin/orders')) ?>"><?= e(t('See all orders')) ?></a></p><?php endif; ?>
+<?php if ($tick): ?><form id="cancel-many" method="post" action="<?= e(url('/admin/orders/cancel')) ?>" class="mb-4 flex flex-wrap items-center gap-3" data-confirm="<?= e(t('Cancel the ticked orders? Their pieces go back in stock.')) ?>" data-yes="<?= e(t('Cancel these orders')) ?>"><?= csrf_field() ?><?php if ($origin): ?><input type="hidden" name="origin" value="<?= e($origin) ?>"><?php endif; ?><button class="btn-sm btn-danger" data-tick-button><?= e(t('Cancel the ticked orders')) ?></button><span class="text-sm text-soft"><?= e(t('For fake orders: the stock comes back at once.')) ?></span></form><?php endif; ?>
+<div class="panel"><?php if ($results['items']): ?><?= App\Core\View::partial('admin/orders/_table', ['orders' => $results['items'], 'tick' => $tick]) ?><?php else: ?><p class="text-soft"><?= e(t('No orders match.')) ?></p><?php endif; ?></div>
+<?= App\Core\View::partial('partials/pagination', ['results' => $results, 'path' => '/admin/orders', 'query' => ['status' => $status, 'q' => $q, 'origin' => $origin]]) ?>

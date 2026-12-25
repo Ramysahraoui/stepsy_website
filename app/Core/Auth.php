@@ -10,6 +10,7 @@ final class Auth
 {
     private const IDLE_SECONDS = 7200;
     private const MAX_SECONDS = 43200; // even a busy session ends after 12 hours
+    private const CODE_SECONDS = 600;
     private const DEVICE_COOKIE = 'stepsy_device';
 
     /** @var array<string,mixed>|null */
@@ -20,12 +21,13 @@ final class Auth
     {
         Session::regenerate();
         CSRF::rotate();
+        Session::forget('login_step');
         Session::set('admin', [
             'id' => (int) $user['id'],
             'since' => time(),
             'seen' => time(),
-            // Changing the password signs out every other session.
-            'fingerprint' => hash('sha256', $user['password_hash']),
+            // Changing the password or the sign-in code signs out every other session.
+            'fingerprint' => self::fingerprint($user),
         ]);
         self::rememberDevice($user);
         self::$user = null;
@@ -51,11 +53,31 @@ final class Auth
         }
         $fresh = time() - $admin['seen'] <= self::IDLE_SECONDS && time() - ($admin['since'] ?? 0) <= self::MAX_SECONDS;
         $user = $fresh ? User::find($admin['id']) : null;
-        if (!$user || !self::allowed($user) || !hash_equals($admin['fingerprint'], hash('sha256', $user['password_hash']))) {
+        if (!$user || !self::allowed($user) || !hash_equals($admin['fingerprint'], self::fingerprint($user))) {
             Session::forget('admin');
             return null;
         }
         return self::$user = $user;
+    }
+
+    private static function fingerprint(array $user): string
+    {
+        return hash('sha256', $user['password_hash'] . ($user['totp_secret'] ?? ''));
+    }
+
+    /** The password was right and the code is still to come. This opens nothing: it only remembers who is at the door. */
+    public static function awaitCode(array $user): void
+    {
+        Session::regenerate();
+        Session::set('login_step', ['id' => (int) $user['id'], 'at' => time(), 'fingerprint' => self::fingerprint($user)]);
+    }
+
+    /** Who still has to type a code, for ten minutes at most. */
+    public static function awaiting(): ?array
+    {
+        $step = Session::get('login_step');
+        $user = $step && time() - $step['at'] <= self::CODE_SECONDS ? User::find($step['id']) : null;
+        return $user && self::allowed($user) && User::hasCode($user) && hash_equals($step['fingerprint'], self::fingerprint($user)) ? $user : null;
     }
 
     /** May this account sign in at all? */
@@ -99,6 +121,10 @@ final class Auth
         if ($user['must_change_password'] && !in_array($path, ['/admin/account', '/admin/logout'], true) && !$background) {
             Session::flash('info', t('Choose your own password before using the dashboard.'));
             Controller::redirect('/admin/account');
+        }
+        if (!$user['must_change_password'] && !$background && User::mustAddCode($user) && !in_array($path, ['/admin/account', '/admin/account/code', '/admin/logout'], true)) {
+            Session::flash('info', t('Turn on the sign-in code before using the dashboard.'));
+            Controller::redirect('/admin/account/code');
         }
         if (!self::can($area)) {
             throw new HttpException(403, t('Your account does not open this part of the dashboard. Ask the owner if you need it.'));

@@ -25,9 +25,11 @@ final class ActivityLog
         'WaitingController::destroy' => 'Told a customer her size is back', 'MessageController::destroy' => 'Deleted a message',
         'SettingsController::update' => 'Changed the settings', 'SettingsController::updateServices' => 'Changed the services', 'SettingsController::updateDelivery' => 'Changed the delivery fees',
         'StaffController::store' => 'Added a member of staff', 'StaffController::update' => 'Edited a member of staff', 'StaffController::resetPassword' => 'Gave a member of staff a temporary password', 'StaffController::destroy' => 'Removed a member of staff',
+        'StaffController::resetCode' => 'Turned off the sign-in code of a member of staff', 'StaffController::codeRule' => 'Changed the sign-in code rule', 'SettingsController::updateProtection' => 'Changed the limits on orders',
+        'TwoFactorController::enable' => 'Turned on their sign-in code', 'TwoFactorController::renew' => 'Made new recovery codes', 'TwoFactorController::disable' => 'Turned off their sign-in code',
         'AdminController::updateAccount' => 'Edited their own account', 'AdminController::logout' => 'Signed out',
     ];
-    private const SILENT = ['NotificationController::readAll', 'NotificationController::read'];
+    private const SILENT = ['OrderController::cancelMany', /* writes its own line */ 'NotificationController::readAll', 'NotificationController::read'];
 
     /** False until database/upgrade-staff.sql is imported. */
     public static function installed(): bool

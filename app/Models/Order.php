@@ -77,13 +77,17 @@ final class Order extends Model
         );
     }
 
-    public static function adminList(string $status, string $q, int $page, int $perPage = 20): array
+    public static function adminList(string $status, string $q, int $page, int $perPage = 20, string $origin = ''): array
     {
         $where = ['1 = 1'];
         $params = [];
         if (in_array($status, self::statuses(), true)) {
             $where[] = 'o.status = ?';
             $params[] = $status;
+        }
+        if ($origin !== '') {
+            $where[] = 'o.origin = ?';
+            $params[] = $origin;
         }
         if ($q !== '') {
             $like = '%' . addcslashes($q, '\\%_') . '%';
@@ -102,6 +106,12 @@ final class Order extends Model
             ),
             'total' => $total, 'pages' => $pages, 'page' => $page,
         ];
+    }
+
+    /** Orders still waiting that came from the same connection. */
+    public static function waitingFrom(string $origin, int $except): int
+    {
+        return $origin === '' ? 0 : (int) Database::value("SELECT COUNT(*) FROM orders WHERE origin = ? AND status = 'Pending' AND id <> ?", [$origin, $except]);
     }
 
     /** Everything ordered with this phone number, or from the account that has it now. */

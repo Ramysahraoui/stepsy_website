@@ -8,6 +8,7 @@ use App\Core\Controller;
 use App\Core\Session;
 use App\Core\Validator;
 use App\Models\ActivityLog;
+use App\Models\Setting;
 use App\Models\User;
 
 /** The owner's page for the people who work in the shop. The owner's own account is never editable from here. */
@@ -60,6 +61,30 @@ final class StaffController extends Controller
         $row = $this->findOr404(User::findStaff($id));
         $this->confirm("/admin/staff/$id");
         $this->showPassword($row['name'], $row['email'], User::temporaryPassword($id));
+    }
+
+    /** For someone who lost both the phone and the recovery codes. */
+    public function resetCode(int $id): void
+    {
+        $row = $this->findOr404(User::findStaff($id));
+        $this->confirm("/admin/staff/$id");
+        if (User::hasCode($row)) {
+            User::removeCode($id);
+        }
+        Session::flash('success', t(':name signs in without a code until they turn it on again.', ['name' => $row['name']]));
+        self::redirect("/admin/staff/$id");
+    }
+
+    /** Does everyone need a code? */
+    public function codeRule(): void
+    {
+        if (!User::codeInstalled()) {
+            self::redirect('/admin/staff');
+        }
+        $this->confirm('/admin/staff');
+        Setting::set('require_code', isset($_POST['require_code']) ? '1' : '');
+        Session::flash('success', t('Changes saved. They apply at once.'));
+        self::redirect('/admin/staff');
     }
 
     public function destroy(int $id): void

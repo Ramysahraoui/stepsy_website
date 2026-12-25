@@ -13,6 +13,7 @@ use App\Controllers\Admin\PromoController;
 use App\Controllers\Admin\SalesController;
 use App\Controllers\Admin\SettingsController;
 use App\Controllers\Admin\StaffController;
+use App\Controllers\Admin\TwoFactorController;
 use App\Controllers\Admin\WaitingController;
 use App\Controllers\AccountController;
 use App\Controllers\AdminController;
@@ -64,6 +65,8 @@ return static function (Router $r): void {
     // Admin sign-in
     $r->get('/admin/login', [AdminController::class, 'loginForm']);
     $r->post('/admin/login', [AdminController::class, 'login']);
+    $r->get('/admin/login/code', [AdminController::class, 'codeForm']);
+    $r->post('/admin/login/code', [AdminController::class, 'checkCode']);
 
     // The dashboard. Each group names who can open it; the router checks it before anything runs.
     $r->admin('any', static function (Router $r): void {
@@ -71,6 +74,11 @@ return static function (Router $r): void {
         $r->post('/admin/logout', [AdminController::class, 'logout']);
         $r->get('/admin/account', [AdminController::class, 'account']);
         $r->post('/admin/account', [AdminController::class, 'updateAccount']);
+
+        $r->get('/admin/account/code', [TwoFactorController::class, 'index']);
+        $r->post('/admin/account/code', [TwoFactorController::class, 'enable']);
+        $r->post('/admin/account/code/renew', [TwoFactorController::class, 'renew']);
+        $r->post('/admin/account/code/off', [TwoFactorController::class, 'disable']);
 
         $r->get('/admin/notifications', [NotificationController::class, 'index']);
         $r->get('/admin/notifications/poll', [NotificationController::class, 'poll']);
@@ -80,6 +88,7 @@ return static function (Router $r): void {
 
     $r->admin('orders', static function (Router $r): void {
         $r->get('/admin/orders', [OrderController::class, 'index']);
+        $r->post('/admin/orders/cancel', [OrderController::class, 'cancelMany']);
         $r->get('/admin/orders/slips', [OrderController::class, 'confirmedSlips']);
         $r->get('/admin/orders/{id:int}/slip', [OrderController::class, 'slip']);
         $r->get('/admin/orders/{id:int}', [OrderController::class, 'show']);
@@ -142,6 +151,8 @@ return static function (Router $r): void {
             $r->post("/admin/$name/{id:int}", [$class, 'update']);
             $r->post("/admin/$name/{id:int}/delete", [$class, 'destroy']);
         }
+        $r->post('/admin/staff/code', [StaffController::class, 'codeRule']);
+        $r->post('/admin/staff/{id:int}/code', [StaffController::class, 'resetCode']);
         $r->post('/admin/staff/{id:int}/password', [StaffController::class, 'resetPassword']);
         $r->get('/admin/log', [StaffController::class, 'log']);
 
@@ -151,6 +162,7 @@ return static function (Router $r): void {
         $r->get('/admin/settings', [SettingsController::class, 'index']);
         $r->post('/admin/settings', [SettingsController::class, 'update']);
         $r->post('/admin/settings/services', [SettingsController::class, 'updateServices']);
+        $r->post('/admin/settings/protection', [SettingsController::class, 'updateProtection']);
         $r->post('/admin/settings/delivery', [SettingsController::class, 'updateDelivery']);
     });
 };

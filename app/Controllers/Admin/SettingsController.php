@@ -91,6 +91,24 @@ final class SettingsController extends Controller
         self::redirect('/admin/settings');
     }
 
+    /** How many orders may wait for a call before new ones are refused. */
+    public function updateProtection(): void
+    {
+        $v = new Validator($_POST);
+        $values = [
+            'max_waiting_orders' => $v->number('max_waiting_orders', t('the number of orders'), 0, 999),
+            'max_waiting_pieces' => $v->number('max_waiting_pieces', t('the number of pieces'), 0, 9999),
+        ];
+        if (!$v->passes()) {
+            $this->backWithErrors('/admin/settings#protection', $v);
+        }
+        foreach ($values as $name => $value) {
+            Setting::set($name, (string) (int) $value);
+        }
+        Session::flash('success', t('Settings saved.'));
+        self::redirect('/admin/settings');
+    }
+
     /** Saved measurements, then the sizes sold in the shop that have none yet, then two free rows. */
     private function guideRows(): array
     {

@@ -18,3 +18,8 @@ $new = Session::flashed('staff_password');
         <p class="mt-1 text-sm text-soft"><?= e($person['last_login_at'] ? t('Last sign-in: :when', ['when' => time_ago($person['last_login_at'])]) : t('Never signed in')) ?></p></li>
 <?php endforeach; ?></ul>
 <?php if (count($team) === 1): ?><p class="mt-8 text-soft"><?= e(t('You are alone in here for now.')) ?></p><?php endif; ?>
+<?php if (User::codeInstalled()): $missing = array_filter($team, static fn ($person) => !User::hasCode($person)); ?><form method="post" action="<?= e(url('/admin/staff/code')) ?>" class="panel mt-8 max-w-2xl space-y-5"><?= csrf_field() ?><h2 class="panel-title"><?= e(t('Sign-in code')) ?></h2>
+    <p class="text-soft"><?= e($missing ? t('Without a code for now: :names.', ['names' => implode(', ', array_column($missing, 'name'))]) : t('Everyone uses a code.')) ?></p>
+    <label class="check items-start"><input type="checkbox" name="require_code" value="1" <?= App\Models\Setting::get('require_code') === '1' ? 'checked' : '' ?>><span><?= e(t('Ask everyone for a phone code, you included. Whoever has none sets it up at the next page.')) ?></span></label>
+    <?= field('current_password', t('Your own password'), '', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
+    <button class="btn-main"><?= e(t('Save')) ?></button></form><?php endif; ?>

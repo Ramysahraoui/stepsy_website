@@ -67,7 +67,7 @@ $nav = static function () use ($groups, $path): void { foreach ($groups as $grou
 </dialog>
 <dialog id="confirm" class="m-auto w-full max-w-md border border-line bg-panel p-8 text-ink" aria-labelledby="confirm-text">
     <p id="confirm-text" class="font-display text-2xl leading-snug"></p>
-    <form method="dialog" class="mt-8 flex justify-end gap-2"><button class="btn-sm" value="no" autofocus><?= e(t('Keep it')) ?></button><button class="btn-sm btn-danger" value="yes"><?= e(t('Delete')) ?></button></form>
+    <form method="dialog" class="mt-8 flex justify-end gap-2"><button class="btn-sm" value="no" autofocus><?= e(t('Keep it')) ?></button><button class="btn-sm btn-danger" value="yes" data-default="<?= e(t('Delete')) ?>"><?= e(t('Delete')) ?></button></form>
 </dialog>
 <div data-toast class="fixed right-4 bottom-4 z-50 max-w-sm" role="status" aria-live="polite"></div>
 </body>

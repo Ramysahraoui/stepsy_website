@@ -92,6 +92,20 @@ If you installed the shop before it had accounts, back up the database and impor
 
 If you installed the shop before it had staff, import `database/upgrade-staff.sql` once. Until then the dashboard works as before, for the owner only.
 
+## Sign-in code
+
+Each person can turn on a six-digit phone code under **Compte > Code de connexion** (Google Authenticator or any app that follows RFC 6238). The owner can ask everyone for one under **Personnel**, and can turn it off for someone who lost their phone. Eight recovery codes, shown once, replace the phone. If you installed the shop before it had the code, import `database/upgrade-protection.sql` once.
+
+If the owner loses both the phone and the recovery codes, open phpMyAdmin and run this with the right email, then sign in with the password alone:
+
+```sql
+UPDATE users SET totp_secret = '', totp_step = 0, recovery_codes = '' WHERE email = 'you@example.com';
+```
+
+## Fake orders
+
+A phone number can have 3 orders waiting for a call, and one connection 40 waiting pieces, over the last day. Both limits are in **Réglages**; 0 turns one off. The bell warns when a limit is reached, when one connection sends 5 orders in an hour, or when 15 arrive in an hour in all. In **Commandes > En attente**, tick orders to cancel them together; their pieces go back in stock. The connection is stored as a keyed hash, not as an address. The connection limit needs `database/upgrade-protection.sql`.
+
 ## Service
 
 **Settings > Service** in the dashboard holds the WhatsApp number, the gift wrapping price, the discreet parcel, the exchange rules and the size guide. Each one stays out of the shop until it is filled in.
@@ -194,6 +208,6 @@ database/          schema.sql, seed.sql, upgrade-*.sql
 
 Prepared statements throughout, escaped output, a CSRF check on every POST in the router, hashed passwords, a new session ID at sign-in, and a strict Content-Security-Policy that blocks inline scripts.
 
-**The dashboard.** Every route under `/admin` names the area it belongs to in `app/routes.php`, and the router checks it before the controller runs. Sessions end after two idle hours, twelve hours in all, or as soon as the account is paused, removed or given a new password. Wrong passwords are counted before they are checked: 5 per account and address, 20 per address (a whole IPv6 /64 counts as one) and 10 per account from unknown devices, every 15 minutes. A sign-in on a new device and a guessing attempt both alert the owner. Weak passwords are refused.
+**The dashboard.** Every route under `/admin` names the area it belongs to in `app/routes.php`, and the router checks it before the controller runs. Sessions end after two idle hours, twelve hours in all, or as soon as the account is paused, removed or given a new password. Wrong passwords are counted before they are checked: 5 per account and address, 20 per address (a whole IPv6 /64 counts as one) and 10 per account from unknown devices, every 15 minutes. With the sign-in code on, a right password only leads to the code: 5 tries per address every 15 minutes and 10 per account an hour from unknown devices, and no code works twice. A sign-in on a new device and a guessing attempt both alert the owner. Weak passwords are refused.
 
 **The shop.** Sign-ins, sign-ups, order look-ups, orders, promo codes and messages are limited too. Uploads are checked by real content type and size, then re-encoded to WebP under a random name, which also removes GPS data from photos.

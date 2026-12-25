@@ -22,10 +22,28 @@
   $$('form[data-confirm]').forEach((form) => form.addEventListener('submit', (e) => {
     e.preventDefault();
     $('#confirm-text').textContent = form.dataset.confirm;
+    const yes = $('button[value=yes]', confirmBox);
+    yes.textContent = form.dataset.yes || yes.dataset.default;
     confirmBox.returnValue = '';
     confirmBox.onclose = () => { if (confirmBox.returnValue === 'yes') form.submit(); };
     confirmBox.showModal();
   }));
+
+  /* Tick several orders */
+  const tickAll = $('[data-tick-all]');
+  if (tickAll) {
+    const ticks = $$('[name="orders[]"]');
+    const refresh = () => {
+      const n = ticks.filter((t) => t.checked).length;
+      tickAll.checked = n === ticks.length;
+      tickAll.indeterminate = n > 0 && n < ticks.length;
+      $('[data-tick-button]').disabled = !n;
+    };
+    tickAll.hidden = false;
+    tickAll.addEventListener('change', () => { ticks.forEach((t) => { t.checked = tickAll.checked; }); refresh(); });
+    ticks.forEach((t) => t.addEventListener('change', refresh));
+    refresh();
+  }
   $$('[data-submit-once]').forEach((f) => f.addEventListener('submit', () => { $('button:not([type=button])', f).disabled = true; }));
 
   /* Notification bell: asks the server every 30 seconds */

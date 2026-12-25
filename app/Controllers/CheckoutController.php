@@ -122,7 +122,7 @@ final class CheckoutController extends Controller
             $customer['discreet'] = 1;
         }
         // Generous limit: many customers share one mobile network address.
-        if ($this->input('website') !== '' || RateLimiter::tooMany('order', RateLimiter::ip(), 30, 60)) {
+        if ($this->input('website') !== '' || !RateLimiter::attempt('order', RateLimiter::ip(), 30, 60)) {
             Session::flash('error', t('Too many orders from this connection. Wait a few minutes, or contact us.'));
             $this->keepInput();
         }
@@ -130,13 +130,13 @@ final class CheckoutController extends Controller
         try {
             $order = OrderService::place(Cart::raw(), $customer, $wilaya, (float) $this->input('subtotal'), $code);
         } catch (StockException $e) {
+            RateLimiter::forgive('order', RateLimiter::ip());
             Session::flash('error', $e->getMessage());
             $this->keepInput();
         }
         Cart::clear();
         Session::forget('promo');
         Session::set('last_order', $order['public_token']);
-        RateLimiter::hit('order', RateLimiter::ip());
         Mailer::newOrder($order);
         self::redirect('/order/' . $order['public_token']);
     }

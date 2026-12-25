@@ -15,6 +15,9 @@ CREATE TABLE users (
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     must_change_password TINYINT(1) NOT NULL DEFAULT 0,
     last_login_at DATETIME NULL,
+    totp_secret VARCHAR(64) NOT NULL DEFAULT '', -- empty: no code asked after the password
+    totp_step BIGINT UNSIGNED NOT NULL DEFAULT 0, -- last code used, so none works twice
+    recovery_codes VARCHAR(1000) NOT NULL DEFAULT '', -- hashes
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -213,12 +216,14 @@ CREATE TABLE orders (
     discreet TINYINT(1) NOT NULL DEFAULT 0, -- nothing written outside the parcel
     total DECIMAL(10,2) NOT NULL,
     payment_method VARCHAR(20) NOT NULL DEFAULT 'cod',
+    origin CHAR(16) NOT NULL DEFAULT '', -- which connection it came from, as a code
     status ENUM('Pending','Confirmed','Shipped','Delivered','Cancelled','Refused') NOT NULL DEFAULT 'Pending',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_orders_status (status, created_at),
     INDEX idx_orders_created (created_at),
     INDEX idx_orders_phone (phone),
+    INDEX idx_orders_origin (origin, created_at),
     INDEX idx_orders_customer (customer_id, id),
     CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
