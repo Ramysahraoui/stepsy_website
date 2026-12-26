@@ -109,12 +109,17 @@ $socials = array_filter([
 
 <main id="main" class="flex-1 <?= $lamp ?>"><?= $content ?></main>
 
-<?php $phone = Setting::get('shop_phone'); $email = Setting::get('shop_email'); $address = Setting::get('shop_address'); ?>
+<?php $phone = Setting::get('shop_phone'); $email = Setting::get('shop_email'); $address = Setting::get('shop_address'); $map = shop_map(); ?>
 <footer class="mt-20 border-t border-line bg-black sm:mt-28">
-    <div class="wrap grid max-w-7xl gap-x-8 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.4fr] lg:py-20">
-        <div class="sm:col-span-2 lg:col-span-1">
+    <div class="wrap grid max-w-7xl grid-cols-2 gap-x-8 gap-y-12 py-14 lg:grid-cols-[1.6fr_.9fr_.9fr_1.8fr] lg:py-20">
+        <div class="col-span-2 lg:col-span-1">
             <img src="<?= e(asset('brand/logo.svg')) ?>" alt="Stepsy" width="134" height="101" loading="lazy" class="h-32 w-auto lg:h-40">
             <p class="mt-5 max-w-xs leading-relaxed text-soft"><?= e(t('Pyjamas for women. Order online and pay in cash when your parcel arrives.')) ?></p>
+            <?php if ($socials): ?>
+                <ul class="mt-7 flex flex-wrap gap-3" aria-label="<?= e(t('Follow us')) ?>"><?php foreach ($socials as $name => [$label, $link]): ?>
+                    <li><a class="grid size-13 place-items-center rounded-full border border-soft/50 transition-colors hover:border-ink" href="<?= e(safe_link($link)) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('Stepsy on :network', ['network' => $label])) ?>"><?= icon($name) ?></a></li>
+                <?php endforeach; ?></ul>
+            <?php endif; ?>
         </div>
         <nav aria-labelledby="footer-shop"><h2 id="footer-shop" class="mb-3 font-display text-2xl"><?= e(t('Shop')) ?></h2>
             <ul><?php if ($collections): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('collections')) ?>"><?= e(t('Collections')) ?></a></li><?php endif; ?><?php foreach ([['slug' => '', 'name' => t('Shop all')], ...$nav] as $item): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul>
@@ -122,20 +127,16 @@ $socials = array_filter([
         <nav aria-labelledby="footer-help"><h2 id="footer-help" class="mb-3 font-display text-2xl"><?= e(t('Help')) ?></h2>
             <ul><?php foreach (array_filter(['contact' => t('Contact'), 'exchanges' => $exchanges ? t('Exchanges') : '', 'account' => t('My account'), 'wishlist' => t('Favourites'), 'journal' => t('Journal'), 'cart' => t('Your cart')]) as $path => $label): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ul>
         </nav>
-        <div class="sm:col-span-2 lg:col-span-1">
-            <?php if ($socials): ?>
-                <h2 class="mb-4 font-display text-2xl"><?= e(t('Follow us')) ?></h2>
-                <ul class="flex flex-wrap gap-3"><?php foreach ($socials as $name => [$label, $link]): ?>
-                    <li><a class="grid size-13 place-items-center rounded-full border border-soft/50 transition-colors hover:border-ink" href="<?= e(safe_link($link)) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('Stepsy on :network', ['network' => $label])) ?>"><?= icon($name) ?></a></li>
-                <?php endforeach; ?></ul>
-            <?php endif; ?>
-            <address class="mt-6 flex flex-col items-start text-soft not-italic">
+        <?php if ($map || $whatsapp || $phone || $email || $address): ?><div class="col-span-2 lg:col-span-1">
+            <h2 class="mb-4 font-display text-2xl"><?= e(t($map ? 'Our shop' : 'Contact')) ?></h2>
+            <?php if ($map): ?><iframe class="shop-map" src="<?= e($map['embed']) ?>" title="<?= e(t('Map: where to find the shop')) ?>" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><?php endif; ?>
+            <address class="<?= $map ? 'mt-4' : '' ?> flex flex-col items-start text-soft not-italic">
+                <?php if ($address || $map): ?><p class="py-1.5"><?= e($address) ?><?php if ($map): ?><?= $address ? '<span class="mx-2.5" aria-hidden="true">·</span>' : '' ?><a class="link" href="<?= e($map['link']) ?>" target="_blank" rel="noopener"><?= e(t('Directions')) ?></a><?php endif; ?></p><?php endif; ?>
                 <?php if ($whatsapp): ?><a class="flex items-center gap-2.5 py-1.5 hover:text-ink" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'size-5') ?><?= e(t('Write on WhatsApp')) ?></a><?php endif; ?>
-                <?php if ($phone): ?><a class="py-1.5 hover:text-ink" dir="ltr" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a><?php endif; ?>
+                <?php if ($phone): ?><a class="py-1.5 hover:text-ink" dir="ltr" href="<?= e(tel_link($phone)) ?>"><?= e($phone) ?></a><?php endif; ?>
                 <?php if ($email): ?><a class="py-1.5 hover:text-ink" href="mailto:<?= e($email) ?>"><?= e($email) ?></a><?php endif; ?>
-                <?php if ($address): ?><p class="py-1.5"><?= e($address) ?></p><?php endif; ?>
             </address>
-        </div>
+        </div><?php endif; ?>
     </div>
     <div class="border-t border-line"><div class="wrap flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4 text-sm text-soft"><p dir="ltr">© <?= date('Y') ?> <?= e($shop) ?></p><?php $languages('flex gap-5'); ?></div></div>
 </footer>

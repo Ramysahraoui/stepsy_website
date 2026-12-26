@@ -12,12 +12,13 @@ INSERT INTO users (name, email, password_hash, role, must_change_password) VALUE
 ('Boutique', 'admin@stepsy.local', '!', 'admin', 1);
 
 INSERT INTO settings (name, value) VALUES
-('shop_phone', ''),
+('shop_phone', '0782 35 74 97'),
 ('shop_email', ''),
-('shop_address', ''),
-('instagram_url', ''),
-('facebook_url', ''),
-('tiktok_url', ''),
+('shop_address', 'Douéra, Alger'),
+('map_url', 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3041.8033889593976!2d2.9420048758325303!3d36.67104247228411!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x128faf004035ffb7%3A0x589f5008957704aa!2sStepsy!5e1!3m2!1sfr!2sdz!4v1798292041806!5m2!1sfr!2sdz'),
+('instagram_url', 'https://www.instagram.com/stepsy.pyjama/'),
+('facebook_url', 'https://www.facebook.com/p/Stepsy-pyjama-61582861193336/'),
+('tiktok_url', 'https://www.tiktok.com/@stepsy.pyjama'),
 ('free_delivery_from', '0'),
 ('story_title', 'À propos de Stepsy'),
 ('story_text', 'Stepsy vend des pyjamas, chemises de nuit, peignoirs et tenues d’intérieur pour femme.

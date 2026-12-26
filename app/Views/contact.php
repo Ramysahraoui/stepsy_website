@@ -4,7 +4,7 @@
         <h1 class="font-display text-4xl leading-tight  sm:text-5xl"><?= e(t('Contact us')) ?></h1>
         <p class="mt-4 max-w-sm text-lg leading-relaxed"><?= e(t('Write to us about a size, an order or a custom request. We will call or write back.')) ?></p>
         <?php if ($whatsapp = whatsapp_link()): ?><p class="mt-6"><a class="btn-quiet" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'size-5') ?><?= e(t('Write on WhatsApp')) ?></a></p><?php endif; ?>
-        <?php if ($phone): ?><p class="mt-4"><a class="link" dir="ltr" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a></p><?php endif; ?>
+        <?php if ($phone): ?><p class="mt-4"><a class="link" dir="ltr" href="<?= e(tel_link($phone)) ?>"><?= e($phone) ?></a></p><?php endif; ?>
         <?php if ($email): ?><p class="mt-2"><a class="link" href="mailto:<?= e($email) ?>"><?= e($email) ?></a></p><?php endif; ?>
     </div>
     <div>

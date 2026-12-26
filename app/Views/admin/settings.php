@@ -5,6 +5,7 @@
     <p class="hint"><?= e(t('Empty fields stay hidden in the shop.')) ?></p>
     <div class="grid gap-5 sm:grid-cols-2"><?= field('shop_phone', t('Phone'), $s('shop_phone'), ['maxlength' => 30]) ?><?= field('shop_email', t('Email'), $s('shop_email'), ['type' => 'email']) ?><?= field('instagram_url', t('Instagram link'), $s('instagram_url'), ['type' => 'url', 'placeholder' => 'https://www.instagram.com/…']) ?><?= field('facebook_url', t('Facebook link'), $s('facebook_url'), ['type' => 'url', 'placeholder' => 'https://www.facebook.com/…']) ?><?= field('tiktok_url', t('TikTok link'), $s('tiktok_url'), ['type' => 'url', 'placeholder' => 'https://www.tiktok.com/@…']) ?></div>
     <?= field('shop_address', t('Address'), $s('shop_address'), ['maxlength' => 200]) ?>
+    <?= field('map_url', t('Map of the shop'), $s('map_url'), ['maxlength' => 2000], t('In Google Maps: your shop, Share, Embed a map, Copy HTML. Paste it here as it is.')) ?>
     <?= field('story_title', t('Story title on the homepage'), $s('story_title'), ['maxlength' => 120]) ?>
     <?= field('story_text', t('Story text'), $s('story_text'), ['type' => 'textarea', 'rows' => 6, 'maxlength' => 2000]) ?>
     <?= App\Core\View::partial('admin/_translations', ['columns' => ['story_title' => ['Story title', 120], 'story_text' => ['Story text', 2000]], 'value' => static fn ($c, $l) => $s("{$c}_$l")]) ?>

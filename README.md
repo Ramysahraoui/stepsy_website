@@ -86,6 +86,10 @@ Customers can create an account with a phone number and a password to see all th
 
 If you installed the shop before it had accounts, back up the database and import `database/upgrade-accounts.sql` once, **before** deploying the new files.
 
+## Phone, networks and map
+
+The bottom of every page shows the phone, the address, the social networks and a Google map, all from **Réglages**. For the map, paste the code from Google Maps (**Partager > Intégrer une carte**); only addresses on `www.google.com/maps/embed` are accepted, and the Content-Security-Policy allows frames from there alone. On a shop installed earlier, `database/upgrade-contact.sql` fills these fields where they are still empty.
+
 ## Staff
 
 **Personnel** in the dashboard adds people who work in the shop. Each has their own email and temporary password, and only opens the areas ticked for them: orders and customers, products and stock, shop window, sales and promo codes. Settings, staff and the activity log stay with the owner, and changing someone's access asks for the owner's password. **Journal d'activité** keeps every sign-in and change for one year.

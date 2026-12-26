@@ -416,3 +416,6 @@ input:focus-visible + .tab { outline: 3px solid var(--color-link); outline-offse
 .no-bar::-webkit-scrollbar { display: none; }
 dialog::backdrop { background: rgb(0 0 0 / .7); }
 .is-loading { opacity: .5; transition: opacity .15s; }
+
+/* Google's map, turned dark so it belongs to the page. The hue turn keeps the pin red. */
+.shop-map { display: block; width: 100%; aspect-ratio: 16 / 10; border: 1px solid #d8d2ce; background: #f4f4f4; filter: invert(1) hue-rotate(180deg) saturate(1.15) contrast(.92); }

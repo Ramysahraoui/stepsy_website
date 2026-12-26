@@ -33,7 +33,7 @@ final class App
     private static function securityHeaders(): void
     {
         header_remove('X-Powered-By');
-        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src https://www.google.com");
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: DENY');
         header('Cross-Origin-Opener-Policy: same-origin');

@@ -28,6 +28,7 @@ final class SettingsController extends Controller
             'shop_phone' => $v->text('shop_phone', t('the phone number'), 30, false),
             'shop_email' => $v->email('shop_email'),
             'shop_address' => $v->text('shop_address', t('the address'), 200, false),
+            'map_url' => $v->text('map_url', t('the map'), 2000, false),
             'instagram_url' => $v->text('instagram_url', t('the Instagram link'), 200, false),
             'facebook_url' => $v->text('facebook_url', t('the Facebook link'), 200, false),
             'tiktok_url' => $v->text('tiktok_url', t('the TikTok link'), 200, false),
@@ -43,6 +44,9 @@ final class SettingsController extends Controller
             if ($values[$key] !== '' && (!preg_match('#^https://#i', $values[$key]) || !filter_var($values[$key], FILTER_VALIDATE_URL))) {
                 $v->fail($key, t('Paste the full link, starting with https://'));
             }
+        }
+        if ($values['map_url'] !== '' && ($values['map_url'] = map_address($values['map_url'])) === '') {
+            $v->fail('map_url', t('Paste the code Google Maps gives under Share, then Embed a map.'));
         }
         if (!$v->passes()) {
             $this->backWithErrors('/admin/settings', $v);

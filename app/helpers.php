@@ -110,6 +110,35 @@ function field_error(string $key): string
     return $message ? '<p class="field-error" id="' . e($key) . '-error">' . e($message) . '</p>' : '';
 }
 
+/** A phone link that also works from abroad: 0782… becomes +213782… */
+function tel_link(string $phone): string
+{
+    return 'tel:' . preg_replace('/^0(?=\d{8,9}$)/', '+213', preg_replace('/[^\d+]/', '', $phone));
+}
+
+/** The address of a Google map, from the address itself or from the whole code Google gives to copy. '' when it is something else. */
+function map_address(string $pasted): string
+{
+    $address = preg_match('/\ssrc="([^"]+)"/i', $pasted, $m) ? html_entity_decode($m[1], ENT_QUOTES) : trim($pasted);
+    return preg_match('#^https://www\.google\.com/maps/embed\?pb=[\w!.:%+\-]+$#D', $address) ? $address : '';
+}
+
+/** The map of the shop: what to show, and where "Directions" goes. @return array{embed:string,link:string}|null */
+function shop_map(): ?array
+{
+    $address = map_address(App\Models\Setting::get('map_url'));
+    if ($address === '') {
+        return null;
+    }
+    // Drawn map instead of satellite, in the visitor's language.
+    $embed = preg_replace(['/!5e\d/', '/!1s[a-z]{2}!2s/'], ['!5e0', '!1s' . App\Core\Lang::locale() . '!2s'], $address);
+    // Google's number for the place opens its own page, with directions. Without one, keep to the coordinates.
+    if (preg_match('/!1s0x[0-9a-f]+(?::|%3A)0x([0-9a-f]{1,16})!/i', $address, $m)) {
+        return ['embed' => $embed, 'link' => 'https://www.google.com/maps?cid=' . sprintf('%u', unpack('J', hex2bin(str_pad($m[1], 16, '0', STR_PAD_LEFT)))[1])];
+    }
+    return preg_match('/!2d(-?[\d.]+)!3d(-?[\d.]+)/', $address, $m) ? ['embed' => $embed, 'link' => "https://www.google.com/maps/search/?api=1&query=$m[2],$m[1]"] : null;
+}
+
 /** ARIA attributes for a field that failed validation. */
 function invalid(string $key): string
 {

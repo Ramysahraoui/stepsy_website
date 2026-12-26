@@ -331,4 +331,7 @@ return [
     'This number already has several orders waiting for our call. Contact us if you want to add one.' => 'لهذا الرقم عدة طلبات تنتظر اتصالنا. اتصلي بنا إن أردت إضافة طلب آخر.',
     'That is a lot of pieces to order online at once. Order fewer, or contact us and we will prepare it with you.' => 'هذا عدد كبير من القطع لطلب واحد عبر الموقع. اطلبي عددا أقل، أو اتصلي بنا لنحضّر الطلب معك.',
     'Many people are ordering right now. Press the button again.' => 'الطلبات كثيرة في هذه اللحظة. اضغطي على الزر مرة أخرى.',
+    'Our shop' => 'متجرنا',
+    'Map: where to find the shop' => 'خريطة: موقع المتجر',
+    'Directions' => 'الاتجاهات',
 ];

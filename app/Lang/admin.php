@@ -609,4 +609,8 @@ return [
     'Turned on their sign-in code' => 'Son code de connexion activé',
     'Made new recovery codes' => 'Nouveaux codes de secours créés',
     'Turned off their sign-in code' => 'Son code de connexion désactivé',
+    'the map' => 'le plan',
+    'Map of the shop' => 'Plan du magasin',
+    'Paste the code Google Maps gives under Share, then Embed a map.' => 'Collez le code donné par Google Maps dans Partager, puis Intégrer une carte.',
+    'In Google Maps: your shop, Share, Embed a map, Copy HTML. Paste it here as it is.' => 'Dans Google Maps : votre magasin, Partager, Intégrer une carte, Copier le contenu HTML. Collez-le ici tel quel.',
 ];
