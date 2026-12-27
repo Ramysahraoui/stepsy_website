@@ -43,17 +43,18 @@
       const mid = size / 2;
       g.beginPath(); g.ellipse(mid, mid, mid * .9, mid * .98, 0, 0, 7); g.clip();
       g.translate(size, size); g.rotate(Math.PI);
-      g.drawImage(sign, -size * .1, size * .12, size * 1.2, size * .7);
+      g.fillStyle = '#12010a'; g.fillRect(0, 0, size, size);
+      g.drawImage(sign, 0, 0, sign.naturalWidth, sign.naturalHeight, size * .02, size * .14, size * .96, size * .74);
       g.setTransform(1, 0, 0, 1, 0, 0);
-      const rim = g.createRadialGradient(mid, mid, mid * .6, mid, mid, mid);
-      rim.addColorStop(0, 'rgba(255,200,225,.03)'); rim.addColorStop(1, 'rgba(255,200,225,.3)');
+      const rim = g.createRadialGradient(mid, mid * .62, mid * .55, mid, mid * .9, mid * 1.12); // light gathers at the bottom of the drop
+      rim.addColorStop(0, 'rgba(255,70,140,0)'); rim.addColorStop(.75, 'rgba(255,70,140,.28)'); rim.addColorStop(1, 'rgba(255,150,190,.75)');
       g.fillStyle = rim; g.fillRect(0, 0, size, size);
-      g.fillStyle = 'rgba(255,255,255,.85)';
+      g.fillStyle = 'rgba(255,235,243,.8)';
       g.beginPath(); g.ellipse(mid * .66, mid * .56, mid * .2, mid * .13, -.7, 0, 7); g.fill();
       return c;
     };
     const drop = (now, settled) => {
-      const r = 2 + Math.random() ** 2.4 * 6;
+      const r = 1.6 + Math.random() ** 2.6 * 8;
       let x, y;
       do { x = Math.random() * width; y = top + Math.random() * (bottom - top); } while (y > title.top && y < title.bottom && Math.abs(x - width / 2) < title.half);
       const slides = !still && r > 4.5 && Math.random() < .6;
@@ -79,8 +80,8 @@
     const fill = () => {
       if (canvas.clientWidth === width && canvas.clientHeight === height) return;
       width = canvas.clientWidth; height = canvas.clientHeight; ratio = Math.min(devicePixelRatio, 2);
-      const lines = $$('.hero-line > span').map((l) => { const range = document.createRange(); range.selectNodeContents(l); return range.getBoundingClientRect().width; });
-      title = { top: $('.hero-title').offsetTop - 70, bottom: $('.hero-title').offsetTop + $('.hero-title').offsetHeight + 10, half: Math.max(...lines) / 2 + 24 };
+      const lines = $$('.hero-line > span').map((l) => { const range = document.createRange(); range.selectNodeContents(l); const box = range.getBoundingClientRect(); return Math.max(width / 2 - box.left, box.right - width / 2); });
+      title = { top: $('.hero-title').offsetTop - 10, bottom: $('.hero-title').offsetTop + $('.hero-title').offsetHeight + 24, half: Math.max(...lines) + 24 };
       top = $('[data-header]').offsetHeight; bottom = $('.hero-foot').offsetTop - 8; // keep the menu and the text clear
       canvas.width = width * ratio; canvas.height = height * ratio;
       const now = performance.now();

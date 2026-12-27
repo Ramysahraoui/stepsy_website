@@ -210,7 +210,7 @@ return [
     'Enter your order number and the phone number you ordered with to see where it is.' => 'أدخلي رقم الطلب ورقم الهاتف الذي طلبتِ به لمعرفة أين وصل طلبك.',
     'Order number' => 'رقم الطلب',
     'Find my order' => 'ابحثي عن طلبي',
-    'The pink and blue Stepsy sign, lit up in the dark' => 'لافتة ستيبسي الوردية والزرقاء مضيئة في الظلام',
+    'The pink Stepsy sign, lit up in the dark' => 'لافتة ستيبسي الوردية مضيئة في الظلام',
     'My account' => 'حسابي',
     'Choose your own password to continue.' => 'اختاري كلمة مرور خاصة بك للمتابعة.',
     'Phone number or password is wrong.' => 'رقم الهاتف أو كلمة المرور غير صحيحة.',

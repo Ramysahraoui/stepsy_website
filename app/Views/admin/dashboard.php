@@ -15,7 +15,7 @@ $figures = array_filter([
 <div class="office-hello">
     <div><h1><?= e(t($hour >= 5 && $hour < 18 ? 'Good morning, :name' : 'Good evening, :name', ['name' => strtok($user['name'], ' ')])) ?></h1>
         <p class="mt-2 text-lg text-soft"><?= e(long_date(date('Y-m-d'))) ?></p></div>
-    <img src="<?= e(asset('brand/sign-lit.webp')) ?>" alt="" width="2400" height="618" class="office-sign">
+    <img src="<?= e(asset('brand/sign-lit.webp')) ?>" alt="" width="1500" height="1152" class="office-sign">
 </div>
 <?php if ($figures): ?><dl class="office-figures"><?php foreach ($figures as [$label, $value, $href]): ?>
     <div class="relative"><dt><a class="after:absolute after:inset-0" href="<?= e(url($href)) ?>"><?= e($label) ?></a></dt><dd><?= e($value) ?></dd></div><?php endforeach; ?>

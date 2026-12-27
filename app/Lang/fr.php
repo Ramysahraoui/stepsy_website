@@ -210,7 +210,7 @@ return [
     'Enter your order number and the phone number you ordered with to see where it is.' => 'Entrez votre numéro de commande et le téléphone utilisé pour commander, et voyez où elle en est.',
     'Order number' => 'Numéro de commande',
     'Find my order' => 'Trouver ma commande',
-    'The pink and blue Stepsy sign, lit up in the dark' => 'L’enseigne Stepsy rose et bleue, allumée dans le noir',
+    'The pink Stepsy sign, lit up in the dark' => 'L’enseigne Stepsy rose, allumée dans le noir',
     'My account' => 'Mon compte',
     'Choose your own password to continue.' => 'Choisissez votre propre mot de passe pour continuer.',
     'Phone number or password is wrong.' => 'Numéro de téléphone ou mot de passe incorrect.',
