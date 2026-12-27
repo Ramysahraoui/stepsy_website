@@ -1,8 +1,9 @@
 <?php
-/** @var array $product @var array $images @var array $variants @var array $related @var ?array $collection @var bool $covered @var array $guide */
+/** @var array $product @var array $images @var array $variants @var array $related @var ?array $collection @var bool $covered @var array $guide @var array $outfit @var ?string $look */
 use App\Services\Extras;
 
 $gift = Extras::giftPrice();
+$fabric = !empty($product['fabric_image']) || trim($product['fabric_note'] ?? '') !== ''; // the fabric has its own band below
 $colors = [];
 foreach ($variants as $variant) {
     $colors[$variant['color']] = $variant['color_hex'];
@@ -71,6 +72,7 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
             <?php else: ?>
                 <p class="notice notice-info mt-6"><?= e(t('Sold out for now.')) ?> <?php if (!$soldOut): ?><a class="link" href="<?= e(url('contact')) ?>"><?= e(t('Ask us when it is back')) ?></a><?php endif; ?></p>
             <?php endif; ?>
+            <?php if ($outfit): ?><p class="mt-6"><a class="link" href="#look"><?= e(t($look ? 'See the look' : 'Complete the outfit')) ?></a></p><?php endif; ?>
             <?php if ($soldOut) { echo App\Core\View::partial('shop/_waiting', ['soldOut' => $soldOut, 'open' => !$inStock]); } ?>
             <div class="mt-6 flex flex-wrap items-center gap-x-7 gap-y-1">
                 <?= App\Core\View::partial('shop/_heart', ['product' => $product, 'label' => true]) ?>
@@ -79,13 +81,17 @@ $data = array_map(static fn ($v) => ['id' => (int) $v['id'], 'size' => $v['size'
             </div>
 
             <dl class="mt-10 divide-y divide-line border-y border-line">
-                <?php foreach ([t('Fabric') => $product['fabric'], t('Care') => $product['care'], t('Payment') => t('Cash, when your parcel arrives'), t('Gift') => $gift === null ? '' : ($gift > 0 ? t('Wrapped, with a handwritten card, for :price', ['price' => money($gift)]) : t('Wrapped, with a handwritten card, free of charge')), t('Parcel') => Extras::discreet() ? t('Discreet if you ask: nothing outside says what is inside') : ''] as $label => $value): if ($value): ?>
+                <?php foreach ([t('Fabric') => $product['fabric'], t('Care') => $fabric ? '' : $product['care'], t('Payment') => t('Cash, when your parcel arrives'), t('Gift') => $gift === null ? '' : ($gift > 0 ? t('Wrapped, with a handwritten card, for :price', ['price' => money($gift)]) : t('Wrapped, with a handwritten card, free of charge')), t('Parcel') => Extras::discreet() ? t('Discreet if you ask: nothing outside says what is inside') : ''] as $label => $value): if ($value): ?>
                     <div class="grid grid-cols-[7rem_1fr] gap-3 py-4"><dt class="text-soft"><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
                 <?php endif; endforeach; ?>
                 <?php if (App\Models\Setting::translated('exchange_policy') !== ''): ?><div class="grid grid-cols-[7rem_1fr] gap-3 py-4"><dt class="text-soft"><?= e(t('Exchanges')) ?></dt><dd><a class="link" href="<?= e(url('exchanges')) ?>"><?= e(t('Read the rules')) ?></a></dd></div><?php endif; ?>
             </dl>
         </div>
     </div>
+    <?php if ($outfit): $self = App\Models\Outfit::withSizes($product + ['image' => $images[0]['path'] ?? null]); /* with the photo, this product is one of the pieces */ ?>
+        <?= App\Core\View::partial('shop/_outfit', ['pieces' => $look ? [$self, ...$outfit] : $outfit, 'look' => $look]) ?>
+    <?php endif; ?>
+    <?php if ($fabric) { echo App\Core\View::partial('shop/_fabric', compact('product')); } ?>
     <?php if ($guide) { echo App\Core\View::partial('shop/_guide', compact('guide')); } ?>
     <?php if ($images): ?>
     <dialog id="zoom" class="zoom" aria-label="<?= e(t('Product images')) ?>">

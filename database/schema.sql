@@ -76,6 +76,9 @@ CREATE TABLE products (
     description TEXT NOT NULL,
     fabric VARCHAR(255) NOT NULL DEFAULT '',
     care VARCHAR(255) NOT NULL DEFAULT '',
+    fabric_note VARCHAR(1200) NOT NULL DEFAULT '', -- how the fabric feels and lives, beside its close-up
+    fabric_image VARCHAR(255) NULL,
+    look_image VARCHAR(255) NULL, -- the whole outfit in one photo
     price DECIMAL(10,2) NOT NULL,
     compare_at_price DECIMAL(10,2) NULL,
     low_stock_threshold INT UNSIGNED NOT NULL DEFAULT 3,
@@ -86,6 +89,17 @@ CREATE TABLE products (
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_products_listing (is_published, created_at),
     INDEX idx_products_price (price)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- What the owner chose to go with a product, in her order.
+CREATE TABLE product_matches (
+    product_id INT UNSIGNED NOT NULL,
+    match_id INT UNSIGNED NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (product_id, match_id),
+    INDEX idx_match (match_id),
+    CONSTRAINT fk_match_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
+    CONSTRAINT fk_match_match FOREIGN KEY (match_id) REFERENCES products (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- A product can sit in several categories (Women + Sets + Winter).

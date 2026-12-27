@@ -102,13 +102,4 @@ abstract class ContentController extends Controller
     protected function saved(int $id): void
     {
     }
-
-    protected function link(Validator $v, string $key): string
-    {
-        $link = $v->text($key, t('the link'), 255, false);
-        if ($link !== '' && !preg_match('#^(https?://|/(?!/))#i', $link)) {
-            $v->fail($key, t('Start with / for a page of this shop (like /shop) or https:// for another site.'));
-        }
-        return $link;
-    }
 }

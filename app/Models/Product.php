@@ -10,8 +10,14 @@ use App\Services\Veil;
 final class Product extends Model
 {
     protected const TABLE = 'products';
-    public const TRANSLATABLE = ['name' => ['Name', 150], 'description' => ['Description', 5000], 'fabric' => ['Fabric', 255], 'care' => ['Care', 255]];
+    public const TRANSLATABLE = ['name' => ['Name', 150], 'description' => ['Description', 5000], 'fabric' => ['Fabric', 255], 'care' => ['Care', 255], 'fabric_note' => ['About the fabric', 1200]];
     public const PER_PAGE = 12;
+
+    /** The texts this shop can store: the fabric note needs database/upgrade-outfits.sql. */
+    public static function translatable(): array
+    {
+        return Outfit::installed() ? self::TRANSLATABLE : array_diff_key(self::TRANSLATABLE, ['fabric_note' => 1]);
+    }
 
     private static function card(): string
     {
@@ -32,7 +38,7 @@ final class Product extends Model
 
     /**
      * Storefront listing.
-     * @param array{category?:string,size?:string,min?:?float,max?:?float,q?:string,sort?:string} $filters
+     * @param array{category?:string,size?:string,min?:?float,max?:?float,above?:?float,available?:bool,q?:string,sort?:string} $filters
      * @return array{items:array,total:int,pages:int,page:int}
      */
     public static function search(array $filters, int $page = 1): array
@@ -51,6 +57,13 @@ final class Product extends Model
         if (isset($filters['min'])) {
             $where[] = 'p.price >= ?';
             $params[] = $filters['min'];
+        }
+        if (isset($filters['above'])) {
+            $where[] = 'p.price > ?';
+            $params[] = $filters['above'];
+        }
+        if (!empty($filters['available'])) {
+            $where[] = 'EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id AND v.stock > 0)';
         }
         if (isset($filters['max'])) {
             $where[] = 'p.price <= ?';

@@ -8,6 +8,7 @@ use App\Core\Session;
 use App\Core\View;
 use App\Models\Category;
 use App\Models\Collection;
+use App\Models\Outfit;
 use App\Models\Product;
 use App\Services\Extras;
 use App\Services\Veil;
@@ -76,6 +77,9 @@ final class ShopController extends Controller
         $private = (bool) $product['is_private'];
         $covered = $private && !Veil::lifted();
         $images = $covered ? [] : Product::images($id);
+        $outfit = Outfit::of($id);
+        // The photo of the outfit stays covered as long as one of its pieces is.
+        $look = $outfit && !$covered && !array_filter(array_column($outfit, 'is_covered')) ? $product['look_image'] : null;
         $this->view('shop/show', [
             'title' => $product['name'],
             'description' => mb_strimwidth($product['description'], 0, 155, '…'),
@@ -85,6 +89,8 @@ final class ShopController extends Controller
             'covered' => $covered,
             'guide' => Extras::guideFor(array_column($variants, 'size')),
             'variants' => $variants,
+            'outfit' => $outfit,
+            'look' => $look,
             'collection' => Collection::ofProduct($id),
             'related' => Product::related($id),
         ]);

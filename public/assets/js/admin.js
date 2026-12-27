@@ -264,7 +264,7 @@
   }
 
   $$('[data-preview]').forEach((input) => input.addEventListener('change', () => {
-    const list = $('[data-preview-list]', input.closest('section, form'));
+    const list = $('[data-preview-list]', input.closest('.field'));
     list.replaceChildren(...[...input.files].map((file) => {
       const img = el('img', 'h-28 rounded-sm object-cover');
       img.src = URL.createObjectURL(file);

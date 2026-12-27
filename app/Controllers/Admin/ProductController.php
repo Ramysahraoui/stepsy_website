@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Core\Session;
 use App\Core\Validator;
 use App\Models\Category;
+use App\Models\Outfit;
 use App\Models\Product;
 use App\Models\StockRequest;
 use App\Services\ImageUploader;
@@ -56,9 +57,7 @@ final class ProductController extends Controller
         $product = $this->findOr404(Product::find($id));
         $images = Product::images($id);
         Product::delete($id);
-        foreach ($images as $image) {
-            ImageUploader::delete($image['path']);
-        }
+        array_map(ImageUploader::delete(...), [...array_column($images, 'path'), $product['fabric_image'] ?? null, $product['look_image'] ?? null]);
         Session::flash('success', t('“:name” is deleted.', ['name' => $product['name']]));
         self::redirect('/admin/products');
     }
@@ -75,6 +74,7 @@ final class ProductController extends Controller
             'selected' => $old ? array_map('intval', array_filter((array) old('categories', []), 'is_string')) : ($id ? Product::categoryIds($id) : []),
             'images' => $id ? Product::images($id) : [],
             'variants' => $variants,
+            'matches' => $old ? array_map('intval', array_filter((array) old('matches', []), 'is_string')) : Outfit::ids($id),
         ]);
     }
 
@@ -93,40 +93,57 @@ final class ProductController extends Controller
             'low_stock_threshold' => (int) $v->number('low_stock_threshold', t('the low-stock level'), 0, 1000),
             'is_published' => (int) isset($_POST['is_published']),
             'is_featured' => (int) isset($_POST['is_featured']),
-            'translations' => $this->translationsFrom($v, Product::TRANSLATABLE),
+            'translations' => $this->translationsFrom($v, Product::translatable()),
         ];
+        if (Outfit::installed()) {
+            $data['fabric_note'] = $v->text('fabric_note', t('the text about the fabric'), 1200, false);
+        }
         if ($data['compare_at_price'] && $data['price'] && $data['compare_at_price'] <= $data['price']) {
             $v->fail('compare_at_price', t('The old price must be higher than the price. Leave it empty if there is no discount.'));
         }
         $variants = $this->variants($v);
         if (!$v->passes()) {
-            if (ImageUploader::files('images')) {
+            if (ImageUploader::files('images') || ImageUploader::files('fabric_image') || ImageUploader::files('look_image')) {
                 Session::flash('info', t('Choose your new images again: browsers do not keep them after an error.'));
             }
             $this->backWithErrors($formUrl, $v);
         }
+        $uploads = $single = [];
+        $field = 'images';
         try {
             $uploads = ImageUploader::storeAll(ImageUploader::files('images'));
+            foreach (Outfit::installed() ? ['fabric_image', 'look_image'] : [] as $field) {
+                if ($file = array_slice(ImageUploader::files($field), 0, 1)) {
+                    $single[$field] = ImageUploader::storeAll($file)[0];
+                } elseif (isset($_POST["remove_$field"])) {
+                    $single[$field] = null;
+                }
+            }
         } catch (UploadException $e) {
-            $v->fail('images', $e->getMessage());
+            array_map(ImageUploader::delete(...), [...$uploads, ...array_values($single)]);
+            $v->fail($field, $e->getMessage());
             $this->backWithErrors($formUrl, $v);
         }
+        $data += $single;
 
         try {
             $removed = [];
             $id = Database::transaction(function () use ($id, $data, $variants, $uploads, &$removed): int {
                 // The web address stays the same after a rename so shared links keep working.
                 $id ? Product::update($id, $data) : $id = Product::create($data + ['slug' => Product::uniqueSlug($data['name'])]);
+                if (Outfit::installed()) {
+                    Outfit::sync($id, array_map('intval', array_filter((array) ($_POST['matches'] ?? []), 'is_string')));
+                }
                 Product::syncCategories($id, array_map('intval', array_filter((array) ($_POST['categories'] ?? []), 'is_string')));
                 $this->saveVariants($id, $variants);
                 $removed = $this->saveImages($id, $uploads);
                 return $id;
             });
         } catch (\Throwable $e) {
-            array_map(ImageUploader::delete(...), $uploads);
+            array_map(ImageUploader::delete(...), [...$uploads, ...array_values($single)]);
             throw $e;
         }
-        array_map(ImageUploader::delete(...), $removed);
+        array_map(ImageUploader::delete(...), [...$removed, ...array_values(array_intersect_key($product ?? [], $single))]);
         Session::flash('success', t('“:name” is saved.', ['name' => $data['name']]));
         self::redirect("/admin/products/$id");
     }

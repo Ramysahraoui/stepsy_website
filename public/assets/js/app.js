@@ -314,6 +314,34 @@
     addEventListener('popstate', () => location.reload());
   }
 
+  /* Send the form, open the cart, and let the photo travel into it */
+  const addToBag = async (form, photo, id) => {
+    const button = $('button', form);
+    button.disabled = true;
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      if (data.ok) {
+        openBag(data.bag);
+        settle(photo, id);
+      } else {
+        toast(data.message, false);
+        setCount(data.count);
+      }
+    } catch (err) {
+      toast(err instanceof TypeError || err instanceof SyntaxError ? t('Not added: check your connection and try again.') : err.message, false);
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  /* The outfit: each piece has its own small form */
+  $$('[data-piece-form]').forEach((form) => form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    addToBag(form, $('img', form.closest('li')), form.elements.variant_id.value);
+  }));
+
   /* Product page */
   const product = $('[data-product]');
   if (product) {
@@ -443,25 +471,7 @@
           $('input[name="size"]:not(:disabled)', form)?.focus({ preventScroll: true });
           return;
         }
-        const button = $('button', form);
-        button.disabled = true;
-        try {
-          const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } });
-          const data = await res.json();
-          if (data.error) throw new Error(data.error);
-          if (data.ok) {
-            const shown = slides[current()];
-            openBag(data.bag);
-            settle(shown, idField.value);
-          } else {
-            toast(data.message, false);
-            setCount(data.count);
-          }
-        } catch (err) {
-          toast(err instanceof TypeError || err instanceof SyntaxError ? t('Not added: check your connection and try again.') : err.message, false);
-        } finally {
-          button.disabled = false;
-        }
+        addToBag(form, slides[current()], idField.value);
       });
     }
   }

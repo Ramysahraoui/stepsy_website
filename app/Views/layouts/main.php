@@ -11,6 +11,7 @@ $metaDescription = ($description ?? '') ?: t('Pyjamas, nightdresses, robes and l
 $cartCount = Cart::count();
 $nav = Category::active();
 $collections = App\Models\Collection::active();
+$gifts = App\Services\Showcase::giftPage();
 // Account pages are lit by a bedside lamp. It switches on when you arrive, not at every click inside.
 $whatsapp = whatsapp_link();
 $exchanges = Setting::translated('exchange_policy') !== '';
@@ -80,6 +81,7 @@ $socials = array_filter([
     <nav class="flex flex-col font-display text-3xl" aria-label="<?= e(t('Menu')) ?>">
         <a class="border-b border-line py-3.5" href="<?= e(url('shop')) ?>"><?= e(t('Shop all')) ?></a>
         <?php if ($collections): ?><a class="border-b border-line py-3.5" href="<?= e(url('collections')) ?>"><?= e(t('Collections')) ?></a><?php endif; ?>
+        <?php if ($gifts): ?><a class="border-b border-line py-3.5" href="<?= e(url('gifts')) ?>"><?= e(t('Gifts')) ?></a><?php endif; ?>
         <?php foreach ($nav as $item): ?>
             <a class="border-b border-line py-3.5" href="<?= e(url('shop', ['category' => $item['slug']])) ?>"><?= e($item['name']) ?></a>
         <?php endforeach; ?>
@@ -122,7 +124,7 @@ $socials = array_filter([
             <?php endif; ?>
         </div>
         <nav aria-labelledby="footer-shop"><h2 id="footer-shop" class="mb-3 font-display text-2xl"><?= e(t('Shop')) ?></h2>
-            <ul><?php if ($collections): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('collections')) ?>"><?= e(t('Collections')) ?></a></li><?php endif; ?><?php foreach ([['slug' => '', 'name' => t('Shop all')], ...$nav] as $item): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul>
+            <ul><?php if ($collections): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('collections')) ?>"><?= e(t('Collections')) ?></a></li><?php endif; ?><?php if ($gifts): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('gifts')) ?>"><?= e(t('Gifts')) ?></a></li><?php endif; ?><?php foreach ([['slug' => '', 'name' => t('Shop all')], ...$nav] as $item): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url('shop', array_filter(['category' => $item['slug']]))) ?>"><?= e($item['name']) ?></a></li><?php endforeach; ?></ul>
         </nav>
         <nav aria-labelledby="footer-help"><h2 id="footer-help" class="mb-3 font-display text-2xl"><?= e(t('Help')) ?></h2>
             <ul><?php foreach (array_filter(['contact' => t('Contact'), 'exchanges' => $exchanges ? t('Exchanges') : '', 'account' => t('My account'), 'wishlist' => t('Favourites'), 'journal' => t('Journal'), 'cart' => t('Your cart')]) as $path => $label): ?><li><a class="inline-block py-1.5 text-soft hover:text-ink" href="<?= e(url($path)) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ul>

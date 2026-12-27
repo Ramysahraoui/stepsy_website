@@ -13,6 +13,16 @@ final class Collection extends Model
     protected const TABLE = 'collections';
     public const TRANSLATABLE = ['name' => ['Name', 80], 'tagline' => ['Line on the photo', 160], 'story' => ['Story', 3000]];
 
+    /** Starting points offered in the dashboard. */
+    public const IDEAS = [
+        'bride' => ['name' => 'La mariée', 'tagline' => 'Des pièces à glisser dans le trousseau.', 'translations' => [
+            'ar' => ['name' => 'العروس', 'tagline' => 'قطع لجهاز العروس.'], 'en' => ['name' => 'The bride', 'tagline' => 'Pieces for the trousseau.']]],
+        'satin' => ['name' => 'Le satin', 'tagline' => 'Des pièces qui prennent la lumière.', 'translations' => [
+            'ar' => ['name' => 'الساتان', 'tagline' => 'قطع تعكس الضوء.'], 'en' => ['name' => 'Satin', 'tagline' => 'Pieces that catch the light.']]],
+        'winter' => ['name' => 'L’hiver', 'tagline' => 'Pour les chambres froides.', 'translations' => [
+            'ar' => ['name' => 'الشتاء', 'tagline' => 'للغرف الباردة.'], 'en' => ['name' => 'Winter', 'tagline' => 'For cold bedrooms.']]],
+    ];
+
     /** False on a shop that was updated before importing database/upgrade-collections.sql: it then simply has no collections. */
     public static function installed(): bool
     {

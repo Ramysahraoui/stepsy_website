@@ -18,7 +18,7 @@ $groups = [
         '/admin/messages' => ['Messages', 'orders', $orders ? ContactMessage::unreadCount() : 0],
     ],
     'The wardrobe' => ['/admin/products' => ['Products', 'products', 0], '/admin/categories' => ['Categories', 'products', 0]],
-    'The window' => ['/admin/collections' => ['Collections', 'content', 0], '/admin/banners' => ['Banners', 'content', 0], '/admin/posts' => ['Posts', 'content', 0]],
+    'The window' => ['/admin/showcase' => ['Homepage and gifts', 'content', 0], '/admin/collections' => ['Collections', 'content', 0], '/admin/banners' => ['Banners', 'content', 0], '/admin/posts' => ['Posts', 'content', 0]],
     'The house' => ['/admin/sales' => ['Sales', 'sales', 0], '/admin/promos' => ['Promo codes', 'sales', 0], '/admin/staff' => ['Staff', 'owner', 0], '/admin/log' => ['Activity log', 'owner', 0], '/admin/settings' => ['Settings', 'owner', 0]],
 ];
 $nav = static function () use ($groups, $path): void { foreach ($groups as $group => $links):

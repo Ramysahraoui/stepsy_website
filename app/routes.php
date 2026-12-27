@@ -12,6 +12,7 @@ use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\PromoController;
 use App\Controllers\Admin\SalesController;
 use App\Controllers\Admin\SettingsController;
+use App\Controllers\Admin\ShowcaseController;
 use App\Controllers\Admin\StaffController;
 use App\Controllers\Admin\TwoFactorController;
 use App\Controllers\Admin\WaitingController;
@@ -21,6 +22,7 @@ use App\Controllers\CartController;
 use App\Controllers\CheckoutController;
 use App\Controllers\CollectionController;
 use App\Controllers\ContactController;
+use App\Controllers\GiftController;
 use App\Controllers\HomeController;
 use App\Controllers\JournalController;
 use App\Controllers\NotificationController;
@@ -36,6 +38,7 @@ return static function (Router $r): void {
     $r->get('/product/{slug}', [ShopController::class, 'show']);
     $r->get('/collections', [CollectionController::class, 'index']);
     $r->get('/collections/{slug}', [CollectionController::class, 'show']);
+    $r->get('/gifts', [GiftController::class, 'index']);
     $r->get('/cart', [CartController::class, 'index']);
     $r->post('/cart/add', [CartController::class, 'add']);
     $r->post('/cart/update', [CartController::class, 'update']);
@@ -119,6 +122,8 @@ return static function (Router $r): void {
     });
 
     $r->admin('content', static function (Router $r): void {
+        $r->get('/admin/showcase', [ShowcaseController::class, 'index']);
+        $r->post('/admin/showcase', [ShowcaseController::class, 'update']);
         foreach (['collections' => AdminCollectionController::class, 'banners' => BannerController::class, 'posts' => PostController::class] as $name => $class) {
             $r->get("/admin/$name", [$class, 'index']);
             $r->get("/admin/$name/new", [$class, 'create']);

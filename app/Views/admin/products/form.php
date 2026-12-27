@@ -12,7 +12,7 @@ $plain = static fn ($n) => $n === null ? '' : (fmod((float) $n, 1.0) == 0.0 ? (s
         <?= field('description', t('Description'), $product['description'] ?? '', ['type' => 'textarea', 'required' => true, 'maxlength' => 5000, 'rows' => 5]) ?>
         <div class="grid gap-5 sm:grid-cols-2"><?= field('fabric', t('Fabric'), $product['fabric'] ?? '', ['maxlength' => 255]) ?><?= field('care', t('Care'), $product['care'] ?? '', ['maxlength' => 255]) ?></div>
         <div class="grid gap-5 sm:grid-cols-2"><?= field('price', t('Price in DA'), $plain($product['price'] ?? null), ['required' => true, 'inputmode' => 'decimal']) ?><?= field('compare_at_price', t('Old price in DA'), $plain($product['compare_at_price'] ?? null), ['inputmode' => 'decimal'], t('Shown crossed out.')) ?></div>
-        <?= View::partial('admin/_translations', ['columns' => App\Models\Product::TRANSLATABLE, 'value' => static fn ($c, $l) => App\Models\Product::translations($product)[$l][$c] ?? '']) ?>
+        <?= View::partial('admin/_translations', ['columns' => App\Models\Product::translatable(), 'value' => static fn ($c, $l) => App\Models\Product::translations($product)[$l][$c] ?? '']) ?>
     </section>
     <section class="panel space-y-4 self-start"><h2 class="panel-title"><?= e(t('Where it shows')) ?></h2>
         <div><label class="check"><input type="checkbox" name="is_published" value="1" <?= $checked('is_published', 1) ?>> <?= e(t('Published in the shop')) ?></label>
@@ -40,5 +40,18 @@ $plain = static fn ($n) => $n === null ? '' : (fmod((float) $n, 1.0) == 0.0 ? (s
     <div class="photo-drop mt-5" data-photo-drop><div class="field"><label for="images"><?= e(t('Add photos')) ?></label><input class="input" id="images" type="file" name="images[]" multiple accept="image/*"<?= invalid('images') ?>><p class="hint"><?= e(t('Choose several at once, up to 12 at a time. Tall 4:5 photos look best. Large photos are made lighter before sending.')) ?></p><?= field_error('images') ?><p class="hint" role="status" data-photo-status></p></div>
     <div class="mt-4" data-no-js><?= field('images_color', t('Colour of the new images'), '', ['maxlength' => 40]) ?></div></div>
 </section>
+<?php if (App\Models\Outfit::installed()): ?>
+<section class="panel space-y-5"><div><h2 class="panel-title"><?= e(t('The fabric, close up')) ?></h2><p class="hint mt-1"><?= e(t('A band of its own on the product page. It appears once there is a photo or a text.')) ?></p></div>
+    <div class="grid gap-5 lg:grid-cols-2"><?= field('fabric_note', t('About the fabric'), $product['fabric_note'] ?? '', ['type' => 'textarea', 'maxlength' => 1200, 'rows' => 5], t('How it feels, how warm it is, how it ages. Only what you know to be true.')) ?>
+    <?= View::partial('admin/_image', ['row' => $product, 'name' => 'fabric_image', 'label' => t('Photo of the fabric'), 'hint' => t('A hand’s width from the cloth, beside a window.')]) ?></div>
+</section>
+<section class="panel space-y-5"><div><h2 class="panel-title"><?= e(t('The outfit')) ?></h2><p class="hint mt-1"><?= e(t('Choose what goes with this product, up to :n pieces. Customers add each one from the same page.', ['n' => App\Models\Outfit::MAX])) ?></p></div>
+    <details <?= $matches ? 'open' : '' ?>><summary class="btn-sm w-fit cursor-pointer"><?= e(t('Choose the pieces')) ?></summary>
+        <div class="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8"><?php foreach (App\Models\Product::choices() as $piece): if ((int) $piece['id'] === (int) ($product['id'] ?? 0)) { continue; } ?>
+            <label class="pick"><input type="checkbox" name="matches[]" value="<?= (int) $piece['id'] ?>" <?= in_array((int) $piece['id'], $matches, true) ? 'checked' : '' ?>><img src="<?= e(image_url($piece['image'], true)) ?>" alt="" loading="lazy" class="aspect-4/5 w-full rounded-sm bg-tile object-cover"><span class="mt-1.5 block text-sm leading-snug font-medium"><?= e($piece['name']) ?><?php if (!$piece['is_published']): ?> <span class="text-soft">(<?= e(t('Hidden')) ?>)</span><?php endif; ?></span></label>
+        <?php endforeach; ?></div></details>
+    <?= View::partial('admin/_image', ['row' => $product, 'name' => 'look_image', 'label' => t('Photo of the whole outfit'), 'hint' => t('Everything in one photo, folded or hung together. The page then says “See the look”.')]) ?>
+</section>
+<?php else: ?><p class="notice notice-info"><?= e(t('The fabric photo and the outfit need one database update first: import database/upgrade-outfits.sql in phpMyAdmin.')) ?></p><?php endif; ?>
 <div class="sticky bottom-0 -mx-4 flex gap-3 border-t border-line bg-sheet px-4 py-3 sm:mx-0 sm:px-0"><button class="btn-main"><?= e(t('Save product')) ?></button><a class="btn-sm min-h-11" href="<?= e(url('/admin/products')) ?>"><?= e(t('Back to products')) ?></a></div>
 </form>

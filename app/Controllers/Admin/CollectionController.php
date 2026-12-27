@@ -22,6 +22,13 @@ final class CollectionController extends ContentController
         }
     }
 
+    /** "New collection" can start from an idea: name and line are filled in, the pieces are hers to choose. */
+    public function create(): void
+    {
+        $idea = Collection::IDEAS[$this->query('idea')] ?? null;
+        $this->view('admin/collections/form', ['title' => t('New collection'), 'row' => null, 'idea' => $idea ? ['translations' => json_encode($idea['translations'], JSON_UNESCAPED_UNICODE)] + $idea : []]);
+    }
+
     protected function rows(): array
     {
         return Collection::withCounts();

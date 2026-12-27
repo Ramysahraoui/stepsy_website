@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Collection;
 use App\Models\Post;
 use App\Models\Product;
+use App\Services\Showcase;
 
 final class HomeController extends Controller
 {
@@ -21,7 +22,10 @@ final class HomeController extends Controller
             'hero' => array_shift($banners),
             'promos' => $banners,
             'categories' => Category::active(),
+            'still' => Showcase::still(),
             'collection' => Collection::active()[0] ?? null,
+            'selections' => array_slice(Collection::active(), 1, 5),
+            'packaging' => Showcase::packaging(),
             'featured' => Product::featured(4),
             'newest' => Product::newest(8),
             'articles' => Post::articles(2),

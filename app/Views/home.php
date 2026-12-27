@@ -1,7 +1,10 @@
 <?php
-/** @var ?array $hero @var array $promos @var array $categories @var ?array $collection @var array $featured @var array $newest @var array $articles */
+/** @var ?array $hero @var array $promos @var array $categories @var ?array $still @var ?array $collection @var array $selections @var array $packaging @var array $featured @var array $newest @var array $articles */
 use App\Core\View;
 use App\Models\Setting;
+use App\Services\Showcase;
+
+$cover = $collection ? View::partial('collections/_cover', ['collection' => $collection, 'tag' => 'h2', 'link' => true]) : '';
 ?>
 <section class="hero <?= empty($hero['image']) ? 'hero-sign' : '' ?>" data-hero>
     <?php if (!empty($hero['image'])): ?>
@@ -19,7 +22,8 @@ use App\Models\Setting;
 
 <?php /* Slides over the photo, which stays still behind it. */ ?>
 <div class="relative z-10 bg-sheet" data-after-hero>
-<?php if ($collection): ?><?= View::partial('collections/_cover', ['collection' => $collection, 'tag' => 'h2', 'link' => true]) ?><?php endif; ?>
+<?php /* Two full-screen photos never touch: with the owner's photo first, the collection waits below the categories. */ ?>
+<?= $still ? View::partial('home/_still', compact('still')) : $cover ?>
 
 <?php if ($categories): ?>
 <section class="wrap max-w-[96rem] lg:px-10 pt-24 sm:pt-40" aria-labelledby="collections">
@@ -35,6 +39,9 @@ use App\Models\Setting;
     </ul>
 </section>
 <?php endif; ?>
+
+<?php if ($still && $cover): ?><div class="pt-24 sm:pt-40"><?= $cover ?></div><?php endif; ?>
+<?php if ($selections) { echo View::partial('home/_selections', compact('selections')); } ?>
 
 <?php if ($featured): ?>
 <section class="wrap max-w-[96rem] lg:px-10 pt-24 sm:pt-40" aria-labelledby="featured">
@@ -69,6 +76,8 @@ use App\Models\Setting;
     </div>
     <?php else: ?><p class="mt-6 text-soft"><?= e(t('No pyjamas for sale yet.')) ?></p><?php endif; ?>
 </section>
+
+<?php if ($packaging) { echo View::partial('partials/packaging', ['packaging' => $packaging, 'link' => Showcase::giftPage()]); } ?>
 
 <?php if ($story = Setting::translated('story_text')): ?>
 <section class="mt-24 border-y border-line sm:mt-40" id="story">

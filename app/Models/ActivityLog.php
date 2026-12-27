@@ -18,6 +18,7 @@ final class ActivityLog
         'ProductController::togglePublish' => 'Published or hid a product', 'ProductController::destroy' => 'Deleted a product',
         'CategoryController::store' => 'Added a category', 'CategoryController::update' => 'Edited a category', 'CategoryController::destroy' => 'Deleted a category',
         'CollectionController::store' => 'Added a collection', 'CollectionController::update' => 'Edited a collection', 'CollectionController::destroy' => 'Deleted a collection',
+        'ShowcaseController::update' => 'Changed the homepage photo or the gift page',
         'BannerController::store' => 'Added a banner', 'BannerController::update' => 'Edited a banner', 'BannerController::destroy' => 'Deleted a banner',
         'PostController::store' => 'Added a post', 'PostController::update' => 'Edited a post', 'PostController::destroy' => 'Deleted a post',
         'PromoController::store' => 'Added a promo code', 'PromoController::update' => 'Edited a promo code', 'PromoController::destroy' => 'Deleted a promo code',
@@ -66,7 +67,7 @@ final class ActivityLog
                 return;
             }
             try {
-                $page = preg_match('#^/admin/(orders|products|categories|collections|banners|posts|promos|staff)/\d+|^/admin/customers/0\d+#', $path, $m) && !str_ends_with($path, '/delete') ? $m[0] : '';
+                $page = $path === '/admin/showcase' ? $path : (preg_match('#^/admin/(orders|products|categories|collections|banners|posts|promos|staff)/\d+|^/admin/customers/0\d+#', $path, $m) && !str_ends_with($path, '/delete') ? $m[0] : '');
                 self::add($user, self::SENTENCES[$name] ?? 'Changed something', $name === 'OrderController::updateStatus' ? $status : (isset(self::SENTENCES[$name]) ? '' : $path), $page);
             } catch (\Throwable $e) {
                 error_log('Activity log failed: ' . $e->getMessage());

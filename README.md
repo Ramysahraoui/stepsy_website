@@ -132,9 +132,17 @@ If you installed the shop before it had these, import `database/upgrade-dashboar
 
 ## Collections
 
-A collection is a full-screen photo, a short story and a few chosen pieces (**Collections** in the dashboard). The first one also opens the homepage. A collection without a published product stays out of the shop.
+A collection is a full-screen photo, a short story and a few chosen pieces (**Collections** in the dashboard). The first one fills the screen on the homepage and the next five are listed under it. **New collection** can start from an idea (La mariée, Le satin, L’hiver). A collection without a published product stays out of the shop.
 
 If you installed the shop before it had collections, import `database/upgrade-collections.sql` once. Until then the shop works as before, without them. The script adds two hidden examples you can edit or delete.
+
+## Homepage photo, gifts and outfits
+
+- **Accueil et cadeaux** in the dashboard holds the full-screen photo under the sign, the **Offrir** page (`/gifts`, pieces in stock by budget) and the photos of the gift wrapping and the discreet parcel. Each stays out of the shop until its photo is added or its box is ticked; the two parcel photos also need their service switched on in **Réglages > Service**.
+- **La tenue**, on each product, lists the pieces that go with it. Customers add each one from the same page. With a photo of the whole outfit, the page says “Voir le look” and includes the product itself. That photo is held back while one of its pieces is private and covered.
+- **La matière, de près**, on each product, is a close-up of the cloth with a short text and the care advice.
+
+If you installed the shop before it had outfits, import `database/upgrade-outfits.sql` once. Until then the shop works as before; only the outfit and the fabric block wait for it.
 
 ## Email alerts
 

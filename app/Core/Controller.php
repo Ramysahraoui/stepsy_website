@@ -68,6 +68,16 @@ abstract class Controller
         return $all ? json_encode($all, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) : null;
     }
 
+    /** An address typed in the dashboard: a page of this shop or an http(s) site. */
+    protected function link(Validator $v, string $key): string
+    {
+        $link = $v->text($key, t('the link'), 255, false);
+        if ($link !== '' && !preg_match('#^(https?://|/(?!/))#i', $link)) {
+            $v->fail($key, t('Start with / for a page of this shop (like /shop) or https:// for another site.'));
+        }
+        return $link;
+    }
+
     protected function isFetch(): bool
     {
         return ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch';
